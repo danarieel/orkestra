@@ -75,7 +75,7 @@ services:
       EXECUTIONS_DATA_MAX_AGE: "336"
     volumes:
       - n8n_data:/home/node/.n8n
-      - ./_prompts:/data/prompts:ro
+      - ./prompts:/data/prompts:ro
     ports:
       - "127.0.0.1:5678:5678"
 
