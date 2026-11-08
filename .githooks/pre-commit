@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Git вызывает этот файл перед каждым коммитом. Ненулевой код возврата отменяет коммит.
+exec "$(git rev-parse --show-toplevel)/scripts/check-secrets.sh"
