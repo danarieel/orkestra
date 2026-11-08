@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {"type": "string", "enum": ["idea", "improvement", "bug", "question"]},
+    "needed": {"type": "string", "enum": ["yes", "no", "not_applicable"]},
+    "rationale": {"type": "string"},
+    "steps": {"type": "array", "items": {"type": "string"}, "maxItems": 7},
+    "revised_idea": {"type": "string"},
+    "answer": {"type": "string"},
+    "risks": {"type": "array", "items": {"type": "string"}, "maxItems": 3}
+  },
+  "required": ["kind", "needed", "rationale", "steps", "revised_idea", "answer", "risks"]
+}

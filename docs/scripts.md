@@ -11,6 +11,7 @@ git commit -m "comment"
 git status 
 git push
 ```
+
 ## Состояние стека
 **Когда:** проверить, что всё живо
 ```bash
@@ -19,7 +20,7 @@ docker compose ps
 **Ждём:** 4 контейнера `running`, у postgres и ollama `healthy`
 **Если не так:** `docker compose logs --tail 50 <сервис>`
 
-## Поднять и остановить
+## Поднять и остановить docker-compose
 ```bash
 docker compose up -d
 docker compose down
