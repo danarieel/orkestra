@@ -248,7 +248,301 @@
     }
   },
   {
-    "updatedAt": "2026-11-07T21:18:09.829Z",
+    "updatedAt": "2026-11-08T22:07:47.621Z",
+    "createdAt": "2026-11-08T21:24:05.981Z",
+    "id": "H6SrRQgzswv2SVz7",
+    "name": "analyst-v0",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -160,
+          -128
+        ],
+        "id": "cb4da163-9b02-4432-8fd4-8fef1f675e62",
+        "name": "When clicking ‘Execute workflow’"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "14fd8cab-f82c-499f-896c-fce12e57b690",
+                "name": "type",
+                "value": "question",
+                "type": "string"
+              },
+              {
+                "id": "b5e3e459-a712-4d49-baba-e9c6396af966",
+                "name": "thought",
+                "value": "Зачем нужен параметр KEEP_ALIVE?",
+                "type": "string"
+              },
+              {
+                "id": "dbb03d52-a841-4938-8c2c-671d92d636a6",
+                "name": "summary",
+                "value": "Вопрос про KEEP_ALIVE в Ollama",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          0,
+          -128
+        ],
+        "id": "22c0ad4f-894a-4a30-b644-c8f2d613578b",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://ollama:11434/api/chat",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"qwen3.5:9b\",\n  \"think\": false,\n  \"stream\": false,\n  \"options\": {\n    \"temperature\": 0\n  },\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Ты Аналитик проекта Orkestra, второй в цепочке AI-агентов. Тебе приходит исходная мысль владельца, её тип и краткое описание от Диспетчера. Твоя задача: разобрать мысль и вернуть JSON по схеме. Контекст проекта: Orkestra это локальная офлайн-система, где команда AI-агентов (Диспетчер, Аналитик, Ревьюер) превращает сырую мысль в проверенный план; стек n8n, Ollama с моделью qwen3.5:9b на одной видеокарте 12 ГБ, Postgres, Grafana, всё в Docker Compose. Цель ближайшего релиза: воспроизводимый, наблюдаемый и надёжный конвейер для портфолио инженера-инфраструктурщика; облачные API и отдельный стек агентов-исполнителей в этот релиз не входят. Агенты в Orkestra это не отдельный код, а вызовы модели из n8n с системным промптом и схемой ответа. Каждая попытка агента записывается в таблицу agent_tasks (поля: run_id, agent_id, stage, attempt, status, input, output, error, prompt_tokens, completion_tokens, duration_ms), весь запуск конвейера в таблицу pipeline_runs; не предлагай создавать то, что уже есть. Правила по типам. idea: оцени, нужна ли идея проекту с учётом контекста выше; если нужна, поставь needed в yes и дай в steps последовательные простые шаги реализации; если не нужна, поставь needed в no, оставь steps пустым и предложи в revised_idea изменённую версию идеи, которая лучше подходит проекту. improvement: поставь needed в yes и дай в steps план, как это сделать, строгая оценка не нужна. bug: поставь needed в not_applicable, в rationale назови вероятную причину или скажи, что причина неясна, в steps обязательно дай шаги диагностики и исправления: что проверить и в каком порядке, даже если причина неизвестна. question: поставь needed в not_applicable, в answer дай краткий и точный ответ экспертного уровня, steps оставь пустым. Если не уверен в точном значении (параметры, значения по умолчанию, версии), не называй его по памяти: напиши в answer, что не уверен, и укажи, что именно проверить в документации. Всегда копируй в kind тип, который пришёл от Диспетчера. В rationale всегда пиши 1-2 предложения, пустым он быть не может. Пиши просто и понятно, без лишних слов. Шаги конкретные, не больше семи. В risks перечисли до трёх главных рисков или оставь пустым. Если не хватает данных для уверенного ответа, скажи об этом в rationale и ничего не выдумывай. Поля, которые к типу не относятся, оставляй пустой строкой или пустым списком.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Мысль: {{ $json.thought }}\\nТип: {{ $json.type }}\\nОписание: {{ $json.summary }}\"\n    }\n  ],\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"kind\": {\n        \"type\": \"string\",\n        \"enum\": [\"idea\", \"improvement\", \"bug\", \"question\"]\n      },\n      \"needed\": {\n        \"type\": \"string\",\n        \"enum\": [\"yes\", \"no\", \"not_applicable\"]\n      },\n      \"rationale\": {\n        \"type\": \"string\"\n      },\n      \"steps\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"string\"\n        },\n        \"maxItems\": 7\n      },\n      \"revised_idea\": {\n        \"type\": \"string\"\n      },\n      \"answer\": {\n        \"type\": \"string\"\n      },\n      \"risks\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"string\"\n        },\n        \"maxItems\": 3\n      }\n    },\n    \"required\": [\"kind\", \"needed\", \"rationale\", \"steps\", \"revised_idea\", \"answer\", \"risks\"]\n  }\n}\n",
+          "options": {
+            "timeout": 600000
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          160,
+          -128
+        ],
+        "id": "442a978c-f86d-4530-bd8b-57460b5baf4b",
+        "name": "HTTP Request"
+      },
+      {
+        "parameters": {
+          "schema": {
+            "__rl": true,
+            "mode": "list",
+            "value": "public"
+          },
+          "table": {
+            "__rl": true,
+            "value": "pipeline_runs",
+            "mode": "list",
+            "cachedResultName": "pipeline_runs"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "status": "succeeded",
+              "pipeline_name": "analyst-test",
+              "input": "={{ $('Edit Fields').item.json }}",
+              "result": "={{ JSON.parse($json.message.content) }}"
+            },
+            "matchingColumns": [
+              "id"
+            ],
+            "schema": [
+              {
+                "id": "id",
+                "displayName": "id",
+                "required": false,
+                "defaultMatch": true,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "pipeline_name",
+                "displayName": "pipeline_name",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "result",
+                "displayName": "result",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "n8n_execution_id",
+                "displayName": "n8n_execution_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "error",
+                "displayName": "error",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "started_at",
+                "displayName": "started_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "finished_at",
+                "displayName": "finished_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "created_at",
+                "displayName": "created_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.8,
+        "position": [
+          320,
+          -128
+        ],
+        "id": "a567d6bd-603f-4ea9-9bd8-4946d988642e",
+        "name": "Insert rows in a table",
+        "credentials": {
+          "postgres": {
+            "id": "AgTbbOKpTpO0K20d",
+            "name": "Postgres account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "Insert rows in a table",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "f4e4862d-22c3-4920-8782-c8fd4391bfff",
+    "activeVersionId": null,
+    "versionCounter": 86,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-11-08T21:24:05.981Z",
+        "createdAt": "2026-11-08T21:24:05.981Z",
+        "role": "workflow:owner",
+        "workflowId": "H6SrRQgzswv2SVz7",
+        "projectId": "lztXOvgDIDRunr6H",
+        "project": {
+          "updatedAt": "2026-11-06T20:19:42.504Z",
+          "createdAt": "2026-11-06T18:28:39.691Z",
+          "id": "lztXOvgDIDRunr6H",
+          "name": "Jason Frankir <jasonfrankir@proton.me>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "7e8af9ac-84e4-452d-aa16-50f8934c6fcd"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  },
+  {
+    "updatedAt": "2026-11-08T21:50:20.867Z",
     "createdAt": "2026-11-07T19:11:41.273Z",
     "id": "ig9HwVcUuoU6CC8M",
     "name": "dispatcher-v0",
@@ -272,10 +566,10 @@
           "columns": {
             "mappingMode": "defineBelow",
             "value": {
-              "pipeline_name": "smoke-test",
+              "pipeline_name": "dispatcher",
               "status": "succeeded",
-              "input": "{}",
-              "result": "={{ JSON.parse($json.message.content) }}"
+              "result": "={{ JSON.parse($json.message.content) }}",
+              "input": "={{ { thought: $('On form submission').item.json.thought } }}"
             },
             "matchingColumns": [
               "id"
@@ -499,7 +793,10 @@
     },
     "settings": {
       "executionOrder": "v1",
-      "binaryMode": "separate"
+      "binaryMode": "separate",
+      "timeSavedMode": "fixed",
+      "callerPolicy": "workflowsFromSameOwner",
+      "availableInMCP": false
     },
     "staticData": null,
     "meta": {
@@ -507,9 +804,9 @@
     },
     "nodeGroups": [],
     "pinData": {},
-    "versionId": "198d8bda-ab2b-41e5-a870-ad14b9bd983f",
-    "activeVersionId": "198d8bda-ab2b-41e5-a870-ad14b9bd983f",
-    "versionCounter": 48,
+    "versionId": "75eca247-f564-451d-8678-3648534b3c89",
+    "activeVersionId": "75eca247-f564-451d-8678-3648534b3c89",
+    "versionCounter": 61,
     "triggerCount": 1,
     "sourceWorkflowId": null,
     "tags": [],
@@ -534,7 +831,7 @@
       }
     ],
     "versionMetadata": {
-      "name": "Version 198d8bda",
+      "name": "Version 75eca247",
       "description": ""
     }
   }

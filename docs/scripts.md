@@ -29,11 +29,17 @@ docker compose down
 **Если не так:** никогда не добавлять `-v` к `down`, это стирает данные
 
 ## Последние записи в базе
+Диспетчер:
 ```bash
 docker compose exec postgres sh -c "psql -U \$POSTGRES_USER -d orkestra -c \"SELECT id, pipeline_name, input->>'thought' AS thought, result->>'type' AS type FROM pipeline_runs ORDER BY id DESC LIMIT 5;\""
 ```
 **Ждём:** до 5 строк с мыслью и типом
 **Если не так:** пустая мысль значит старая запись (до добавления `input`)
+
+Аналитик:
+```Shell
+docker compose exec postgres sh -c "psql -U \$POSTGRES_USER -d orkestra -x -c \"SELECT id, input->>'type' AS type, result->>'needed' AS needed, result->>'rationale' AS rationale, result->'steps' AS steps, result->>'revised_idea' AS revised_idea, result->>'answer' AS answer FROM pipeline_runs WHERE pipeline_name = 'analyst-test' ORDER BY id DESC LIMIT 4;\""
+```
 
 ## GPU и модель
 ```bash
