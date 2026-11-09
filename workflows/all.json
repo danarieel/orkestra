@@ -542,301 +542,6 @@
     }
   },
   {
-    "updatedAt": "2026-11-09T09:29:40.348Z",
-    "createdAt": "2026-11-08T22:26:16.022Z",
-    "id": "eOK0SMjLvW4g7hVF",
-    "name": "pipeline-v0",
-    "description": null,
-    "active": true,
-    "isArchived": false,
-    "nodes": [
-      {
-        "parameters": {
-          "method": "POST",
-          "url": "http://ollama:11434/api/chat",
-          "sendBody": true,
-          "specifyBody": "json",
-          "jsonBody": "={\n  \"model\": \"qwen3.5:9b\",\n  \"think\": false,\n  \"stream\": false,\n  \"options\": {\"temperature\": 0},\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"Ты Диспетчер проекта Orkestra, первый в цепочке AI-агентов. Тебе приходит сырая мысль владельца проекта. Твоя задача только классифицировать её, а не выполнять. Типы: improvement это улучшение или доработка того, что в проекте уже существует (ускорить, переделать, добавить возможность в существующую часть); idea это создание чего-то совершенно нового с абсолютного нуля, не связанного с существующими данными и частями проекта (новый сервис, новая роль агента, новый дашборд); bug это сообщение, что что-то уже сломалось или работает неправильно; question это вопрос или просьба объяснить, менять ничего не нужно; other это всё, что не подходит ни под один из четырёх типов (приветствие, болтовня, мысль не по теме проекта). Правило границы: слова про ошибки или проблемы не делают мысль багом, если человек просит добавить возможность, баг только когда уже что-то сломалось. Примеры: «Пусть Диспетчер отвечает быстрее» это improvement. «Давай сделаем роль, которая пишет тексты для лендинга» это idea. «Форма не отправляется и показывает ошибку» это bug. «Зачем нужен параметр KEEP_ALIVE?» это question. «Привет, как дела?» это other. В summary напиши одну короткую фразу своими словами. Тип other ставь только когда ни один из четырёх не подходит. Если тип понятен, но мысль расплывчатая и непонятно, что именно хочет владелец, выбери этот тип и поставь needs_clarification в true.\"},\n    {\"role\": \"user\", \"content\": {{ JSON.stringify($json.thought) }} }\n  ],\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"type\": {\"type\": \"string\", \"enum\": [\"idea\", \"improvement\", \"bug\", \"question\", \"other\"]},\n      \"summary\": {\"type\": \"string\"},\n      \"needs_clarification\": {\"type\": \"boolean\"}\n    },\n    \"required\": [\"type\", \"summary\", \"needs_clarification\"]\n  }\n}",
-          "options": {
-            "timeout": 600000
-          }
-        },
-        "type": "n8n-nodes-base.httpRequest",
-        "typeVersion": 4.5,
-        "position": [
-          -336,
-          -16
-        ],
-        "id": "da3f933f-1de9-4651-ad12-8b8ab743650f",
-        "name": "HTTP Request"
-      },
-      {
-        "parameters": {
-          "formTitle": "Orkestra",
-          "formFields": {
-            "values": [
-              {
-                "fieldLabel": "thought"
-              }
-            ]
-          },
-          "options": {
-            "customCss": ":root {\n  --color-background: #0e0e0e;\n  --color-card-bg: #181818;\n  --color-card-border: #333333;\n  --color-header: #f2f2f2;\n  --color-header-subtext: #aaaaaa;\n  --color-label: #e6e6e6;\n  --color-input-text: #ffffff;\n  --color-input-border: #555555;\n  --color-focus-border: #ff6d5a;\n  --color-submit-button-bg: #ff6d5a;\n  --color-submit-button-text: #ffffff;\n  --color-html-text: #f2f2f2;\n}\nhtml {\n  zoom: 1.25;\n  height: 100%;\n  overflow: hidden !important;\n}\ninput, textarea, select {\n  background-color: #0b0b0b !important;\n  color: #ffffff !important;\n  caret-color: #ff6d5a !important;\n  font-size: 18px !important;\n}\ninput::placeholder, textarea::placeholder {\n  color: #777777 !important;\n}\nbody {\n  height: 80vh !important;\n  min-height: 0 !important;\n  margin: 0 !important;\n  overflow: hidden !important;\n  display: flex !important;\n  flex-direction: column;\n  justify-content: center;\n  align-items: center;\n}"
-          }
-        },
-        "type": "n8n-nodes-base.formTrigger",
-        "typeVersion": 2.6,
-        "position": [
-          -496,
-          -16
-        ],
-        "id": "95c2aa71-370e-46ba-8567-5da87668e096",
-        "name": "On form submission",
-        "webhookId": "69b7599e-1d4e-490f-9c8d-860c3066fe71"
-      },
-      {
-        "parameters": {
-          "assignments": {
-            "assignments": [
-              {
-                "id": "626ffe04-0a58-455b-baa8-63925854810d",
-                "name": "thought",
-                "value": "={{ $('On form submission').item.json.thought }}",
-                "type": "string"
-              },
-              {
-                "id": "1fcd31d5-11c7-4604-8994-9facb33aa7f0",
-                "name": "=type",
-                "value": "={{ JSON.parse($json.message.content).type }}",
-                "type": "string"
-              },
-              {
-                "id": "a2004f70-977e-4de3-98aa-cdfd4013e0ae",
-                "name": "=summary",
-                "value": "={{ JSON.parse($json.message.content).summary }}",
-                "type": "string"
-              },
-              {
-                "id": "4daa0fcb-a6a2-407c-a681-e3bd89eaec8b",
-                "name": "needs_clarification",
-                "value": "={{ JSON.parse($json.message.content).needs_clarification }}",
-                "type": "boolean"
-              }
-            ]
-          },
-          "options": {}
-        },
-        "type": "n8n-nodes-base.set",
-        "typeVersion": 3.5,
-        "position": [
-          -176,
-          -16
-        ],
-        "id": "e1721012-772e-42b5-8d19-c2ce80053669",
-        "name": "Edit Fields"
-      },
-      {
-        "parameters": {
-          "conditions": {
-            "options": {
-              "caseSensitive": true,
-              "leftValue": "",
-              "typeValidation": "strict",
-              "version": 4
-            },
-            "conditions": [
-              {
-                "id": "85b2f8bb-e428-4c5c-8862-b00c71e26f95",
-                "leftValue": "={{ String($json.needs_clarification) !== 'true' && $json.type !== 'other' }}",
-                "rightValue": "other                                     ",
-                "operator": {
-                  "type": "boolean",
-                  "operation": "true",
-                  "singleValue": true
-                }
-              }
-            ],
-            "combinator": "and"
-          },
-          "options": {}
-        },
-        "type": "n8n-nodes-base.if",
-        "typeVersion": 2.4,
-        "position": [
-          -544,
-          256
-        ],
-        "id": "f9c70522-5467-41c5-9e93-2017be4d8e6b",
-        "name": "If"
-      },
-      {
-        "parameters": {
-          "operation": "completion",
-          "completionTitle": "Результат Аналитика",
-          "completionMessage": "={{ $json.message.content }}",
-          "options": {
-            "customCss": ":root {\n  --color-background: #0e0e0e;\n  --color-card-bg: #181818;\n  --color-card-border: #333333;\n  --color-header: #f2f2f2;\n  --color-header-subtext: #aaaaaa;\n  --color-label: #e6e6e6;\n  --color-input-text: #ffffff;\n  --color-input-border: #555555;\n  --color-focus-border: #ff6d5a;\n  --color-submit-button-bg: #ff6d5a;\n  --color-submit-button-text: #ffffff;\n  --color-html-text: #f2f2f2;\n}\nhtml {\n  zoom: 1.25;\n  height: 100%;\n  overflow: hidden !important;\ninput, textarea, select {\n  background-color: #0b0b0b !important;\n  color: #ffffff !important;\n  caret-color: #ff6d5a !important;\n  font-size: 18px !important;\n}\ninput::placeholder, textarea::placeholder {\n  color: #777777 !important;\n}\nbody {\n  height: 80vh !important;\n  min-height: 0 !important;\n  margin: 0 !important;\n  overflow: hidden !important;\n  display: flex !important;\n  flex-direction: column;\n  justify-content: center;\n  align-items: center;\n}"
-          }
-        },
-        "type": "n8n-nodes-base.form",
-        "typeVersion": 2.5,
-        "position": [
-          -144,
-          192
-        ],
-        "id": "1103636a-8428-4242-9863-3f95b1682f4d",
-        "name": "Form1",
-        "webhookId": "34c7d7e7-334e-4bae-8a12-0c77d241629b"
-      },
-      {
-        "parameters": {
-          "operation": "completion",
-          "completionTitle": "Мысль не пошла дальше",
-          "completionMessage": "={{ $json.needs_clarification === true ? 'Уточни мысль: ' + $json.summary : ($json.type === 'other' ? 'Не удалось понять мысль или она не по теме проекта. Опиши конкретнее.' : 'ОШИБКА МАРШРУТА: тип ' + $json.type + ', уточнение ' + $json.needs_clarification) }}",
-          "options": {
-            "customCss": ":root {\n  --color-background: #0e0e0e;\n  --color-card-bg: #181818;\n  --color-card-border: #333333;\n  --color-header: #f2f2f2;\n  --color-header-subtext: #aaaaaa;\n  --color-label: #e6e6e6;\n  --color-input-text: #ffffff;\n  --color-input-border: #555555;\n  --color-focus-border: #ff6d5a;\n  --color-submit-button-bg: #ff6d5a;\n  --color-submit-button-text: #ffffff;\n  --color-html-text: #f2f2f2;\n}\nhtml {\n  zoom: 1.25;\n  height: 100%;\n  overflow: hidden !important;\ninput, textarea, select {\n  background-color: #0b0b0b !important;\n  color: #ffffff !important;\n  caret-color: #ff6d5a !important;\n  font-size: 18px !important;\n}\ninput::placeholder, textarea::placeholder {\n  color: #777777 !important;\n}\nbody {\n  height: 80vh !important;\n  min-height: 0 !important;\n  margin: 0 !important;\n  overflow: hidden !important;\n  display: flex !important;\n  flex-direction: column;\n  justify-content: center;\n  align-items: center;\n}"
-          }
-        },
-        "type": "n8n-nodes-base.form",
-        "typeVersion": 2.5,
-        "position": [
-          -336,
-          368
-        ],
-        "id": "b0e26b79-9eb3-4348-8c5d-ffdd3502a9e0",
-        "name": "Form2",
-        "webhookId": "34c7d7e7-334e-4bae-8a12-0c77d241629b"
-      },
-      {
-        "parameters": {
-          "method": "POST",
-          "url": "http://ollama:11434/api/chat",
-          "sendBody": true,
-          "specifyBody": "json",
-          "jsonBody": "={\n  \"model\": \"qwen3.5:9b\",\n  \"think\": false,\n  \"stream\": false,\n  \"options\": {\n    \"temperature\": 0\n  },\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Ты Аналитик проекта Orkestra, второй в цепочке AI-агентов. Тебе приходит исходная мысль владельца, её тип и краткое описание от Диспетчера. Твоя задача: разобрать мысль и вернуть JSON по схеме. Контекст проекта: Orkestra это локальная офлайн-система, где команда AI-агентов (Диспетчер, Аналитик, Ревьюер) превращает сырую мысль в проверенный план; стек n8n, Ollama с моделью qwen3.5:9b на одной видеокарте 12 ГБ, Postgres, Grafana, всё в Docker Compose. Цель ближайшего релиза: воспроизводимый, наблюдаемый и надёжный конвейер для портфолио инженера-инфраструктурщика; облачные API и отдельный стек агентов-исполнителей в этот релиз не входят. Агенты в Orkestra это не отдельный код, а вызовы модели из n8n с системным промптом и схемой ответа. Каждая попытка агента записывается в таблицу agent_tasks (поля: run_id, agent_id, stage, attempt, status, input, output, error, prompt_tokens, completion_tokens, duration_ms), весь запуск конвейера в таблицу pipeline_runs; не предлагай создавать то, что уже есть. Правила по типам. idea: оцени, нужна ли идея проекту с учётом контекста выше; если нужна, поставь needed в yes и дай в steps последовательные простые шаги реализации; если не нужна, поставь needed в no, оставь steps пустым и предложи в revised_idea изменённую версию идеи, которая лучше подходит проекту. improvement: поставь needed в yes и дай в steps план, как это сделать, строгая оценка не нужна. bug: поставь needed в not_applicable, в rationale назови вероятную причину или скажи, что причина неясна, в steps обязательно дай шаги диагностики и исправления: что проверить и в каком порядке, даже если причина неизвестна. question: поставь needed в not_applicable, в answer дай краткий и точный ответ экспертного уровня, steps оставь пустым. Если не уверен в точном значении (параметры, значения по умолчанию, версии), не называй его по памяти: напиши в answer, что не уверен, и укажи, что именно проверить в документации. Всегда копируй в kind тип, который пришёл от Диспетчера. В rationale всегда пиши 1-2 предложения, пустым он быть не может. Пиши просто и понятно, без лишних слов. Шаги конкретные, не больше семи. В risks перечисли до трёх главных рисков или оставь пустым. Если не хватает данных для уверенного ответа, скажи об этом в rationale и ничего не выдумывай. Поля, которые к типу не относятся, оставляй пустой строкой или пустым списком.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Мысль: {{ $json.thought }}\\nТип: {{ $json.type }}\\nОписание: {{ $json.summary }}\"\n    }\n  ],\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"kind\": {\n        \"type\": \"string\",\n        \"enum\": [\"idea\", \"improvement\", \"bug\", \"question\"]\n      },\n      \"needed\": {\n        \"type\": \"string\",\n        \"enum\": [\"yes\", \"no\", \"not_applicable\"]\n      },\n      \"rationale\": {\n        \"type\": \"string\"\n      },\n      \"steps\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"string\"\n        },\n        \"maxItems\": 7\n      },\n      \"revised_idea\": {\n        \"type\": \"string\"\n      },\n      \"answer\": {\n        \"type\": \"string\"\n      },\n      \"risks\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"string\"\n        },\n        \"maxItems\": 3\n      }\n    },\n    \"required\": [\"kind\", \"needed\", \"rationale\", \"steps\", \"revised_idea\", \"answer\", \"risks\"]\n  }\n}\n",
-          "options": {
-            "timeout": 600000
-          }
-        },
-        "type": "n8n-nodes-base.httpRequest",
-        "typeVersion": 4.5,
-        "position": [
-          -336,
-          192
-        ],
-        "id": "19ae5181-2cdd-48cc-aa4d-2fd90f1efdc8",
-        "name": "HTTP Request1"
-      }
-    ],
-    "connections": {
-      "HTTP Request": {
-        "main": [
-          [
-            {
-              "node": "Edit Fields",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "On form submission": {
-        "main": [
-          [
-            {
-              "node": "HTTP Request",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Edit Fields": {
-        "main": [
-          [
-            {
-              "node": "If",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "If": {
-        "main": [
-          [
-            {
-              "node": "HTTP Request1",
-              "type": "main",
-              "index": 0
-            }
-          ],
-          [
-            {
-              "node": "Form2",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "HTTP Request1": {
-        "main": [
-          [
-            {
-              "node": "Form1",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      }
-    },
-    "settings": {
-      "executionOrder": "v1",
-      "binaryMode": "separate",
-      "timeSavedMode": "fixed",
-      "callerPolicy": "workflowsFromSameOwner",
-      "availableInMCP": false
-    },
-    "staticData": null,
-    "meta": {
-      "templateCredsSetupCompleted": true
-    },
-    "nodeGroups": [],
-    "pinData": {},
-    "versionId": "4f7e2d69-a90e-4210-89f3-82e619e9598d",
-    "activeVersionId": "bf51102e-74d5-4b3d-ad42-7bda03ad67c9",
-    "versionCounter": 114,
-    "triggerCount": 1,
-    "sourceWorkflowId": null,
-    "tags": [],
-    "shared": [
-      {
-        "updatedAt": "2026-11-08T22:26:16.022Z",
-        "createdAt": "2026-11-08T22:26:16.022Z",
-        "role": "workflow:owner",
-        "workflowId": "eOK0SMjLvW4g7hVF",
-        "projectId": "lztXOvgDIDRunr6H",
-        "project": {
-          "updatedAt": "2026-11-06T20:19:42.504Z",
-          "createdAt": "2026-11-06T18:28:39.691Z",
-          "id": "lztXOvgDIDRunr6H",
-          "name": "Jason Frankir <jasonfrankir@proton.me>",
-          "type": "personal",
-          "icon": null,
-          "description": null,
-          "customTelemetryTags": [],
-          "creatorId": "7e8af9ac-84e4-452d-aa16-50f8934c6fcd"
-        }
-      }
-    ],
-    "versionMetadata": {
-      "name": null,
-      "description": null
-    }
-  },
-  {
     "updatedAt": "2026-11-08T22:07:47.621Z",
     "createdAt": "2026-11-08T21:24:05.981Z",
     "id": "H6SrRQgzswv2SVz7",
@@ -1111,6 +816,1211 @@
         "createdAt": "2026-11-08T21:24:05.981Z",
         "role": "workflow:owner",
         "workflowId": "H6SrRQgzswv2SVz7",
+        "projectId": "lztXOvgDIDRunr6H",
+        "project": {
+          "updatedAt": "2026-11-06T20:19:42.504Z",
+          "createdAt": "2026-11-06T18:28:39.691Z",
+          "id": "lztXOvgDIDRunr6H",
+          "name": "Jason Frankir <jasonfrankir@proton.me>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "7e8af9ac-84e4-452d-aa16-50f8934c6fcd"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  },
+  {
+    "updatedAt": "2026-11-09T12:44:45.749Z",
+    "createdAt": "2026-11-08T22:26:16.022Z",
+    "id": "eOK0SMjLvW4g7hVF",
+    "name": "pipeline-v0",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://ollama:11434/api/chat",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"qwen3.5:9b\",\n  \"think\": false,\n  \"stream\": false,\n  \"options\": {\"temperature\": 0},\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"Ты Диспетчер проекта Orkestra, первый в цепочке AI-агентов. Тебе приходит сырая мысль владельца проекта. Твоя задача только классифицировать её, а не выполнять. Типы: improvement это улучшение или доработка того, что в проекте уже существует (ускорить, переделать, добавить возможность в существующую часть); idea это создание чего-то совершенно нового с абсолютного нуля, не связанного с существующими данными и частями проекта (новый сервис, новая роль агента, новый дашборд); bug это сообщение, что что-то уже сломалось или работает неправильно; question это вопрос или просьба объяснить, менять ничего не нужно; other это всё, что не подходит ни под один из четырёх типов (приветствие, болтовня, мысль не по теме проекта). Правило границы: слова про ошибки или проблемы не делают мысль багом, если человек просит добавить возможность, баг только когда уже что-то сломалось. Примеры: «Пусть Диспетчер отвечает быстрее» это improvement. «Давай сделаем роль, которая пишет тексты для лендинга» это idea. «Форма не отправляется и показывает ошибку» это bug. «Зачем нужен параметр KEEP_ALIVE?» это question. «Привет, как дела?» это other. В summary напиши одну короткую фразу своими словами. Тип other ставь только когда ни один из четырёх не подходит. Если тип понятен, но мысль расплывчатая и непонятно, что именно хочет владелец, выбери этот тип и поставь needs_clarification в true.\"},\n    {\"role\": \"user\", \"content\": {{ JSON.stringify($('On form submission').item.json.thought) }}}\n  ],\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"type\": {\"type\": \"string\", \"enum\": [\"idea\", \"improvement\", \"bug\", \"question\", \"other\"]},\n      \"summary\": {\"type\": \"string\"},\n      \"needs_clarification\": {\"type\": \"boolean\"}\n    },\n    \"required\": [\"type\", \"summary\", \"needs_clarification\"]\n  }\n}",
+          "options": {
+            "timeout": 600000
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -176,
+          -144
+        ],
+        "id": "da3f933f-1de9-4651-ad12-8b8ab743650f",
+        "name": "HTTP Request"
+      },
+      {
+        "parameters": {
+          "formTitle": "Orkestra",
+          "formFields": {
+            "values": [
+              {
+                "fieldLabel": "thought"
+              }
+            ]
+          },
+          "options": {
+            "customCss": ":root {\n  --color-background: #0e0e0e;\n  --color-card-bg: #181818;\n  --color-card-border: #333333;\n  --color-header: #f2f2f2;\n  --color-header-subtext: #aaaaaa;\n  --color-label: #e6e6e6;\n  --color-input-text: #ffffff;\n  --color-input-border: #555555;\n  --color-focus-border: #ff6d5a;\n  --color-submit-button-bg: #ff6d5a;\n  --color-submit-button-text: #ffffff;\n  --color-html-text: #f2f2f2;\n}\nhtml {\n  zoom: 1.25;\n  height: 100%;\n  overflow: hidden !important;\n}\ninput, textarea, select {\n  background-color: #0b0b0b !important;\n  color: #ffffff !important;\n  caret-color: #ff6d5a !important;\n  font-size: 18px !important;\n}\ninput::placeholder, textarea::placeholder {\n  color: #777777 !important;\n}\nbody {\n  height: 80vh !important;\n  min-height: 0 !important;\n  margin: 0 !important;\n  overflow: hidden !important;\n  display: flex !important;\n  flex-direction: column;\n  justify-content: center;\n  align-items: center;\n}"
+          }
+        },
+        "type": "n8n-nodes-base.formTrigger",
+        "typeVersion": 2.6,
+        "position": [
+          -496,
+          -144
+        ],
+        "id": "95c2aa71-370e-46ba-8567-5da87668e096",
+        "name": "On form submission",
+        "webhookId": "69b7599e-1d4e-490f-9c8d-860c3066fe71"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "626ffe04-0a58-455b-baa8-63925854810d",
+                "name": "thought",
+                "value": "={{ $('On form submission').item.json.thought }}",
+                "type": "string"
+              },
+              {
+                "id": "1fcd31d5-11c7-4604-8994-9facb33aa7f0",
+                "name": "=type",
+                "value": "={{ JSON.parse($json.message.content).type }}",
+                "type": "string"
+              },
+              {
+                "id": "a2004f70-977e-4de3-98aa-cdfd4013e0ae",
+                "name": "=summary",
+                "value": "={{ JSON.parse($json.message.content).summary }}",
+                "type": "string"
+              },
+              {
+                "id": "4daa0fcb-a6a2-407c-a681-e3bd89eaec8b",
+                "name": "needs_clarification",
+                "value": "={{ JSON.parse($json.message.content).needs_clarification }}",
+                "type": "boolean"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          0,
+          -64
+        ],
+        "id": "e1721012-772e-42b5-8d19-c2ce80053669",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "85b2f8bb-e428-4c5c-8862-b00c71e26f95",
+                "leftValue": "={{ String($json.needs_clarification) !== 'true' && $json.type !== 'other' }}",
+                "rightValue": "other                                     ",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          -512,
+          368
+        ],
+        "id": "f9c70522-5467-41c5-9e93-2017be4d8e6b",
+        "name": "If"
+      },
+      {
+        "parameters": {
+          "operation": "completion",
+          "completionTitle": "Результат Аналитика",
+          "completionMessage": "={{ $('HTTP Request1').item.json.message.content }}",
+          "options": {
+            "customCss": ":root {\n  --color-background: #0e0e0e;\n  --color-card-bg: #181818;\n  --color-card-border: #333333;\n  --color-header: #f2f2f2;\n  --color-header-subtext: #aaaaaa;\n  --color-label: #e6e6e6;\n  --color-input-text: #ffffff;\n  --color-html-text: #f2f2f2;\n}\nhtml, body {\n  height: auto !important;\n  min-height: 100vh;\n  overflow-y: auto !important;\n}\nbody {\n  display: flex !important;\n  flex-direction: column;\n  align-items: center;\n  justify-content: flex-start !important;\n  padding: 32px 0;\n}"
+          }
+        },
+        "type": "n8n-nodes-base.form",
+        "typeVersion": 2.5,
+        "position": [
+          0,
+          272
+        ],
+        "id": "1103636a-8428-4242-9863-3f95b1682f4d",
+        "name": "Form1",
+        "webhookId": "34c7d7e7-334e-4bae-8a12-0c77d241629b"
+      },
+      {
+        "parameters": {
+          "operation": "completion",
+          "completionTitle": "Мысль не пошла дальше",
+          "completionMessage": "={{ $('Edit Fields').item.json.needs_clarification === true ? 'Уточни мысль: ' + $('Edit Fields').item.json.summary : ($('Edit Fields').item.json.type === 'other' ? 'Не удалось понять мысль или она не по теме проекта. Опиши конкретнее.' : 'ОШИБКА МАРШРУТА: тип ' + $('Edit Fields').item.json.type + ', уточнение ' + $('Edit Fields').item.json.needs_clarification) }}",
+          "options": {
+            "customCss": ":root {\n  --color-background: #0e0e0e;\n  --color-card-bg: #181818;\n  --color-card-border: #333333;\n  --color-header: #f2f2f2;\n  --color-header-subtext: #aaaaaa;\n  --color-label: #e6e6e6;\n  --color-input-text: #ffffff;\n  --color-input-border: #555555;\n  --color-focus-border: #ff6d5a;\n  --color-submit-button-bg: #ff6d5a;\n  --color-submit-button-text: #ffffff;\n  --color-html-text: #f2f2f2;\n}\nhtml {\n  zoom: 1.25;\n  height: 100%;\n  overflow: hidden !important;\ninput, textarea, select {\n  background-color: #0b0b0b !important;\n  color: #ffffff !important;\n  caret-color: #ff6d5a !important;\n  font-size: 18px !important;\n}\ninput::placeholder, textarea::placeholder {\n  color: #777777 !important;\n}\nbody {\n  height: 80vh !important;\n  min-height: 0 !important;\n  margin: 0 !important;\n  overflow: hidden !important;\n  display: flex !important;\n  flex-direction: column;\n  justify-content: center;\n  align-items: center;\n}"
+          }
+        },
+        "type": "n8n-nodes-base.form",
+        "typeVersion": 2.5,
+        "position": [
+          0,
+          432
+        ],
+        "id": "b0e26b79-9eb3-4348-8c5d-ffdd3502a9e0",
+        "name": "Form2",
+        "webhookId": "34c7d7e7-334e-4bae-8a12-0c77d241629b"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://ollama:11434/api/chat",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"qwen3.5:9b\",\n  \"think\": false,\n  \"stream\": false,\n  \"options\": {\n    \"temperature\": 0\n  },\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Ты Аналитик проекта Orkestra, второй в цепочке AI-агентов. Тебе приходит исходная мысль владельца, её тип и краткое описание от Диспетчера. Твоя задача: разобрать мысль и вернуть JSON по схеме. Контекст проекта: Orkestra это локальная офлайн-система, где команда AI-агентов (Диспетчер, Аналитик, Ревьюер) превращает сырую мысль в проверенный план; стек n8n, Ollama с моделью qwen3.5:9b на одной видеокарте 12 ГБ, Postgres, Grafana, всё в Docker Compose. Цель ближайшего релиза: воспроизводимый, наблюдаемый и надёжный конвейер для портфолио инженера-инфраструктурщика; облачные API и отдельный стек агентов-исполнителей в этот релиз не входят. Агенты в Orkestra это не отдельный код, а вызовы модели из n8n с системным промптом и схемой ответа. Каждая попытка агента записывается в таблицу agent_tasks (поля: run_id, agent_id, stage, attempt, status, input, output, error, prompt_tokens, completion_tokens, duration_ms), весь запуск конвейера в таблицу pipeline_runs; не предлагай создавать то, что уже есть. Правила по типам. idea: оцени, нужна ли идея проекту с учётом контекста выше; если нужна, поставь needed в yes и дай в steps последовательные простые шаги реализации; если не нужна, поставь needed в no, оставь steps пустым и предложи в revised_idea изменённую версию идеи, которая лучше подходит проекту. improvement: поставь needed в yes и дай в steps план, как это сделать, строгая оценка не нужна. bug: поставь needed в not_applicable, в rationale назови вероятную причину или скажи, что причина неясна, в steps обязательно дай шаги диагностики и исправления: что проверить и в каком порядке, даже если причина неизвестна. question: поставь needed в not_applicable, в answer дай краткий и точный ответ экспертного уровня, steps оставь пустым. Если не уверен в точном значении (параметры, значения по умолчанию, версии), не называй его по памяти: напиши в answer, что не уверен, и укажи, что именно проверить в документации. Всегда копируй в kind тип, который пришёл от Диспетчера. В rationale всегда пиши 1-2 предложения, пустым он быть не может. Пиши просто и понятно, без лишних слов. Шаги конкретные, не больше семи. В risks перечисли до трёх главных рисков или оставь пустым. Если не хватает данных для уверенного ответа, скажи об этом в rationale и ничего не выдумывай. Поля, которые к типу не относятся, оставляй пустой строкой или пустым списком.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Мысль: {{ $json.thought }}\\nТип: {{ $json.type }}\\nОписание: {{ $json.summary }}\"\n    }\n  ],\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"kind\": {\n        \"type\": \"string\",\n        \"enum\": [\"idea\", \"improvement\", \"bug\", \"question\"]\n      },\n      \"needed\": {\n        \"type\": \"string\",\n        \"enum\": [\"yes\", \"no\", \"not_applicable\"]\n      },\n      \"rationale\": {\n        \"type\": \"string\"\n      },\n      \"steps\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"string\"\n        },\n        \"maxItems\": 7\n      },\n      \"revised_idea\": {\n        \"type\": \"string\"\n      },\n      \"answer\": {\n        \"type\": \"string\"\n      },\n      \"risks\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"string\"\n        },\n        \"maxItems\": 3\n      }\n    },\n    \"required\": [\"kind\", \"needed\", \"rationale\", \"steps\", \"revised_idea\", \"answer\", \"risks\"]\n  }\n}\n",
+          "options": {
+            "timeout": 600000
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -320,
+          272
+        ],
+        "id": "19ae5181-2cdd-48cc-aa4d-2fd90f1efdc8",
+        "name": "HTTP Request1"
+      },
+      {
+        "parameters": {
+          "schema": {
+            "__rl": true,
+            "mode": "list",
+            "value": "public"
+          },
+          "table": {
+            "__rl": true,
+            "value": "agent_tasks",
+            "mode": "list",
+            "cachedResultName": "agent_tasks"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "run_id": "={{ $('Create run').item.json.id }}",
+              "stage": 1,
+              "attempt": 1,
+              "status": "succeeded",
+              "input": "={{ { thought: $('On form submission').item.json.thought } }}",
+              "output": "={{ JSON.parse($('HTTP Request').item.json.message.content) }}",
+              "prompt_tokens": "={{ $('HTTP Request').item.json.prompt_eval_count }}",
+              "completion_tokens": "={{ $('HTTP Request').item.json.eval_count }}",
+              "duration_ms": "={{ Math.round($('HTTP Request').item.json.total_duration / 1000000) }}",
+              "agent_id": 1
+            },
+            "matchingColumns": [
+              "id"
+            ],
+            "schema": [
+              {
+                "id": "id",
+                "displayName": "id",
+                "required": false,
+                "defaultMatch": true,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "run_id",
+                "displayName": "run_id",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "agent_id",
+                "displayName": "agent_id",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "stage",
+                "displayName": "stage",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "attempt",
+                "displayName": "attempt",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "output",
+                "displayName": "output",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "error",
+                "displayName": "error",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "prompt_tokens",
+                "displayName": "prompt_tokens",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "completion_tokens",
+                "displayName": "completion_tokens",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "duration_ms",
+                "displayName": "duration_ms",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "started_at",
+                "displayName": "started_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "finished_at",
+                "displayName": "finished_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "created_at",
+                "displayName": "created_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.8,
+        "position": [
+          0,
+          -240
+        ],
+        "id": "9bc31ce5-0519-4b0a-aa7e-586b6a9d0664",
+        "name": "Log dispatcher",
+        "credentials": {
+          "postgres": {
+            "id": "AgTbbOKpTpO0K20d",
+            "name": "Postgres account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "schema": {
+            "__rl": true,
+            "mode": "list",
+            "value": "public"
+          },
+          "table": {
+            "__rl": true,
+            "value": "pipeline_runs",
+            "mode": "list",
+            "cachedResultName": "pipeline_runs"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "pipeline_name": "pipeline",
+              "status": "running",
+              "input": "={{ { thought: $('On form submission').item.json.thought, source: 'manual' } }}",
+              "started_at": "={{ $now }}",
+              "n8n_execution_id": "={{ $execution.id }}"
+            },
+            "matchingColumns": [
+              "id"
+            ],
+            "schema": [
+              {
+                "id": "id",
+                "displayName": "id",
+                "required": false,
+                "defaultMatch": true,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "pipeline_name",
+                "displayName": "pipeline_name",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "result",
+                "displayName": "result",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "n8n_execution_id",
+                "displayName": "n8n_execution_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "error",
+                "displayName": "error",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "started_at",
+                "displayName": "started_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "finished_at",
+                "displayName": "finished_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "created_at",
+                "displayName": "created_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.8,
+        "position": [
+          -336,
+          -144
+        ],
+        "id": "52af7f1b-6f7a-4ea2-94d0-53e9d2343957",
+        "name": "Create run",
+        "credentials": {
+          "postgres": {
+            "id": "AgTbbOKpTpO0K20d",
+            "name": "Postgres account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "schema": {
+            "__rl": true,
+            "mode": "list",
+            "value": "public"
+          },
+          "table": {
+            "__rl": true,
+            "value": "agent_tasks",
+            "mode": "list",
+            "cachedResultName": "agent_tasks"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "run_id": "={{ $('Create run').item.json.id }}",
+              "stage": 2,
+              "input": "={{ $('Edit Fields').item.json }}",
+              "output": "={{ JSON.parse($('HTTP Request1').item.json.message.content) }}",
+              "prompt_tokens": "={{ $('HTTP Request1').item.json.prompt_eval_count }}",
+              "completion_tokens": "={{ $('HTTP Request1').item.json.eval_count }}",
+              "duration_ms": "={{ Math.round($('HTTP Request1').item.json.total_duration / 1000000) }}",
+              "agent_id": 2,
+              "attempt": 1,
+              "status": "succeeded"
+            },
+            "matchingColumns": [
+              "id"
+            ],
+            "schema": [
+              {
+                "id": "id",
+                "displayName": "id",
+                "required": false,
+                "defaultMatch": true,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "run_id",
+                "displayName": "run_id",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "agent_id",
+                "displayName": "agent_id",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "stage",
+                "displayName": "stage",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "attempt",
+                "displayName": "attempt",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "output",
+                "displayName": "output",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "error",
+                "displayName": "error",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "prompt_tokens",
+                "displayName": "prompt_tokens",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "completion_tokens",
+                "displayName": "completion_tokens",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "duration_ms",
+                "displayName": "duration_ms",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "started_at",
+                "displayName": "started_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "finished_at",
+                "displayName": "finished_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "created_at",
+                "displayName": "created_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.8,
+        "position": [
+          -160,
+          128
+        ],
+        "id": "c87ef418-9922-4079-8db5-784fe508eef7",
+        "name": "Log analyst",
+        "credentials": {
+          "postgres": {
+            "id": "AgTbbOKpTpO0K20d",
+            "name": "Postgres account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "schema": {
+            "__rl": true,
+            "mode": "list",
+            "value": "public"
+          },
+          "table": {
+            "__rl": true,
+            "value": "pipeline_runs",
+            "mode": "list",
+            "cachedResultName": "pipeline_runs"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "id": "={{ $('Create run').item.json.id }}",
+              "status": "succeeded",
+              "finished_at": "={{ $now }}",
+              "result": "={{ JSON.parse($('HTTP Request1').item.json.message.content) }}"
+            },
+            "matchingColumns": [
+              "id"
+            ],
+            "schema": [
+              {
+                "id": "id",
+                "displayName": "id",
+                "required": false,
+                "defaultMatch": true,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "pipeline_name",
+                "displayName": "pipeline_name",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "result",
+                "displayName": "result",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "n8n_execution_id",
+                "displayName": "n8n_execution_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "error",
+                "displayName": "error",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "started_at",
+                "displayName": "started_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "finished_at",
+                "displayName": "finished_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "created_at",
+                "displayName": "created_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.8,
+        "position": [
+          -160,
+          272
+        ],
+        "id": "e0360563-5433-42d8-85b2-b584c3835d41",
+        "name": "Finish run OK",
+        "credentials": {
+          "postgres": {
+            "id": "AgTbbOKpTpO0K20d",
+            "name": "Postgres account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "schema": {
+            "__rl": true,
+            "mode": "list",
+            "value": "public"
+          },
+          "table": {
+            "__rl": true,
+            "value": "pipeline_runs",
+            "mode": "list",
+            "cachedResultName": "pipeline_runs"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "id": "={{ $('Create run').item.json.id }}",
+              "status": "={{ $('Edit Fields').item.json.needs_clarification === true ? 'needs_input' : 'skipped' }}",
+              "finished_at": "={{ $now }}",
+              "result": "={{ JSON.parse($('HTTP Request').item.json.message.content) }}"
+            },
+            "matchingColumns": [
+              "id"
+            ],
+            "schema": [
+              {
+                "id": "id",
+                "displayName": "id",
+                "required": false,
+                "defaultMatch": true,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "pipeline_name",
+                "displayName": "pipeline_name",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "result",
+                "displayName": "result",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "object",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "n8n_execution_id",
+                "displayName": "n8n_execution_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "error",
+                "displayName": "error",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "started_at",
+                "displayName": "started_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "finished_at",
+                "displayName": "finished_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "created_at",
+                "displayName": "created_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.8,
+        "position": [
+          -160,
+          432
+        ],
+        "id": "149828d3-b326-4944-a6b9-c4427b99b6c8",
+        "name": "Finish run stopped",
+        "credentials": {
+          "postgres": {
+            "id": "AgTbbOKpTpO0K20d",
+            "name": "Postgres account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Log dispatcher",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "On form submission": {
+        "main": [
+          [
+            {
+              "node": "Create run",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "If",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Finish run stopped",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request1": {
+        "main": [
+          [
+            {
+              "node": "Log analyst",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Finish run OK",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create run": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Finish run OK": {
+        "main": [
+          [
+            {
+              "node": "Form1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Finish run stopped": {
+        "main": [
+          [
+            {
+              "node": "Form2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "timeSavedMode": "fixed",
+      "callerPolicy": "workflowsFromSameOwner",
+      "availableInMCP": false
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "f9494649-cc0b-4b82-9eff-b105a95c8901",
+    "activeVersionId": "bf51102e-74d5-4b3d-ad42-7bda03ad67c9",
+    "versionCounter": 312,
+    "triggerCount": 1,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-11-08T22:26:16.022Z",
+        "createdAt": "2026-11-08T22:26:16.022Z",
+        "role": "workflow:owner",
+        "workflowId": "eOK0SMjLvW4g7hVF",
+        "projectId": "lztXOvgDIDRunr6H",
+        "project": {
+          "updatedAt": "2026-11-06T20:19:42.504Z",
+          "createdAt": "2026-11-06T18:28:39.691Z",
+          "id": "lztXOvgDIDRunr6H",
+          "name": "Jason Frankir <jasonfrankir@proton.me>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "7e8af9ac-84e4-452d-aa16-50f8934c6fcd"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  },
+  {
+    "updatedAt": "2026-11-09T09:37:55.317Z",
+    "createdAt": "2026-11-09T09:37:48.887Z",
+    "id": "44BiUhEAWVUKsHZg",
+    "name": "Create run",
+    "description": null,
+    "active": false,
+    "isArchived": true,
+    "nodes": [],
+    "connections": {},
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "8c1881b8-24cc-4625-82be-c8018585c425",
+    "activeVersionId": null,
+    "versionCounter": 1,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-11-09T09:37:48.887Z",
+        "createdAt": "2026-11-09T09:37:48.887Z",
+        "role": "workflow:owner",
+        "workflowId": "44BiUhEAWVUKsHZg",
         "projectId": "lztXOvgDIDRunr6H",
         "project": {
           "updatedAt": "2026-11-06T20:19:42.504Z",
