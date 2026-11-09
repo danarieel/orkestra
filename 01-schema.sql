@@ -19,7 +19,7 @@ CREATE TABLE pipeline_runs (
     id               bigserial PRIMARY KEY,
     pipeline_name    text NOT NULL,
     status           text NOT NULL DEFAULT 'pending'
-                     CHECK (status IN ('pending','running','succeeded','failed','cancelled')),
+                     CHECK (status IN ('pending','running','succeeded','failed','cancelled','needs_input','skipped')),
     input            jsonb NOT NULL DEFAULT '{}'::jsonb,
     result           jsonb,
     n8n_execution_id text,
