@@ -24,7 +24,7 @@ echo "--- последние попытки агентов ---"
 sql "SELECT id, run_id, agent_id, stage, status, prompt_tokens AS p_tok, completion_tokens AS c_tok, duration_ms FROM agent_tasks ORDER BY id DESC LIMIT 5;"
 
 echo "--- ошибки и предупреждения n8n (последние 5) ---"
-docker compose logs --tail 200 n8n 2>&1 | grep -iE "error|warn" | tail -5 || true
+docker compose logs --tail 200 n8n 2>&1 | grep -iE "error|warn" | grep -viE "DeprecationWarning|trace-deprecation" | tail -5 || true
 
 echo "--- git ---"
 git status --short
