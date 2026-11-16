@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "verdict": {"type": "string", "enum": ["approved", "revise", "reject"]},
+    "culprit": {"type": "string", "enum": ["none", "dispatcher", "analyst"]},
+    "suggested_type": {"type": "string", "enum": ["none", "idea", "improvement", "bug", "question", "other"]},
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {"type": "string", "enum": ["not_a_real_task", "off_scope", "type_mismatch", "plan_too_vague", "invented_facts", "contradicts_project"]},
+          "detail": {"type": "string"}
+        },
+        "required": ["code", "detail"]
+      },
+      "maxItems": 4
+    },
+    "summary": {"type": "string"}
+  },
+  "required": ["verdict", "culprit", "suggested_type", "issues", "summary"]
+}
