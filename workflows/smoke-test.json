@@ -1,0 +1,251 @@
+{
+  "active": false,
+  "activeVersionId": null,
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Insert rows in a table",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        []
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "HTTP Request",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": null,
+  "id": "OJYrTFMrxtIr4uLZ",
+  "isArchived": false,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "smoke-test",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "9090f2ad-ebeb-45b2-bee7-3bc552b529ef",
+      "name": "When clicking ‘Execute workflow’",
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "AgTbbOKpTpO0K20d",
+          "name": "Postgres account"
+        }
+      },
+      "id": "01f528df-5104-4cfa-aab7-e97e2b823f18",
+      "name": "Insert rows in a table",
+      "parameters": {
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "id",
+              "id": "id",
+              "removed": true,
+              "required": false,
+              "type": "number"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "pipeline_name",
+              "id": "pipeline_name",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "input",
+              "id": "input",
+              "required": false,
+              "type": "object"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "result",
+              "id": "result",
+              "required": false,
+              "type": "object"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "n8n_execution_id",
+              "id": "n8n_execution_id",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "error",
+              "id": "error",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "started_at",
+              "id": "started_at",
+              "removed": true,
+              "required": false,
+              "type": "dateTime"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "finished_at",
+              "id": "finished_at",
+              "removed": true,
+              "required": false,
+              "type": "dateTime"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "created_at",
+              "id": "created_at",
+              "removed": true,
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "input": "{}",
+            "pipeline_name": "smoke-test",
+            "result": "={{ JSON.parse($json.message.content) }}",
+            "status": "succeeded"
+          }
+        },
+        "options": {},
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "cachedResultName": "pipeline_runs",
+          "mode": "list",
+          "value": "pipeline_runs"
+        }
+      },
+      "position": [
+        448,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8
+    },
+    {
+      "id": "48499c51-a829-4f91-962d-70b6a4489d96",
+      "name": "HTTP Request",
+      "parameters": {
+        "jsonBody": "     {\n       \"model\": \"qwen3.5:9b\",\n       \"messages\": [{\"role\":\"user\",\"content\":\"Верни JSON с одним полем status со значением ready\"}],\n       \"think\": false,\n       \"format\": \"json\",\n       \"stream\": false,\n       \"options\": {\"temperature\": 0}\n     }",
+        "method": "POST",
+        "options": {
+          "timeout": 600000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "http://ollama:11434/api/chat"
+      },
+      "position": [
+        224,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5
+    }
+  ],
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "shared": [
+    {
+      "createdAt": "2026-11-06T20:26:00.933Z",
+      "project": {
+        "createdAt": "2026-11-06T18:28:39.691Z",
+        "creatorId": "7e8af9ac-84e4-452d-aa16-50f8934c6fcd",
+        "customTelemetryTags": [],
+        "description": null,
+        "icon": null,
+        "id": "lztXOvgDIDRunr6H",
+        "name": "Jason Frankir <jasonfrankir@proton.me>",
+        "type": "personal",
+        "updatedAt": "2026-11-06T20:19:42.504Z"
+      },
+      "projectId": "lztXOvgDIDRunr6H",
+      "role": "workflow:owner",
+      "updatedAt": "2026-11-06T20:26:00.933Z",
+      "workflowId": "OJYrTFMrxtIr4uLZ"
+    }
+  ],
+  "sourceWorkflowId": null,
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "versionCounter": 32,
+  "versionId": "21c162ec-45bc-451f-a06c-52fcd2725bdc",
+  "versionMetadata": {
+    "description": null,
+    "name": null
+  }
+}

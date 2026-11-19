@@ -1,0 +1,276 @@
+{
+  "active": false,
+  "activeVersionId": null,
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "HTTP Request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Insert rows in a table",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Code in JavaScript",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": null,
+  "id": "H6SrRQgzswv2SVz7",
+  "isArchived": false,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "analyst-v0",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "cb4da163-9b02-4432-8fd4-8fef1f675e62",
+      "name": "When clicking ‘Execute workflow’",
+      "parameters": {},
+      "position": [
+        -160,
+        -128
+      ],
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1
+    },
+    {
+      "id": "442a978c-f86d-4530-bd8b-57460b5baf4b",
+      "name": "HTTP Request",
+      "parameters": {
+        "jsonBody": "={\n  \"model\": \"qwen3.5:9b\",\n  \"think\": true,\n  \"stream\": false,\n  \"options\": {\n    \"temperature\": 0\n  },\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Ты Аналитик проекта Orkestra, второй в цепочке AI-агентов. Тебе приходит исходная мысль владельца, её тип и краткое описание от Диспетчера. Твоя задача: разобрать мысль и вернуть JSON по схеме. Контекст проекта: Orkestra это локальная офлайн-система, где команда AI-агентов (Диспетчер, Аналитик, Ревьюер) превращает сырую мысль в проверенный план; стек n8n, Ollama с моделью qwen3.5:9b на одной видеокарте 12 ГБ, Postgres, Grafana, всё в Docker Compose. Цель ближайшего релиза: воспроизводимый, наблюдаемый и надёжный конвейер для портфолио инженера-инфраструктурщика; облачные API и отдельный стек агентов-исполнителей в этот релиз не входят. Агенты в Orkestra это не отдельный код, а вызовы модели из n8n с системным промптом и схемой ответа. Каждая попытка агента записывается в таблицу agent_tasks (поля: run_id, agent_id, stage, attempt, status, input, output, error, prompt_tokens, completion_tokens, duration_ms), весь запуск конвейера в таблицу pipeline_runs; не предлагай создавать то, что уже есть. Форму и экран результата показывает сам n8n (Form Trigger и Form Ending), своего веб-приложения и серверного кода нет; ошибки запусков n8n показывает на вкладке Executions (видны красная нода и текст ошибки); наблюдаемость строится на Postgres и Grafana, Prometheus нет; серверов у проекта нет, всё работает на одной локальной машине. Правила по типам. idea: оцени, нужна ли идея проекту с учётом контекста выше; если нужна, поставь needed в yes и дай в steps последовательные простые шаги реализации; если не нужна, поставь needed в no, оставь steps пустым и предложи в revised_idea изменённую версию идеи, которая лучше подходит проекту. improvement: поставь needed в yes и дай в steps план, как это сделать, строгая оценка не нужна. bug: поставь needed в not_applicable, в rationale назови вероятную причину или скажи, что причина неясна, в steps обязательно дай шаги диагностики и исправления: что проверить и в каком порядке, даже если причина неизвестна. question: поставь needed в not_applicable, в answer дай краткий и точный ответ экспертного уровня, steps оставь пустым. Если не уверен в точном значении (параметры, значения по умолчанию, версии), не называй его по памяти: напиши в answer, что не уверен, и укажи, что именно проверить в документации. Всегда копируй в kind тип, который пришёл от Диспетчера. В rationale всегда пиши 1-2 предложения, пустым он быть не может. Пиши просто и понятно, без лишних слов. Шаги конкретные, не больше семи. В risks перечисли до трёх главных рисков или оставь пустым. Если не хватает данных для уверенного ответа, скажи об этом в rationale и ничего не выдумывай. Поля, которые к типу не относятся, оставляй пустой строкой или пустым списком.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Мысль: {{ $json.thought }}\\nТип: {{ $json.type }}\\nОписание: {{ $json.summary }}\"\n    }\n  ],\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"kind\": {\n        \"type\": \"string\",\n        \"enum\": [\"idea\", \"improvement\", \"bug\", \"question\"]\n      },\n      \"needed\": {\n        \"type\": \"string\",\n        \"enum\": [\"yes\", \"no\", \"not_applicable\"]\n      },\n      \"rationale\": {\n        \"type\": \"string\"\n      },\n      \"steps\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"string\"\n        },\n        \"maxItems\": 7\n      },\n      \"revised_idea\": {\n        \"type\": \"string\"\n      },\n      \"answer\": {\n        \"type\": \"string\"\n      },\n      \"risks\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"string\"\n        },\n        \"maxItems\": 3\n      }\n    },\n    \"required\": [\"kind\", \"needed\", \"rationale\", \"steps\", \"revised_idea\", \"answer\", \"risks\"]\n  }\n}\n",
+        "method": "POST",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchInterval": 0,
+              "batchSize": 1
+            }
+          },
+          "timeout": 600000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "http://ollama:11434/api/chat"
+      },
+      "position": [
+        160,
+        -128
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "AgTbbOKpTpO0K20d",
+          "name": "Postgres account"
+        }
+      },
+      "id": "a567d6bd-603f-4ea9-9bd8-4946d988642e",
+      "name": "Insert rows in a table",
+      "parameters": {
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "id",
+              "id": "id",
+              "removed": true,
+              "required": false,
+              "type": "number"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "pipeline_name",
+              "id": "pipeline_name",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "input",
+              "id": "input",
+              "required": false,
+              "type": "object"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "result",
+              "id": "result",
+              "required": false,
+              "type": "object"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "n8n_execution_id",
+              "id": "n8n_execution_id",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "error",
+              "id": "error",
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "started_at",
+              "id": "started_at",
+              "removed": true,
+              "required": false,
+              "type": "dateTime"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "finished_at",
+              "id": "finished_at",
+              "removed": true,
+              "required": false,
+              "type": "dateTime"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "created_at",
+              "id": "created_at",
+              "removed": true,
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "input": "={{ $('Code in JavaScript').item.json }}",
+            "pipeline_name": "analyst-test",
+            "result": "={{ { ...JSON.parse($json.message.content), _think: Boolean($json.message.thinking), _ms: Math.round($json.total_duration / 1000000), _tokens: $json.eval_count, _done: $json.done_reason } }}",
+            "status": "succeeded"
+          }
+        },
+        "options": {},
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "cachedResultName": "pipeline_runs",
+          "mode": "list",
+          "value": "pipeline_runs"
+        }
+      },
+      "position": [
+        320,
+        -128
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8
+    },
+    {
+      "id": "d024b083-5854-4f78-926d-2310cc6c35bf",
+      "name": "Code in JavaScript",
+      "parameters": {
+        "jsCode": "return [\n  { json: { thought: 'Давай сделаем роль, которая пишет тексты для лендинга', type: 'idea', summary: 'Новая роль агента для текстов лендинга' } },\n  { json: { thought: 'Хочу, чтобы агенты записывали свои ошибки в базу', type: 'improvement', summary: 'Логирование ошибок агентов' } },\n  { json: { thought: 'Форма не отправляется и показывает ошибку', type: 'bug', summary: 'Ошибка отправки формы' } },\n  { json: { thought: 'Какое значение keep_alive в Ollama по умолчанию и что значат -1 и 0?', type: 'question', summary: 'Значения keep_alive в Ollama' } },\n  { json: { thought: 'Форма не отправляется и показывает ошибку', type: 'improvement', summary: 'Ошибка отправки формы' } },\n];"
+      },
+      "position": [
+        0,
+        -128
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "shared": [
+    {
+      "createdAt": "2026-11-08T21:24:05.981Z",
+      "project": {
+        "createdAt": "2026-11-06T18:28:39.691Z",
+        "creatorId": "7e8af9ac-84e4-452d-aa16-50f8934c6fcd",
+        "customTelemetryTags": [],
+        "description": null,
+        "icon": null,
+        "id": "lztXOvgDIDRunr6H",
+        "name": "Jason Frankir <jasonfrankir@proton.me>",
+        "type": "personal",
+        "updatedAt": "2026-11-06T20:19:42.504Z"
+      },
+      "projectId": "lztXOvgDIDRunr6H",
+      "role": "workflow:owner",
+      "updatedAt": "2026-11-08T21:24:05.981Z",
+      "workflowId": "H6SrRQgzswv2SVz7"
+    }
+  ],
+  "sourceWorkflowId": null,
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "versionCounter": 121,
+  "versionId": "aeabfdcc-5b7b-4fcf-8bb6-0f8e164011ff",
+  "versionMetadata": {
+    "description": null,
+    "name": null
+  }
+}
