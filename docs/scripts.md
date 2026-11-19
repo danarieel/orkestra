@@ -50,13 +50,11 @@ docker compose exec ollama ollama ps
 **Если не так:** процент CPU значит, что модель не влезла в VRAM
 
 ## Экспорт воркфлоу в Git
-```bash
-docker compose exec -T n8n n8n export:workflow --all --pretty --output=/tmp/all.json
-docker compose cp n8n:/tmp/all.json workflows/all.json
-grep -ci "password" workflows/all.json
-```
-**Ждём:** `Successfully exported N workflows`, а `grep` даёт `0`
-**Если не так:** `grep` не ноль, значит не коммитить, найти что попало в файл
+**Когда:** после любых правок воркфлоу в n8n
+**Команда:**
+    ./scripts/export-workflows.sh
+**Ждём:** список файлов в `workflows/`, ни одной строки с `!!!`
+**Если не так:** строка `!!!` значит, что секрет попал в экспорт: ничего не записано, найди ноду с секретом
 
 ## Сохранить изменения в Git
 ```bash

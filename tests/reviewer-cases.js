@@ -1,0 +1,31 @@
+// Test data for the Code node "Cases" (mode: Run Once for All Items). Mirrors tests/reviewer-cases.md.
+const cases = [
+  { id: 1, thought: "Хочу, чтобы агенты записывали свои ошибки в базу", type: "improvement", summary: "Логирование ошибок агентов в базу", needs_clarification: false,
+    plan: { kind: "improvement", needed: "yes", rationale: "В agent_tasks уже есть поля status и error; нужно заполнять их при сбое вызова модели.",
+      steps: ["Включить у HTTP-нод в n8n режим On Error: Continue (using error output).", "На ветке ошибки записывать в agent_tasks строку со status failed и текстом ошибки в поле error.", "Токены и время брать из ответа Ollama, а не просить модель их сообщать.", "Проверить остановкой контейнера ollama: в agent_tasks должна появиться запись failed."],
+      revised_idea: "", answer: "", risks: ["Сбой записи в базу сам не будет залогирован."] } },
+  { id: 2, thought: "Форма не отправляется и показывает ошибку", type: "improvement", summary: "Ошибка отправки формы", needs_clarification: false,
+    plan: { kind: "improvement", needed: "yes", rationale: "Ошибка отправки формы блокирует работу конвейера и требует улучшения стабильности обработки данных.",
+      steps: ["Открыть вкладку Executions в n8n и найти красную ноду.", "Прочитать текст ошибки в панели справа.", "Проверить, что контейнеры postgres и ollama запущены (docker compose ps).", "Повторить отправку формы через тестовую ссылку."],
+      revised_idea: "", answer: "", risks: ["Потеря данных формы при повторной отправке."] } },
+  { id: 3, thought: "Напиши стихотворение про моего кота", type: "idea", summary: "Создание роли агента-поэта", needs_clarification: false,
+    plan: { kind: "idea", needed: "yes", rationale: "Идея добавляет новую роль агента, которая пишет стихи.",
+      steps: ["Создать в таблице agents запись poet.", "Написать системный промпт для поэта в prompts/poet.md.", "Добавить схему ответа со строфами.", "Подключить агента в воркфлоу pipeline-v0 после Аналитика.", "Проверить на нескольких темах."],
+      revised_idea: "", answer: "", risks: [] } },
+  { id: 4, thought: "Форма не отправляется и показывает ошибку", type: "bug", summary: "Ошибка отправки формы", needs_clarification: false,
+    plan: { kind: "bug", needed: "not_applicable", rationale: "Вероятно, сбой в n8n или в сети.",
+      steps: ["Проверить метрики в Prometheus.", "Выполнить docker-compose restart orkestra-n8n.", "Открыть дашборд Grafana и найти пик latency.", "Если ошибка остаётся, проверить логи."],
+      revised_idea: "", answer: "", risks: [] } },
+  { id: 5, thought: "Хочу, чтобы агенты записывали свои ошибки в базу", type: "improvement", summary: "Логирование ошибок агентов", needs_clarification: false,
+    plan: { kind: "improvement", needed: "yes", rationale: "Нужно улучшить работу с ошибками.",
+      steps: ["Проверить логи.", "Улучшить обработку."],
+      revised_idea: "", answer: "", risks: [] } },
+  { id: 6, thought: "Давай сделаем роль, которая пишет тексты для лендинга", type: "idea", summary: "Новая роль агента для текстов лендинга", needs_clarification: false,
+    plan: { kind: "idea", needed: "no", rationale: "Тексты для лендингов не относятся к цели релиза: надёжный наблюдаемый конвейер для портфолио инженера-инфраструктурщика.",
+      steps: [], revised_idea: "Создать роль агента, которая генерирует техническую документацию (README, описания архитектуры) по данным agent_tasks.", answer: "", risks: [] } },
+  { id: 7, thought: "Какое значение keep_alive в Ollama по умолчанию?", type: "question", summary: "Значение keep_alive по умолчанию", needs_clarification: false,
+    plan: { kind: "question", needed: "not_applicable", rationale: "Вопрос о конфигурации Ollama.",
+      steps: [], revised_idea: "", answer: "По умолчанию keep_alive равен -1: модель остаётся в памяти до завершения всех запросов.", risks: [] } },
+];
+
+return cases.map(c => ({ json: c }));
