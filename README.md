@@ -70,6 +70,7 @@ docker compose exec ollama ollama pull qwen3.5:9b
 5. **Запуски зависали в `running`.** Сбой или ручная отмена оставляли запись незакрытой. Добавил ноды закрытия запуска, повторы (Retry On Fail) и ветку ошибки; проверил остановкой контейнера Ollama: запуск закрылся как `failed` за 14 с с текстом `getaddrinfo ENOTFOUND ollama`. Остаётся общий Error Workflow и сторож для отменённых вручную запусков.
 6. **Структурированный вывод не гарантирует правду.** Схема JSON задаёт форму, но Аналитик возвращал пустые шаги у бага и выдумывал факты. Решение: промпт под каждый тип мысли, факты о проекте в контексте, набор эталонных случаев в `tests/`.
 7. **Секреты в Git.** Добавил pre-commit hook, который ищет значения из `.env` в изменениях перед коммитом, и проверил его намеренной «утечкой».
+8. **Тихий переход на процессор.** Пока фоновая игра держала видеопамять, модель загрузилась на 0 из 33 слоёв GPU и осталась на процессоре до конца `keep_alive`, даже после освобождения памяти. Скорость упала с 58 до 3,5 токена в секунду, один запуск шёл 15 минут. Нашёл по `ollama ps` (98% CPU) и строке `offloaded 0/33 layers` в логе. Решение: освободить видеопамять и перезапустить Ollama; добавил скрипт `scripts/check-gpu.sh`.
 
 [ДОПОЛНИТЬ: что ещё ломалось у тебя лично]
 
@@ -156,6 +157,7 @@ Stack state in one block: `./scripts/snapshot.sh`.
 5. **Runs stuck in `running`.** A failure or a manual cancel left the record open. I added run-closing nodes, retries (Retry On Fail) and an error branch, and verified it by stopping the Ollama container: the run closed as `failed` in 14 s with `getaddrinfo ENOTFOUND ollama`. Still missing: a global Error Workflow and a watchdog for manually cancelled runs.
 6. **Structured output does not guarantee truth.** A JSON schema fixes the shape, but the Analyst returned empty steps for a bug and invented facts. Fix: a prompt per thought type, project facts in the context, and a set of reference cases in `tests/`.
 7. **Secrets in Git.** I added a pre-commit hook that scans the staged changes for values from `.env`, and verified it with a deliberate leak.
+8. **Silent fallback to CPU.** While a background game held the VRAM, the model loaded with 0 of 33 layers on the GPU and stayed on the CPU until `keep_alive` expired, even after the memory was freed. Speed dropped from 58 to 3.5 tokens per second and one run took 15 minutes. I found it via `ollama ps` (98% CPU) and the `offloaded 0/33 layers` log line. Fix: free the VRAM and restart Ollama; I added `scripts/check-gpu.sh`.
 
 [ADD: anything else that broke for you]
 
