@@ -15,9 +15,32 @@ const tail = " Всегда копируй в kind тип, который при
 
 const rule = rules[$json.type];
 if (!rule) {
-  // Loud failure instead of a silent fallback: an unknown type is a routing bug.
   throw new Error('Unknown type: ' + $json.type);
 }
 
-$json.prompt = base + rule + tail;
+const schema = {
+  type: "object",
+  properties: {
+    kind: { type: "string", enum: ["idea", "improvement", "bug", "question"] },
+    needed: { type: "string", enum: ["yes", "no", "not_applicable"] },
+    rationale: { type: "string" },
+    steps: { type: "array", items: { type: "string" }, maxItems: 7 },
+    revised_idea: { type: "string" },
+    answer: { type: "string" },
+    risks: { type: "array", items: { type: "string" }, maxItems: 3 },
+  },
+  required: ["kind", "needed", "rationale", "steps", "revised_idea", "answer", "risks"],
+};
+
+$json.body = {
+  model: "qwen3.5:9b",
+  think: true,
+  stream: false,
+  options: { temperature: 0, num_predict: 6000 },
+  messages: [
+    { role: "system", content: base + rule + tail },
+    { role: "user", content: "Мысль: " + $json.thought + "\nТип: " + $json.type + "\nОписание: " + $json.summary },
+  ],
+  format: schema,
+};
 return $json;
