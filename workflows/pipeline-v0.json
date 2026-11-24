@@ -1,6 +1,6 @@
 {
   "active": true,
-  "activeVersionId": "e96ab536-d180-48ad-ab5c-3514e9b0b047",
+  "activeVersionId": "82126ccc-54ee-41e9-bbf9-3af8d53d56c7",
   "connections": {
     "Analyst prompt": {
       "main": [
@@ -1194,8 +1194,8 @@
         }
       },
       "position": [
-        -928,
-        -96
+        -976,
+        -80
       ],
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8
@@ -1261,8 +1261,8 @@
         }
       },
       "position": [
-        -752,
-        -96
+        -800,
+        -80
       ],
       "type": "n8n-nodes-base.form",
       "typeVersion": 2.5,
@@ -1943,7 +1943,7 @@
         }
       },
       "position": [
-        112,
+        128,
         -64
       ],
       "type": "n8n-nodes-base.postgres",
@@ -2135,7 +2135,7 @@
         }
       },
       "position": [
-        -528,
+        -512,
         -80
       ],
       "type": "n8n-nodes-base.postgres",
@@ -2369,6 +2369,7 @@
     "availableInMCP": false,
     "binaryMode": "separate",
     "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "HrTENlZ9CC1EvOvy",
     "executionOrder": "v1",
     "timeSavedMode": "fixed"
   },
@@ -2396,8 +2397,8 @@
   "staticData": null,
   "tags": [],
   "triggerCount": 1,
-  "versionCounter": 1681,
-  "versionId": "2b6cc9fd-39f0-4b95-a260-da4cc3d2317e",
+  "versionCounter": 1695,
+  "versionId": "69151af0-f23d-45e7-87a0-e76f85e61a95",
   "versionMetadata": {
     "description": null,
     "name": null

@@ -1,0 +1,217 @@
+{
+  "active": true,
+  "activeVersionId": "babf4fa0-5d34-4d8b-9a56-987f54d6bce4",
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mark run failed",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": null,
+  "id": "HrTENlZ9CC1EvOvy",
+  "isArchived": false,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "error-handler",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "9e4876e7-a974-4f64-b258-6c5d9d643a1c",
+      "name": "Error Trigger",
+      "parameters": {},
+      "position": [
+        -320,
+        0
+      ],
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "AgTbbOKpTpO0K20d",
+          "name": "Postgres account"
+        }
+      },
+      "id": "c97f0574-231c-49a6-9dc5-3f81570ff8f5",
+      "name": "Mark run failed",
+      "parameters": {
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "n8n_execution_id"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": true,
+              "display": true,
+              "displayName": "id",
+              "id": "id",
+              "removed": true,
+              "required": false,
+              "type": "number"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "pipeline_name",
+              "id": "pipeline_name",
+              "removed": true,
+              "required": true,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "input",
+              "id": "input",
+              "removed": true,
+              "required": false,
+              "type": "object"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "result",
+              "id": "result",
+              "removed": true,
+              "required": false,
+              "type": "object"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "n8n_execution_id",
+              "id": "n8n_execution_id",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "error",
+              "id": "error",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "started_at",
+              "id": "started_at",
+              "removed": true,
+              "required": false,
+              "type": "dateTime"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "finished_at",
+              "id": "finished_at",
+              "required": false,
+              "type": "dateTime"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "created_at",
+              "id": "created_at",
+              "removed": true,
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "error": "={{ 'Unhandled error in ' + $json.execution.lastNodeExecuted + ': ' + $json.execution.error.message }}",
+            "finished_at": "={{ $now }}",
+            "n8n_execution_id": "={{ $json.execution.id }}",
+            "status": "failed"
+          }
+        },
+        "operation": "update",
+        "options": {},
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "cachedResultName": "pipeline_runs",
+          "mode": "list",
+          "value": "pipeline_runs"
+        }
+      },
+      "position": [
+        -112,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8
+    }
+  ],
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "shared": [
+    {
+      "createdAt": "2026-11-24T12:59:35.537Z",
+      "project": {
+        "createdAt": "2026-11-06T18:28:39.691Z",
+        "creatorId": "7e8af9ac-84e4-452d-aa16-50f8934c6fcd",
+        "customTelemetryTags": [],
+        "description": null,
+        "icon": null,
+        "id": "lztXOvgDIDRunr6H",
+        "name": "Jason Frankir <jasonfrankir@proton.me>",
+        "type": "personal",
+        "updatedAt": "2026-11-06T20:19:42.504Z"
+      },
+      "projectId": "lztXOvgDIDRunr6H",
+      "role": "workflow:owner",
+      "updatedAt": "2026-11-24T12:59:35.537Z",
+      "workflowId": "HrTENlZ9CC1EvOvy"
+    }
+  ],
+  "sourceWorkflowId": null,
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "versionCounter": 15,
+  "versionId": "babf4fa0-5d34-4d8b-9a56-987f54d6bce4",
+  "versionMetadata": {
+    "description": "",
+    "name": "Version babf4fa0"
+  }
+}
