@@ -36,7 +36,7 @@ $json.body = {
   model: "qwen3.5:9b",
   think: true,
   stream: false,
-  options: { temperature: 0, num_predict: 6000 },
+  options: { temperature: 0, num_predict: 7000 },
   messages: [
     { role: "system", content: base + rule + tail },
     { role: "user", content: "Мысль: " + $json.thought + "\nТип: " + $json.type + "\nОписание: " + $json.summary },
