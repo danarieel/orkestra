@@ -1,0 +1,14 @@
+apiVersion: 1
+datasources:
+  - name: Orkestra
+    uid: orkestra-pg
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: grafana_ro
+    jsonData:
+      database: orkestra
+      sslmode: disable
+      postgresVersion: 1700
+    secureJsonData:
+      password: ${GRAFANA_DB_PASSWORD}
