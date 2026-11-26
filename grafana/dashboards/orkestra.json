@@ -5,8 +5,8 @@
     "name": "adl72p6",
     "namespace": "default",
     "uid": "52b25875-b6ce-4fe8-83db-3f4a69f6d1ed",
-    "resourceVersion": "1795631829688006",
-    "generation": 26,
+    "resourceVersion": "1795695767736013",
+    "generation": 47,
     "creationTimestamp": "2026-11-20T07:20:52Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "2482518907170816"
@@ -16,7 +16,7 @@
       "grafana.app/folder": "",
       "grafana.app/saved-from-ui": "Grafana v13.0.2 (3fcdbc5a)",
       "grafana.app/updatedBy": "user:dg3ia6reerpj4b",
-      "grafana.app/updatedTimestamp": "2026-11-25T18:37:09Z"
+      "grafana.app/updatedTimestamp": "2026-11-26T12:22:47Z"
     }
   },
   "spec": {
@@ -70,7 +70,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT status, count(*) AS runs FROM pipeline_runs WHERE $__timeFilter(created_at) GROUP BY status;",
+                        "rawSql": "SELECT count(*) FILTER (WHERE status = 'succeeded') AS succeeded,\r\n       count(*) FILTER (WHERE status = 'failed') AS failed,\r\n       count(*) FILTER (WHERE status = 'cancelled') AS cancelled,\r\n       count(*) FILTER (WHERE status = 'skipped') AS skipped,\r\n       count(*) FILTER (WHERE status = 'needs_input') AS needs_input\r\nFROM pipeline_runs WHERE pipeline_name = 'pipeline' AND $__timeFilter(created_at);",
                         "sql": {
                           "columns": [
                             {
@@ -113,7 +113,7 @@
                   "placement": "right",
                   "showLegend": true
                 },
-                "pieType": "donut",
+                "pieType": "pie",
                 "reduceOptions": {
                   "calcs": [],
                   "fields": "",
@@ -139,7 +139,87 @@
                     }
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "failed"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "cancelled"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "orange",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "skipped"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "needs_input"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "purple",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "succeeded"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -149,7 +229,7 @@
         "kind": "Panel",
         "spec": {
           "id": 2,
-          "title": "Запуски по часам",
+          "title": "Запуски по дням",
           "description": "",
           "links": [],
           "data": {
@@ -171,7 +251,7 @@
                         "editorMode": "code",
                         "format": "time_series",
                         "rawQuery": true,
-                        "rawSql": "SELECT $__timeGroupAlias(created_at, '1h'), status AS metric, count(*) AS value FROM pipeline_runs WHERE $__timeFilter(created_at) GROUP BY 1, 2 ORDER BY 1;",
+                        "rawSql": "SELECT $__timeGroupAlias(created_at, '1d'), status AS metric, count(*) AS value FROM pipeline_runs WHERE pipeline_name = 'pipeline' AND $__timeFilter(created_at) GROUP BY 1, 2 ORDER BY 1;",
                         "sql": {
                           "columns": [
                             {
@@ -248,7 +328,7 @@
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
-                    "drawStyle": "line",
+                    "drawStyle": "bars",
                     "fillOpacity": 0,
                     "gradientMode": "none",
                     "hideFrom": {
@@ -268,14 +348,79 @@
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",
-                      "mode": "none"
+                      "mode": "normal"
                     },
                     "thresholdsStyle": {
                       "mode": "off"
                     }
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "failed"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "skipped"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "#808080",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "succeeded"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "cancelled"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-orange",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -307,7 +452,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT a.code AS agent, t.status, count(*) AS attempts FROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE $__timeFilter(t.created_at) GROUP BY 1, 2 ORDER BY 1, 2;",
+                        "rawSql": "SELECT a.code AS agent,\r\n       count(*) FILTER (WHERE t.status = 'succeeded') AS succeeded,\r\n       count(*) FILTER (WHERE t.status = 'failed') AS failed\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id\r\nWHERE $__timeFilter(t.created_at)\r\nGROUP BY a.code ORDER BY a.code;",
                         "sql": {
                           "columns": [
                             {
@@ -338,32 +483,12 @@
           },
           "vizConfig": {
             "kind": "VizConfig",
-            "group": "barchart",
+            "group": "table",
             "version": "13.0.2",
             "spec": {
               "options": {
-                "barRadius": 0,
-                "barWidth": 0.97,
-                "colorByField": "agent",
-                "fullHighlight": false,
-                "groupWidth": 0.7,
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "placement": "right",
-                  "showLegend": true
-                },
-                "orientation": "horizontal",
-                "showValue": "always",
-                "stacking": "none",
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                },
-                "xField": "agent",
-                "xTickLabelRotation": 0,
-                "xTickLabelSpacing": 100
+                "cellHeight": "sm",
+                "showHeader": true
               },
               "fieldConfig": {
                 "defaults": {
@@ -381,31 +506,73 @@
                     ]
                   },
                   "color": {
-                    "mode": "palette-classic"
+                    "mode": "thresholds"
                   },
                   "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "fillOpacity": 80,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
+                    "align": "left",
+                    "cellOptions": {
+                      "type": "auto"
                     },
-                    "lineWidth": 1,
-                    "scaleDistribution": {
-                      "type": "linear"
+                    "footer": {
+                      "reducers": []
                     },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  }
+                    "inspect": false
+                  },
+                  "fieldMinMax": false
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "succeeded"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "applyToRow": false,
+                          "mode": "gradient",
+                          "type": "color-background"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "semi-dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "failed"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "mode": "gradient",
+                          "type": "color-background"
+                        }
+                      },
+                      {
+                        "id": "mappings",
+                        "value": []
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "semi-dark-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -415,7 +582,7 @@
         "kind": "Panel",
         "spec": {
           "id": 4,
-          "title": "Токены по часам",
+          "title": "Токены по дням",
           "description": "",
           "links": [],
           "data": {
@@ -437,7 +604,7 @@
                         "editorMode": "code",
                         "format": "time_series",
                         "rawQuery": true,
-                        "rawSql": "SELECT $__timeGroupAlias(t.created_at, '1h'), a.code AS metric, sum(coalesce(t.prompt_tokens,0) + coalesce(t.completion_tokens,0)) AS value FROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE $__timeFilter(t.created_at) GROUP BY 1, 2 ORDER BY 1;",
+                        "rawSql": "SELECT $__timeGroupAlias(t.created_at, '1d'), a.code AS metric, sum(coalesce(t.prompt_tokens,0) + coalesce(t.completion_tokens,0)) AS value FROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE $__timeFilter(t.created_at) GROUP BY 1, 2 ORDER BY 1;",
                         "sql": {
                           "columns": [
                             {
@@ -514,7 +681,7 @@
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
-                    "drawStyle": "line",
+                    "drawStyle": "bars",
                     "fillOpacity": 0,
                     "gradientMode": "none",
                     "hideFrom": {
@@ -534,7 +701,7 @@
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",
-                      "mode": "none"
+                      "mode": "normal"
                     },
                     "thresholdsStyle": {
                       "mode": "off"
@@ -573,7 +740,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT a.code AS agent, round(avg(t.duration_ms)/1000.0, 1) AS avg_seconds, round(max(t.duration_ms)/1000.0, 1) AS max_seconds FROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.status = 'succeeded' AND $__timeFilter(t.created_at) GROUP BY 1 ORDER BY 1;",
+                        "rawSql": "SELECT a.code AS agent,\r\n       round((percentile_cont(0.5) WITHIN GROUP (ORDER BY t.duration_ms) / 1000.0)::numeric, 1) AS median_s,\r\n       round((percentile_cont(0.95) WITHIN GROUP (ORDER BY t.duration_ms) / 1000.0)::numeric, 1) AS p95_s,\r\n       round(max(t.duration_ms) / 1000.0, 1) AS max_s,\r\n       count(*) AS calls\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id\r\nWHERE t.status = 'succeeded' AND $__timeFilter(t.created_at)\r\nGROUP BY a.code ORDER BY a.code;",
                         "sql": {
                           "columns": [
                             {
@@ -673,7 +840,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT created_at, id AS run_id, left(error, 100) AS error FROM pipeline_runs WHERE status = 'failed' AND $__timeFilter(created_at) ORDER BY created_at DESC LIMIT 10;",
+                        "rawSql": "SELECT created_at, id AS run_id, left(error, 100) AS error FROM pipeline_runs WHERE status = 'failed' AND pipeline_name = 'pipeline' AND $__timeFilter(created_at) ORDER BY created_at DESC LIMIT 10;",
                         "sql": {
                           "columns": [
                             {
@@ -710,12 +877,7 @@
               "options": {
                 "cellHeight": "sm",
                 "showHeader": true,
-                "sortBy": [
-                  {
-                    "desc": false,
-                    "displayName": "run_id"
-                  }
-                ]
+                "sortBy": []
               },
               "fieldConfig": {
                 "defaults": {
@@ -781,7 +943,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT result->'review'->>'verdict' AS verdict, count(*) AS runs FROM pipeline_runs WHERE result->'review' IS NOT NULL AND $__timeFilter(created_at) GROUP BY 1;",
+                        "rawSql": "WITH v AS (\r\n  SELECT CASE WHEN pipeline_name = 'pipeline' THEN 'pipeline' ELSE 'reviewer-test' END AS source,\r\n         coalesce(result->'review'->>'verdict', result->>'verdict') AS verdict\r\n  FROM pipeline_runs\r\n  WHERE pipeline_name IN ('pipeline', 'reviewer-test') AND $__timeFilter(created_at)\r\n)\r\nSELECT source, verdict, count(*) AS runs,\r\n       round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY source), 0) AS share_pct\r\nFROM v\r\nWHERE verdict IS NOT NULL\r\nGROUP BY source, verdict\r\nORDER BY source, verdict;",
                         "sql": {
                           "columns": [
                             {
@@ -812,44 +974,83 @@
           },
           "vizConfig": {
             "kind": "VizConfig",
-            "group": "piechart",
+            "group": "table",
             "version": "13.0.2",
             "spec": {
               "options": {
-                "legend": {
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "pieType": "pie",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "sort": "desc",
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                }
+                "cellHeight": "sm",
+                "showHeader": true
               },
               "fieldConfig": {
                 "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
                   "color": {
-                    "mode": "palette-classic"
+                    "mode": "thresholds"
                   },
                   "custom": {
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    }
+                    "align": "left",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "verdict"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "applyToRow": false,
+                          "mode": "gradient",
+                          "type": "color-background"
+                        }
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "approved": {
+                                "color": "semi-dark-green",
+                                "index": 0
+                              },
+                              "reject": {
+                                "color": "semi-dark-red",
+                                "index": 2
+                              },
+                              "revise": {
+                                "color": "semi-dark-orange",
+                                "index": 1
+                              }
+                            },
+                            "type": "value"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -866,7 +1067,7 @@
               "x": 0,
               "y": 0,
               "width": 24,
-              "height": 8,
+              "height": 10,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-1"
@@ -877,9 +1078,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 8,
+              "y": 10,
               "width": 24,
-              "height": 8,
+              "height": 10,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-2"
@@ -890,9 +1091,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 16,
+              "y": 20,
               "width": 24,
-              "height": 8,
+              "height": 10,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-3"
@@ -903,9 +1104,9 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 24,
+              "y": 30,
               "width": 24,
-              "height": 8,
+              "height": 10,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-4"
@@ -916,9 +1117,22 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 32,
+              "y": 40,
               "width": 24,
-              "height": 8,
+              "height": 7,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-7"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 47,
+              "width": 24,
+              "height": 6,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-5"
@@ -929,25 +1143,12 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 40,
+              "y": 53,
               "width": 24,
-              "height": 18,
+              "height": 14,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-6"
-              }
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "x": 0,
-              "y": 58,
-              "width": 12,
-              "height": 8,
-              "element": {
-                "kind": "ElementReference",
-                "name": "panel-7"
               }
             }
           }
