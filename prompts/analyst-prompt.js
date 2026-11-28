@@ -34,7 +34,7 @@ const schema = {
 
 $json.body = {
   model: "qwen3.5:9b",
-  think: true,
+  think: $json.type === "question" || $json.type === "idea",
   stream: false,
   options: { temperature: 0, num_predict: 7000 },
   messages: [
