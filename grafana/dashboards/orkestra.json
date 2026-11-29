@@ -5,8 +5,8 @@
     "name": "adl72p6",
     "namespace": "default",
     "uid": "52b25875-b6ce-4fe8-83db-3f4a69f6d1ed",
-    "resourceVersion": "1795695767736013",
-    "generation": 47,
+    "resourceVersion": "1795958299018004",
+    "generation": 68,
     "creationTimestamp": "2026-11-20T07:20:52Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "2482518907170816"
@@ -16,7 +16,7 @@
       "grafana.app/folder": "",
       "grafana.app/saved-from-ui": "Grafana v13.0.2 (3fcdbc5a)",
       "grafana.app/updatedBy": "user:dg3ia6reerpj4b",
-      "grafana.app/updatedTimestamp": "2026-11-26T12:22:47Z"
+      "grafana.app/updatedTimestamp": "2026-11-29T13:18:19Z"
     }
   },
   "spec": {
@@ -225,6 +225,317 @@
           }
         }
       },
+      "panel-11": {
+        "kind": "Panel",
+        "spec": {
+          "id": 11,
+          "title": "Итог запуска",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "orkestra-pg"
+                      },
+                      "spec": {
+                        "dataset": "orkestra",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT id, status, round(extract(epoch FROM (finished_at - started_at))::numeric, 1) AS seconds, n8n_execution_id, left(error, 200) AS error FROM pipeline_runs WHERE id = $run;",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "13.0.2",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "align": "left",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false,
+                    "wrapText": true
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "id"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 50
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "status"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 87
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "seconds"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 70
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "n8n_execution_id"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 131
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "error"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 175
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-12": {
+        "kind": "Panel",
+        "spec": {
+          "id": 12,
+          "title": "Что видел и что ответил агент",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "orkestra-pg"
+                      },
+                      "spec": {
+                        "dataset": "orkestra",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT t.stage, a.code AS agent, t.input::text AS input, t.output::text AS output\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = $run ORDER BY t.stage;",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "13.0.2",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true,
+                "sortBy": []
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "align": "left",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false,
+                    "wrapText": true
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "stage"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 50
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "agent"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 84
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "input"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 226
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "output"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 261
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
       "panel-2": {
         "kind": "Panel",
         "spec": {
@@ -366,7 +677,7 @@
                       {
                         "id": "color",
                         "value": {
-                          "fixedColor": "dark-red",
+                          "fixedColor": "semi-dark-red",
                           "mode": "fixed"
                         }
                       }
@@ -398,7 +709,7 @@
                       {
                         "id": "color",
                         "value": {
-                          "fixedColor": "dark-green",
+                          "fixedColor": "semi-dark-green",
                           "mode": "fixed"
                         }
                       }
@@ -414,7 +725,7 @@
                       {
                         "id": "color",
                         "value": {
-                          "fixedColor": "dark-orange",
+                          "fixedColor": "semi-dark-orange",
                           "mode": "fixed"
                         }
                       }
@@ -488,7 +799,8 @@
             "spec": {
               "options": {
                 "cellHeight": "sm",
-                "showHeader": true
+                "showHeader": true,
+                "sortBy": []
               },
               "fieldConfig": {
                 "defaults": {
@@ -542,6 +854,10 @@
                           "fixedColor": "semi-dark-green",
                           "mode": "fixed"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 88
                       }
                     ]
                   },
@@ -569,6 +885,22 @@
                           "fixedColor": "semi-dark-red",
                           "mode": "fixed"
                         }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 99
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "agent"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 84
                       }
                     ]
                   }
@@ -765,7 +1097,17 @@
                   }
                 }
               ],
-              "transformations": [],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "transpose",
+                  "spec": {
+                    "options": {
+                      "firstFieldName": "-"
+                    }
+                  }
+                }
+              ],
               "queryOptions": {}
             }
           },
@@ -776,7 +1118,9 @@
             "spec": {
               "options": {
                 "cellHeight": "sm",
-                "showHeader": true
+                "enablePagination": false,
+                "showHeader": true,
+                "sortBy": []
               },
               "fieldConfig": {
                 "defaults": {
@@ -801,14 +1145,65 @@
                     "cellOptions": {
                       "type": "auto"
                     },
+                    "filterable": false,
                     "footer": {
                       "reducers": []
                     },
                     "inspect": false,
+                    "styleField": "agent",
                     "wrapText": true
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "-"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 76
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "analyst"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 62
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "dispatcher"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 85
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "reviewer"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 70
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -911,7 +1306,44 @@
                     "wrapText": true
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "run_id"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 56
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "created_at"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 165
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "error"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 380
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -1047,6 +1479,245 @@
                             "type": "value"
                           }
                         ]
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 76
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "runs"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 50
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "source"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 101
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "share_pct"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 79
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-9": {
+        "kind": "Panel",
+        "spec": {
+          "id": 9,
+          "title": "Попытки агентов",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "orkestra-pg"
+                      },
+                      "spec": {
+                        "dataset": "orkestra",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT t.stage, a.code AS agent, t.attempt, t.status, round(t.duration_ms / 1000.0, 1) AS seconds, t.prompt_tokens AS tok_in, t.completion_tokens AS tok_out, left(t.error, 150) AS error\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = $run ORDER BY t.stage, t.attempt;",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "13.0.2",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true,
+                "sortBy": []
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "align": "left",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false,
+                    "wrapHeaderText": false,
+                    "wrapText": true
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "stage"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 50
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "agent"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 84
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "attempt"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 64
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "seconds"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 70
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "status"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 87
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "tok_in"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 53
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "tok_out"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 62
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "error"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 153
                       }
                     ]
                   }
@@ -1066,11 +1737,37 @@
             "spec": {
               "x": 0,
               "y": 0,
-              "width": 24,
-              "height": 10,
+              "width": 13,
+              "height": 15,
               "element": {
                 "kind": "ElementReference",
-                "name": "panel-1"
+                "name": "panel-6"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 13,
+              "y": 0,
+              "width": 11,
+              "height": 11,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-11"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 13,
+              "y": 11,
+              "width": 11,
+              "height": 11,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-9"
               }
             }
           },
@@ -1078,8 +1775,8 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 10,
-              "width": 24,
+              "y": 15,
+              "width": 6,
               "height": 10,
               "element": {
                 "kind": "ElementReference",
@@ -1090,22 +1787,9 @@
           {
             "kind": "GridLayoutItem",
             "spec": {
-              "x": 0,
-              "y": 20,
-              "width": 24,
-              "height": 10,
-              "element": {
-                "kind": "ElementReference",
-                "name": "panel-3"
-              }
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "x": 0,
-              "y": 30,
-              "width": 24,
+              "x": 6,
+              "y": 15,
+              "width": 7,
               "height": 10,
               "element": {
                 "kind": "ElementReference",
@@ -1116,13 +1800,13 @@
           {
             "kind": "GridLayoutItem",
             "spec": {
-              "x": 0,
-              "y": 40,
-              "width": 24,
-              "height": 7,
+              "x": 13,
+              "y": 22,
+              "width": 11,
+              "height": 29,
               "element": {
                 "kind": "ElementReference",
-                "name": "panel-7"
+                "name": "panel-12"
               }
             }
           },
@@ -1130,9 +1814,22 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 47,
-              "width": 24,
-              "height": 6,
+              "y": 25,
+              "width": 6,
+              "height": 7,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-1"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 6,
+              "y": 25,
+              "width": 6,
+              "height": 7,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-5"
@@ -1143,12 +1840,25 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 53,
-              "width": 24,
-              "height": 14,
+              "y": 32,
+              "width": 6,
+              "height": 4,
               "element": {
                 "kind": "ElementReference",
-                "name": "panel-6"
+                "name": "panel-7"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 6,
+              "y": 32,
+              "width": 5,
+              "height": 6,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-3"
               }
             }
           }
@@ -1180,7 +1890,63 @@
       "fiscalYearStartMonth": 0
     },
     "title": "Orkestra: pipeline",
-    "variables": [],
+    "variables": [
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "run",
+          "current": {
+            "text": "133 | 11-28 08:54 | succeeded | Хочу добавить и настроить алертинговую с",
+            "value": "133"
+          },
+          "hide": "dontHide",
+          "refresh": "onDashboardLoad",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "grafana-postgresql-datasource",
+            "version": "v0",
+            "datasource": {
+              "name": "orkestra-pg"
+            },
+            "spec": {
+              "dataset": "orkestra",
+              "editorMode": "code",
+              "format": "table",
+              "query": "SELECT id AS __value,\r\n       id || ' | ' || to_char(created_at, 'MM-DD HH24:MI') || ' | ' || status || ' | ' || left(coalesce(input->>'thought', ''), 40) AS __text\r\nFROM pipeline_runs WHERE pipeline_name = 'pipeline' ORDER BY id DESC LIMIT 100;",
+              "rawQuery": true,
+              "rawSql": "SELECT id AS __value,\r\n       id || ' | ' || to_char(created_at, 'MM-DD HH24:MI') || ' | ' || status || ' | ' || left(coalesce(input->>'thought', ''), 40) AS __text\r\nFROM pipeline_runs WHERE pipeline_name = 'pipeline' ORDER BY id DESC LIMIT 100;",
+              "refId": "SQLVariableQueryEditor-VariableQuery",
+              "sql": {
+                "columns": [
+                  {
+                    "parameters": [],
+                    "type": "function"
+                  }
+                ],
+                "groupBy": [
+                  {
+                    "property": {
+                      "type": "string"
+                    },
+                    "type": "groupBy"
+                  }
+                ],
+                "limit": 50
+              }
+            }
+          },
+          "regex": "",
+          "regexApplyTo": "value",
+          "sort": "disabled",
+          "definition": "SELECT id AS __value,\r\n       id || ' | ' || to_char(created_at, 'MM-DD HH24:MI') || ' | ' || status || ' | ' || left(coalesce(input->>'thought', ''), 40) AS __text\r\nFROM pipeline_runs WHERE pipeline_name = 'pipeline' ORDER BY id DESC LIMIT 100;",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      }
+    ],
     "preferences": {
       "layout": {
         "kind": "GridLayout",
