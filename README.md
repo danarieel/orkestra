@@ -8,7 +8,7 @@ Orkestra — самохостинговый конвейер из локальн
 
 **Статус:** v0.1 в разработке. Работает: форма, Диспетчер, Аналитик, запись запусков и попыток агентов в PostgreSQL, повторы и ветка ошибки. В планах: Ревьюер, дашборды Grafana, бэкапы, CI.
 
-![Canvas](docs/n8n-canvas.png)
+![Canvas](docs/img/n8n-canvas.png)
 
 ### Инфраструктурные решения
 
@@ -93,7 +93,7 @@ Orkestra is a self-hosted pipeline of local LLM agents. The Dispatcher classifie
 
 **Status:** v0.1 in development. Working: form, Dispatcher, Analyst, run and agent-attempt logging to PostgreSQL, retries and an error branch. Planned: Reviewer, Grafana dashboards, backups, CI.
 
-![Canvas](docs/n8n-canvas.png)
+![Canvas](docs/img/n8n-canvas.png)
 
 ### Infrastructure decisions
 
