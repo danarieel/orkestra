@@ -9,6 +9,11 @@ Orkestra — самохостинговый конвейер из локальн
 **Статус:** v0.1 Release. Работает: форма, Диспетчер, Аналитик, Ревьюер, запись запусков и попыток в PostgreSQL, повторы, ветка ошибки, Error Workflow, сторож зависших запусков, дашборд Grafana, бэкапы с проверкой восстановления, pre-commit проверка секретов.
 
 ![Canvas](docs/img/n8n-canvas.png)
+![Дашборд Grafana](docs/img/grafana-dashboard.png)
+
+### Дашборды
+
+Статус запусков, токены и время вызовов агентов — на дашборде Grafana по адресу `http://localhost:3000/dashboard/orkestra`. Экспорт дашборда: `grafana/dashboards/orkestra.json`. При первом запуске роль `grafana_ro` создаётся автоматически при инициализации тома Postgres.
 
 ### Инфраструктурные решения
 
@@ -101,6 +106,11 @@ Orkestra is a self-hosted pipeline of local LLM agents. The Dispatcher classifie
 **Status:** v0.1 Release. Working: form, Dispatcher, Analyst, Runner (Reviewer), run and agent-attempt logging to PostgreSQL, retries, error branch, Error Workflow, watchdog for stuck runs, Grafana dashboards, backups, pre-commit secret check.
 
 ![Canvas](docs/img/n8n-canvas.png)
+![Grafana dashboard](docs/img/grafana-dashboard.png)
+
+## Dashboards
+
+Run statuses, agent tokens and call timings — on the Grafana dashboard at `http://localhost:3000/dashboard/orkestra`. Dashboard export: `grafana/dashboards/orkestra.json`. The `grafana_ro` read-only role is created automatically when the Postgres volume is first initialized.
 
 ### Infrastructure decisions
 
