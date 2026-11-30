@@ -2,15 +2,17 @@ name: orkestra
 
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17.11-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: orkestra
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./02-grafana-ro.sh:/docker-entrypoint-initdb.d/02-grafana-ro.sh:ro
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
@@ -20,7 +22,7 @@ services:
       retries: 12
 
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.15
     restart: unless-stopped
     environment:
       # Строгая очередь: один запрос за раз, одна модель в VRAM
@@ -32,9 +34,6 @@ services:
       OLLAMA_FLASH_ATTENTION: "1"
       OLLAMA_KV_CACHE_TYPE: "q8_0"
       OLLAMA_CONTEXT_LENGTH: "8192"
-      N8N_DIAGNOSTICS_ENABLED: "false"
-      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
-      N8N_TEMPLATES_ENABLED: "false"
     volumes:
       - ollama:/root/.ollama
     ports:
@@ -53,7 +52,7 @@ services:
       retries: 10
 
   n8n:
-    image: n8nio/n8n:latest
+    image: n8nio/n8n:2.46.6
     restart: unless-stopped
     depends_on:
       postgres:
@@ -76,6 +75,16 @@ services:
       TZ: ${TZ}
       EXECUTIONS_DATA_PRUNE: "true"
       EXECUTIONS_DATA_MAX_AGE: "336"
+      # Без телеметрии и обращений наружу
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     volumes:
       - n8n_data:/home/node/.n8n
       - ./prompts:/data/prompts:ro
@@ -83,7 +92,7 @@ services:
       - "127.0.0.1:5678:5678"
 
   grafana:
-    image: grafana/grafana-oss:latest
+    image: grafana/grafana-oss:13.0.2
     restart: unless-stopped
     depends_on:
       postgres:
@@ -95,7 +104,12 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
-
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
