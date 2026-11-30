@@ -4,9 +4,9 @@
 
 ## Русский
 
-Orkestra — самохостинговый конвейер из локальных LLM-агентов. Диспетчер классифицирует сырую мысль, Аналитик разбирает её на план, Ревьюер (в разработке) проверяет результат. n8n управляет процессом, Ollama запускает модель локально, PostgreSQL хранит историю каждого запуска.
+Orkestra — самохостинговый конвейер из локальных LLM-агентов. Диспетчер классифицирует сырую мысль, Аналитик разбирает её на план, Ревьюер проверяет результат (approved / revise / reject). n8n управляет процессом, Ollama запускает модель локально, PostgreSQL хранит историю каждого запуска и попытки агентов, Grafana показывает дашборд.
 
-**Статус:** v0.1 в разработке. Работает: форма, Диспетчер, Аналитик, запись запусков и попыток агентов в PostgreSQL, повторы и ветка ошибки. В планах: Ревьюер, дашборды Grafana, бэкапы, CI.
+**Статус:** v0.1 Release. Работает: форма, Диспетчер, Аналитик, Ревьюер, запись запусков и попыток в PostgreSQL, повторы, ветка ошибки, Error Workflow, сторож зависших запусков, дашборд Grafana, бэкапы с проверкой восстановления, pre-commit проверка секретов.
 
 ![Canvas](docs/img/n8n-canvas.png)
 
@@ -25,20 +25,22 @@ Orkestra — самохостинговый конвейер из локальн
 | Оркестрация | n8n (формы, воркфлоу; JavaScript только внутри Code-ноды) |
 | Инференс | Ollama, модель `qwen3.5:9b` |
 | Состояние | PostgreSQL 17 |
-| Наблюдаемость | Grafana (подключение к PostgreSQL в планах) |
+| Наблюдаемость | Grafana (дашборд по PostgreSQL, роль `grafana_ro`) |
 | Автоматизация | Bash (`scripts/`), pre-commit hook проверки секретов |
 
 ### Архитектура
 
 ```
 Форма n8n -> Create run (PostgreSQL) -> Диспетчер (Ollama, без рассуждений)
-          -> If (нужна ли обработка?) -> Аналитик (Ollama, с рассуждениями)
+          -> If (нужна ли обработка?) -> Аналитик (Ollama, think по типу)
+          -> Check Analyst -> Ревьюер (Ollama, без рассуждений) -> Check Reviewer
           -> Finish run -> страница результата
 
-Ошибка вызова модели -> повтор -> ветка ошибки -> статус "failed" + текст ошибки
+Ошибка вызова модели -> повтор (только Диспетчер) -> ветка ошибки -> статус "failed" + текст ошибки
+Незакрытые запуски -> Error Workflow (по n8n_execution_id) и watchdog (старше 15 минут)
 ```
 
-Таблицы: `agents` (реестр), `pipeline_runs` (один запуск), `agent_tasks` (одна попытка агента: вход, выход, токены, время). Подробный разбор данных и нод: [docs/how-it-works.md](docs/how-it-works.md).
+Таблицы: `agents` (реестр), `pipeline_runs` (один запуск), `agent_tasks` (одна попытка агента: вход, выход, токены, время, статус). Подробный разбор данных и нод: [docs/how-it-works.md](docs/how-it-works.md).
 
 ### Как запустить
 
@@ -56,8 +58,12 @@ docker compose exec ollama ollama pull qwen3.5:9b
 
 1. Создай аккаунт владельца.
 2. Создай credential Postgres: хост `postgres`, порт `5432`, база `orkestra`, пользователь и пароль из `.env`, SSL выключен.
-3. Импортируй воркфлоу из `workflows/` и в нодах Postgres выбери созданный credential. [ПРОВЕРИТЬ НА ЧИСТОЙ УСТАНОВКЕ: точная команда или шаги импорта]
-4. Нажми Publish, открой Production URL формы и отправь мысль.
+3. Импортируй воркфлоу. Через CLI (рекомендуется):
+```bash
+docker compose exec -T n8n n8n import:workflow --input=/tmp/pipeline-v0.json
+```
+Файл `--input` должен быть внутри контейнера (volume `./prompts` доступен там как `/data/prompts`). Или через UI: Workflows → Import → файл из `workflows/`, затем Publish.
+4. В нодах Postgres выбери созданный credential (host `postgres`, база `orkestra`). Нажми Publish, открой Production URL формы и отправь мысль.
 
 Состояние стека одним блоком: `./scripts/snapshot.sh`.
 
@@ -78,7 +84,8 @@ docker compose exec ollama ollama pull qwen3.5:9b
 - Качество ответов зависит от модели на 9 млрд параметров: возможны выдуманные детали, финальную проверку делает человек.
 - Credentials n8n не экспортируются, их нужно создать вручную после импорта воркфлоу.
 - Формы n8n без аутентификации, порты слушают только `127.0.0.1`.
-- Ревьюер, дашборды Grafana, бэкапы и CI ещё не реализованы.
+- Healthchecks в compose основаны на готовности сервиса к запросам, не о проверности учётных данных.
+- Дашборды Grafana, бэкапы и CI уже включены.
 - Проверено на Windows 11 с Docker Desktop и WSL2.
 
 ### Лицензия
@@ -89,9 +96,9 @@ MIT, см. [LICENSE](LICENSE).
 
 ## English
 
-Orkestra is a self-hosted pipeline of local LLM agents. The Dispatcher classifies a raw thought, the Analyst turns it into a plan, and the Reviewer (in development) checks the result. n8n runs the process, Ollama serves the model locally, and PostgreSQL stores the history of every run.
+Orkestra is a self-hosted pipeline of local LLM agents. The Dispatcher classifies a raw thought, the Analyst turns it into a plan, and the Reviewer checks the result. n8n runs the process, Ollama serves the model locally, and PostgreSQL stores the history of every run and agent attempts. Grafana shows the dashboard.
 
-**Status:** v0.1 in development. Working: form, Dispatcher, Analyst, run and agent-attempt logging to PostgreSQL, retries and an error branch. Planned: Reviewer, Grafana dashboards, backups, CI.
+**Status:** v0.1 Release. Working: form, Dispatcher, Analyst, Runner (Reviewer), run and agent-attempt logging to PostgreSQL, retries, error branch, Error Workflow, watchdog for stuck runs, Grafana dashboards, backups, pre-commit secret check.
 
 ![Canvas](docs/img/n8n-canvas.png)
 
@@ -110,7 +117,7 @@ Orkestra is a self-hosted pipeline of local LLM agents. The Dispatcher classifie
 | Orchestration | n8n (forms, workflows; JavaScript only inside the Code node) |
 | Inference | Ollama, model `qwen3.5:9b` |
 | State | PostgreSQL 17 |
-| Observability | Grafana (PostgreSQL connection planned) |
+| Observability | Grafana (PostgreSQL via `grafana_ro` role) |
 | Automation | Bash (`scripts/`), pre-commit secret-leak hook |
 
 ### Architecture
@@ -141,7 +148,7 @@ Then in n8n (`http://localhost:5678`):
 
 1. Create the owner account.
 2. Create a Postgres credential: host `postgres`, port `5432`, database `orkestra`, user and password from `.env`, SSL off.
-3. Import the workflows from `workflows/` and select the new credential in the Postgres nodes. [VERIFY ON A CLEAN INSTALL: exact import command or steps]
+3. Import the workflows from `workflows/` (CLI: `docker compose exec -T n8n n8n import:workflow --input=/tmp/pipeline-v0.json`) and select the new credential in the Postgres nodes.
 4. Click Publish, open the form's Production URL and submit a thought.
 
 Stack state in one block: `./scripts/snapshot.sh`.
@@ -152,7 +159,7 @@ Stack state in one block: `./scripts/snapshot.sh`.
 2. **Port 11434 already in use.** The Ollama container would not start because the native Windows Ollama kept listening after being closed from the tray. I found the process with `Get-NetTCPConnection`, killed it and disabled autostart.
 3. **The model thinks too long.** A trivial request took 393 tokens and 5.8 s, versus 6 tokens and 0.3 s with `think: false`. The Dispatcher runs without reasoning. The Analyst runs with reasoning (about 11x slower) because on factual questions the model answered wrongly without it and correctly with it.
 4. **Misleading timings.** The HTTP Request node sent five requests at once, Ollama queued them (`NUM_PARALLEL=1`), and `total_duration` included the wait. Each wait matched the previous request's duration exactly, and the real speed was about 58 tokens per second. Takeaway: measure `eval_duration`, not `total_duration`.
-5. **Runs stuck in `running`.** A failure or a manual cancel left the record open. I added run-closing nodes, retries (Retry On Fail) and an error branch, and verified it by stopping the Ollama container: the run closed as `failed` in 14 s with `getaddrinfo ENOTFOUND ollama`. Still missing: a global Error Workflow and a watchdog for manually cancelled runs.
+5. **Runs stuck in `running`.** A failure or a manual cancel left the record open. I added run-closing nodes, retries (Retry On Fail) and an error branch, and verified it by stopping the Ollama container: the run closed as `failed` in 14 s with `getaddrinfo ENOTFOUND ollama`. Error Workflow and watchdog for manually cancelled runs are in place.
 6. **Structured output does not guarantee truth.** A JSON schema fixes the shape, but the Analyst returned empty steps for a bug and invented facts. Fix: a prompt per thought type, project facts in the context, and a set of reference cases in `tests/`.
 7. **Secrets in Git.** I added a pre-commit hook that scans the staged changes for values from `.env`, and verified it with a deliberate leak.
 8. **Silent fallback to CPU.** While a background game held the VRAM, the model loaded with 0 of 33 layers on the GPU and stayed on the CPU until `keep_alive` expired, even after the memory was freed. Speed dropped from 58 to 3.5 tokens per second and one run took 15 minutes. I found it via `ollama ps` (98% CPU) and the `offloaded 0/33 layers` log line. Fix: free the VRAM and restart Ollama; I added `scripts/check-gpu.sh`.
@@ -163,7 +170,8 @@ Stack state in one block: `./scripts/snapshot.sh`.
 - Answer quality depends on a 9B-parameter model: details may be invented, so a human does the final check.
 - n8n credentials are not exported and must be created by hand after importing the workflows.
 - n8n forms have no authentication; ports listen on `127.0.0.1` only.
-- The Reviewer, Grafana dashboards, backups and CI are not implemented yet.
+- Healthchecks in compose are based on service readiness, not on credential validity.
+- Grafana dashboards, backups and CI are already in place.
 - Tested on Windows 11 with Docker Desktop and WSL2.
 
 ### License
