@@ -1,5 +1,5 @@
 # Скрипты и команды Orkestra
-Все команды выполняются из `~/orkestra`.
+Все команды выполняются из `~/projects/orkestra`.
 ## Коммит после каждого работающего шага
 ```Shell
 git add -A
@@ -68,7 +68,7 @@ git push
 
 ## Проверка по значениям
 ```Shell
-cd ~/orkestra
+cd ~/projects/orkestra
 grep -E 'PASSWORD|KEY' .env | cut -d= -f2- | while read -r v; do
   grep -rlF --exclude-dir=.git --exclude=.env -- "$v" . && echo "!!! секрет найден в файле выше"
 done
