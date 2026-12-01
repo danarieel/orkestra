@@ -1,35 +1,33 @@
-# Orkestra — внесение изменений
+# Orkestra — внесение изменений (CONTRIBUTING)
 
-## Правила коммитов
-- Используйте Conventional Commits: `feat(сф): ...`, `fix`, `docs`, `chore`, `refactor`
-- Один смысл на коммит, готовым блоком `git add ... && git commit -m ...`
-- После коммита: `git push`
+## Коммиты
+- Conventional Commits на английском: `feat`, `fix`, `docs`, `chore`, `refactor` с суффиксом сф (например, `feat(dispatcher): ...`).
+- Один смысл на коммит, готовым блоком `git add ... && git commit -m ...`.
+- После коммита: `bash scripts/check-secrets.sh`, должен вывести `check-secrets: OK`.
 
-## Branches & Tags
-- Работайте в ветках `main` только для горячих фиксов
-- Создавайте ветку для новой функции, мердж через pull request (или direct commit, если вы автор проекта)
-- Теги релизов: `v0.1.0`, `v0.2.0` и т.д.
-
-## Не трогать руками
-- `workflows/*.json` — источник правды n8n. Меняйте через `scripts/export-workflows.sh` или UI
-- `.env` — значения секретов прописывайте только в `.env.example`, реальные значения должны оставаться в `.env` с правами 600
-- `prompts/*.md` / `prompts/*.js` — хранятся в `prompts/`, export-workflows.sh вытаскивает их в workflows
+## Ветки и теги
+- `main` — стабильная ветка.
+- Новая фича — ветка + pull request (или direct commit, если автор проекта).
+- Теги релизов: `vX.Y.Z`.
 
 ## Секреты
-- Запускайте `bash scripts/check-secrets.sh` перед каждым `git commit`
-- Если скрипт напечатал `check-secrets: OK` — можно коммитить
-- Ни в коем случае не коммитьте пароли, ключи, токены
+- Реальные значения — только в `.env` (права 600).
+- В `.env.example` — только `CHANGE_ME`.
+- Перед коммитом: `bash scripts/check-secrets.sh`.
 
-## Тестирование
-- Замеры производительности: `tests/dispatcher-cases.md`, `tests/analyst-cases.md`, `tests/reviewer-cases.md`
-- При добавлении новых тестов запускайте `bash scripts/export-workflows.sh` и проверьте `grep -ci "password" workflows/*.json`
+## Воркфлоу
+- Источник правды — n8n (UI).
+- Экспорт: `bash scripts/export-workflows.sh`, затем `bash scripts/check-prompts.sh`.
 
-## Бакапы
-- При любых изменениях данных (новые модели, настройки) делайте бэкап: `bash scripts/backup-db.sh`
-- Проверяйте восстановление: `bash scripts/restore-check.sh`
+## Промпты
+- Источник правды: `prompts/*.js` (Code-ноды) и `prompts/*.schema.json`.
 
-## Добавление дашборда
-- Данные для дашборда хранятся в `grafana/dashboards/orkestra.json`
-- Экспорт: через UI n8n или `docker compose exec -T n8n n8n export:dashboard ...`
-- Рендер PNG: используйте браузер `http://localhost:3000/dashboard/orkestra` и сохраните снимок экрана в `docs/img/`
-- Добавьте ссылку в README (раздел «Дашборды» / «Dashboards»)
+## Тесты
+- Замеры: `tests/*-cases.md`.
+
+## Бэкапы
+- `bash scripts/backup-db.sh`
+- `bash scripts/restore-check.sh`
+
+## Дашборд Grafana
+- Правка в UI; экспорт JSON через Share -> Export -> без "export for sharing externally" в `grafana/dashboards/orkestra.json`.
