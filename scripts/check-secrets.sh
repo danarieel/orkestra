@@ -27,4 +27,22 @@ if [ "$found" -ne 0 ]; then
   exit 1
 fi
 
+# Check for email addresses in staged changes (excluding .env.example and LICENSE)
+email_found=0
+while IFS= read -r value; do
+  # Skip known non-sensitive files
+  case "$value" in
+    *.example*|LICENSE*) continue ;;
+  esac
+  if grep -qF -- "$value" <<< "$staged_diff"; then
+    echo "!!! check-secrets: email found in staged changes ($value)"
+    email_found=1
+  fi
+done < <(grep -E '[A-Za-z0-9._-]+@[A-Za-z0-9.-]+' "$staged_diff")
+
+if [ "$email_found" -ne 0 ]; then
+  echo "Коммит отменён. Найди файл (git diff --cached), убери секрет и повтори."
+  exit 1
+fi
+
 echo "check-secrets: OK"

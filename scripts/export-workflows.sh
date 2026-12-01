@@ -19,7 +19,7 @@ count=0
 while IFS= read -r wf; do
   name=$(jq -r '.name' <<< "$wf" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9-')
   [ -n "$name" ] || name=$(jq -r '.id' <<< "$wf")
-  jq --sort-keys 'del(.updatedAt, .createdAt)' <<< "$wf" > "$tmp/out/$name.json"
+  jq --sort-keys 'del(.updatedAt, .createdAt, .shared)' <<< "$wf" > "$tmp/out/$name.json"
   count=$((count + 1))
 done < <(jq -c '.[]' "$tmp/all.json")
 
@@ -36,6 +36,12 @@ if [ -f .env ]; then
       exit 1
     fi
   done < <(grep -E 'PASSWORD|KEY' .env | cut -d= -f2-)
+fi
+
+# Check for email addresses in exported workflows
+if grep -rlE '[A-Za-z0-9._-]+@[A-Za-z0-9.-]+' "$tmp"/out/*.json > /dev/null; then
+  echo "!!! email found in exported workflows, nothing written"
+  exit 1
 fi
 
 mkdir -p workflows

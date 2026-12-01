@@ -218,26 +218,6 @@
     "binaryMode": "separate",
     "executionOrder": "v1"
   },
-  "shared": [
-    {
-      "createdAt": "2026-11-06T20:26:00.933Z",
-      "project": {
-        "createdAt": "2026-11-06T18:28:39.691Z",
-        "creatorId": "7e8af9ac-84e4-452d-aa16-50f8934c6fcd",
-        "customTelemetryTags": [],
-        "description": null,
-        "icon": null,
-        "id": "lztXOvgDIDRunr6H",
-        "name": "Jason Frankir <jasonfrankir@proton.me>",
-        "type": "personal",
-        "updatedAt": "2026-11-06T20:19:42.504Z"
-      },
-      "projectId": "lztXOvgDIDRunr6H",
-      "role": "workflow:owner",
-      "updatedAt": "2026-11-06T20:26:00.933Z",
-      "workflowId": "OJYrTFMrxtIr4uLZ"
-    }
-  ],
   "sourceWorkflowId": null,
   "staticData": null,
   "tags": [],
