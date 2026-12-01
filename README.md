@@ -8,7 +8,7 @@ Orkestra — самохостинговый конвейер из локальн
 
 **Статус:** v0.1 Release. Работает: форма, Диспетчер, Аналитик, Ревьюер, запись запусков и попыток в PostgreSQL, повторы, ветка ошибки, Error Workflow, сторож зависших запусков, дашборд Grafana, бэкапы с проверкой восстановления, pre-commit проверка секретов.
 
-![Canvas](docs/img/n8n-canvas.png)
+![n8n canvas](docs/img/n8n-canvas.png)
 ![Дашборд Grafana](docs/img/grafana-dashboard.png)
 
 ### Дашборды
@@ -105,7 +105,7 @@ Orkestra is a self-hosted pipeline of local LLM agents. The Dispatcher classifie
 
 **Status:** v0.1 Release. Working: form, Dispatcher, Analyst, Runner (Reviewer), run and agent-attempt logging to PostgreSQL, retries, error branch, Error Workflow, watchdog for stuck runs, Grafana dashboards, backups, pre-commit secret check.
 
-![Canvas](docs/img/n8n-canvas.png)
+![n8n canvas](docs/img/n8n-canvas.png)
 ![Grafana dashboard](docs/img/grafana-dashboard.png)
 
 ## Dashboards
@@ -133,11 +133,13 @@ Run statuses, agent tokens and call timings — on the Grafana dashboard at `htt
 ### Architecture
 
 ```
-n8n form -> Create run (PostgreSQL) -> Dispatcher (Ollama, thinking off)
+n8n form -> Create run (PostgreSQL) -> Dispatcher (Ollama, no reasoning)
          -> If (should it continue?) -> Analyst (Ollama, thinking on)
+         -> Check Analyst -> Reviewer (Ollama, no reasoning) -> Check Reviewer
          -> Finish run -> result page
 
-Model call error -> retry -> error branch -> status "failed" + error text
+Model call error -> retry (Dispatcher only) -> error branch -> status "failed" + error text
+Unfinished runs -> Error Workflow (by n8n_execution_id) and watchdog (older than 15 minutes)
 ```
 
 Tables: `agents` (registry), `pipeline_runs` (one run), `agent_tasks` (one agent attempt: input, output, tokens, timings). A detailed walkthrough of data and nodes (in Russian): [docs/how-it-works.md](docs/how-it-works.md).
