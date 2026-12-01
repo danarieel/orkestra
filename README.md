@@ -15,6 +15,14 @@ Orkestra — самохостинговый конвейер из локальн
 
 Статус запусков, токены и время вызовов агентов — на дашборде Grafana по адресу `http://localhost:3000/dashboard/orkestra`. Экспорт дашборда: `grafana/dashboards/orkestra.json`. При первом запуске роль `grafana_ro` создаётся автоматически при инициализации тома Postgres.
 
+Переменная `run` (селектор сверху) фильтрует все панели: «Итог запуска», «Что видел и что ответил агент», токены и время — только по выбранному `pipeline_runs.id`.
+
+### Примеры
+
+| Общий обзор | Конкретный запуск (run=127) | Запуск с ошибкой (run=130) |
+|---|---|---|
+| ![Обзор](docs/img/grafana-dashboard.png) | ![run-127-ok](docs/img/run-127-ok.png) | ![run-130-failed](docs/img/run-130_failed.png) |
+
 ### Инфраструктурные решения
 
 - **Docker Compose для изоляции.** Четыре сервиса в одной внутренней сети, порты опубликованы только на `127.0.0.1`, данные на именованных томах, healthchecks у PostgreSQL и Ollama.
@@ -111,6 +119,15 @@ Orkestra is a self-hosted pipeline of local LLM agents. The Dispatcher classifie
 ## Dashboards
 
 Run statuses, agent tokens and call timings — on the Grafana dashboard at `http://localhost:3000/dashboard/orkestra`. Dashboard export: `grafana/dashboards/orkestra.json`. The `grafana_ro` read-only role is created automatically when the Postgres volume is first initialized.
+
+The `run` variable (top selector) filters all panels: "Overall overview", "Successful run", "Failed run", tokens and timing — only for the selected `pipeline_runs.id`.
+
+### Examples
+
+| Overall overview | Successful run (run=127) | Failed run (run=130) |
+|---|---|---|
+| ![Overview](docs/img/grafana-dashboard.png) | ![run-127-ok](docs/img/run-127-ok.png) | ![run-130-failed](docs/img/run-130_failed.png) |
+
 
 ### Infrastructure decisions
 
