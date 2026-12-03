@@ -85,7 +85,7 @@ docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 ```
 В `workflows/` также лежат отдельные тестовые стенды (`analyst-v0`, `reviewer-v0`, `smoke-test`): для работы конвейера они не нужны, используются для проверки промптов (`tests/`).
 
-Если id error-handler в твоей n8n другой, выбери его в Settings → Error workflow у pipeline-v0. Шаги не проверялись на чистой установке.
+Если id error-handler в твоей n8n другой, выбери его в Settings → Error workflow у pipeline-v0. Инфраструктура (compose, init-скрипты, роль grafana_ro, импорт воркфлоу) проверена на чистой установке 2026-12-03; шаги в UI n8n (владелец, credential, Publish) не автоматизированы.
 4. В нодах Postgres выбери созданный credential (host `postgres`, база `orkestra`). Нажми Publish, открой Production URL формы и отправь мысль.
 
 Состояние стека одним блоком: `./scripts/snapshot.sh`.
@@ -206,7 +206,7 @@ docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 ```
 `workflows/` also contains standalone test benches (`analyst-v0`, `reviewer-v0`, `smoke-test`): they are not needed to run the pipeline and are used to check prompts (`tests/`).
 
-If the error-handler workflow ID in your n8n differs, select it manually in pipeline-v0 Settings → Error workflow. These steps have not been verified on a clean install.
+If the error-handler workflow ID in your n8n differs, select it manually in pipeline-v0 Settings → Error workflow. Infrastructure (compose, init scripts, the grafana_ro role, workflow import) was verified on a clean install on 2026-12-03; the n8n UI steps (owner, credential, Publish) are manual.
 4. Select the new credential in the Postgres nodes, click Publish, open the form's Production URL and submit a thought.
 
 Stack state in one block: `./scripts/snapshot.sh`.
