@@ -83,6 +83,8 @@ docker compose exec -T n8n n8n import:workflow --input=/tmp/dispatcher-v0.json
 docker compose cp workflows/watchdog.json n8n:/tmp/watchdog.json
 docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 ```
+В `workflows/` также лежат отдельные тестовые стенды (`analyst-v0`, `reviewer-v0`, `smoke-test`): для работы конвейера они не нужны, используются для проверки промптов (`tests/`).
+
 Если id error-handler в твоей n8n другой, выбери его в Settings → Error workflow у pipeline-v0. Шаги не проверялись на чистой установке.
 4. В нодах Postgres выбери созданный credential (host `postgres`, база `orkestra`). Нажми Publish, открой Production URL формы и отправь мысль.
 
@@ -202,6 +204,8 @@ docker compose exec -T n8n n8n import:workflow --input=/tmp/dispatcher-v0.json
 docker compose cp workflows/watchdog.json n8n:/tmp/watchdog.json
 docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 ```
+`workflows/` also contains standalone test benches (`analyst-v0`, `reviewer-v0`, `smoke-test`): they are not needed to run the pipeline and are used to check prompts (`tests/`).
+
 If the error-handler workflow ID in your n8n differs, select it manually in pipeline-v0 Settings → Error workflow. These steps have not been verified on a clean install.
 4. Select the new credential in the Postgres nodes, click Publish, open the form's Production URL and submit a thought.
 
