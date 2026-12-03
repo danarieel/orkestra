@@ -72,11 +72,18 @@ docker compose exec ollama ollama pull qwen3.5:9b
 
 1. Создай аккаунт владельца.
 2. Создай credential Postgres: хост `postgres`, порт `5432`, база `orkestra`, пользователь и пароль из `.env`, SSL выключен.
-3. Импортируй воркфлоу. Через CLI (рекомендуется):
+3. Импортируй воркфлоу. Через CLI (рекомендуется) — строго в таком порядке, error-handler первым, на него ссылается pipeline-v0:
 ```bash
+docker compose cp workflows/error-handler.json n8n:/tmp/error-handler.json
+docker compose exec -T n8n n8n import:workflow --input=/tmp/error-handler.json
+docker compose cp workflows/pipeline-v0.json n8n:/tmp/pipeline-v0.json
 docker compose exec -T n8n n8n import:workflow --input=/tmp/pipeline-v0.json
+docker compose cp workflows/dispatcher-v0.json n8n:/tmp/dispatcher-v0.json
+docker compose exec -T n8n n8n import:workflow --input=/tmp/dispatcher-v0.json
+docker compose cp workflows/watchdog.json n8n:/tmp/watchdog.json
+docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 ```
-Файл `--input` должен быть внутри контейнера (volume `./prompts` доступен там как `/data/prompts`). Или через UI: Workflows → Import → файл из `workflows/`, затем Publish.
+Если id error-handler в твоей n8n другой, выбери его в Settings → Error workflow у pipeline-v0. Шаги не проверялись на чистой установке.
 4. В нодах Postgres выбери созданный credential (host `postgres`, база `orkestra`). Нажми Publish, открой Production URL формы и отправь мысль.
 
 Состояние стека одним блоком: `./scripts/snapshot.sh`.
@@ -117,7 +124,7 @@ MIT, см. [LICENSE](LICENSE).
 
 Orkestra is a self-hosted pipeline of local LLM agents. The Dispatcher classifies a raw thought, the Analyst turns it into a plan, and the Reviewer checks the result. n8n runs the process, Ollama serves the model locally, and PostgreSQL stores the history of every run and agent attempts. Grafana shows the dashboard.
 
-**Status:** v0.1 Release. Working: form, Dispatcher, Analyst, Runner (Reviewer), run and agent-attempt logging to PostgreSQL, retries, error branch, Error Workflow, watchdog for stuck runs, Grafana dashboards, backups, pre-commit secret check.
+**Status:** v0.1 Release. Working: form, Dispatcher, Analyst, Reviewer, run and agent-attempt logging to PostgreSQL, retries, error branch, Error Workflow, watchdog for stuck runs, Grafana dashboards, backups, pre-commit secret check.
 
 ![n8n canvas](docs/img/n8n-canvas.png)
 ![Grafana dashboard](docs/img/grafana-dashboard.png)
