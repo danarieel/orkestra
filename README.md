@@ -144,7 +144,8 @@ The `run` variable (top selector) filters all panels: "Run result", "What the ag
 
 ### Infrastructure decisions
 
-- **Docker Compose for isolation.** Four services on one internal network, ports published on `127.0.0.1` only, data on named volumes, healthchecks for PostgreSQL and Ollama.
+- **Docker Compose for isolation.** Four services on one internal network, ports published on `127.0.0.1` only, data on named volumes, healthchecks for all four services.
+- **Images pinned by version tags.** `postgres:17.11`, `ollama:0.40.15`, `n8n:2.46.6`, `grafana:13.0.2`.
 - **PostgreSQL for state and history.** Runs, agent attempts, tokens, timings and errors live in tables with database-level constraints (`CHECK`, `UNIQUE`, foreign keys); agent inputs and outputs are stored as `jsonb`.
 - **Local Ollama.** Data never leaves the machine, no cloud APIs. The queue is tuned for a single 12 GB GPU: `NUM_PARALLEL=1`, one model in memory.
 - **Structured outputs.** Every agent answers with JSON that follows a schema, and Ollama enforces the shape of the response.
@@ -190,10 +191,26 @@ Then in n8n (`http://localhost:5678`):
 
 1. Create the owner account.
 2. Create a Postgres credential: host `postgres`, port `5432`, database `orkestra`, user and password from `.env`, SSL off.
-3. Import the workflows from `workflows/` (CLI: `docker compose exec -T n8n n8n import:workflow --input=/tmp/pipeline-v0.json`) and select the new credential in the Postgres nodes.
-4. Click Publish, open the form's Production URL and submit a thought.
+3. Import the workflows in this exact order (error-handler first, referenced by pipeline-v0):
+```bash
+docker compose cp workflows/error-handler.json n8n:/tmp/error-handler.json
+docker compose exec -T n8n n8n import:workflow --input=/tmp/error-handler.json
+docker compose cp workflows/pipeline-v0.json n8n:/tmp/pipeline-v0.json
+docker compose exec -T n8n n8n import:workflow --input=/tmp/pipeline-v0.json
+docker compose cp workflows/dispatcher-v0.json n8n:/tmp/dispatcher-v0.json
+docker compose exec -T n8n n8n import:workflow --input=/tmp/dispatcher-v0.json
+docker compose cp workflows/watchdog.json n8n:/tmp/watchdog.json
+docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
+```
+If the error-handler workflow ID in your n8n differs, select it manually in pipeline-v0 Settings → Error workflow. These steps have not been verified on a clean install.
+4. Select the new credential in the Postgres nodes, click Publish, open the form's Production URL and submit a thought.
 
 Stack state in one block: `./scripts/snapshot.sh`.
+
+### Backups
+
+- **Database backup:** `bash scripts/backup-db.sh` — after any data changes or before a release. Dumps in `backups/*.sql.gz`, last 7 kept.
+- **Restore check:** `bash scripts/restore-check.sh` — before a release or after a backup. Restores the latest dump to a temporary database and verifies row counts in `agents`, `pipeline_runs`, `agent_tasks`. Run when no active runs are in progress.
 
 ### What broke and how I fixed it
 
@@ -213,7 +230,7 @@ Stack state in one block: `./scripts/snapshot.sh`.
 - n8n credentials are not exported and must be created by hand after importing the workflows.
 - n8n forms have no authentication; ports listen on `127.0.0.1` only.
 - Healthchecks in compose are based on service readiness, not on credential validity.
-- Grafana dashboards, backups and CI are already in place.
+- CI is not included: checks (secrets, script syntax) run via pre-commit hook and scripts in scripts/.
 - Tested on Windows 11 with Docker Desktop and WSL2.
 
 ### License
