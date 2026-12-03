@@ -74,7 +74,7 @@ Collected from project history (ai-context.md, deferred tasks, discussions).
 
 - [ ] `CHANGELOG.md` (Keep a Changelog) — **DONE**
 - [ ] `docs/glossary.md` — expand with 1-2 line definitions tied to project
-- [ ] `docs/deferred-questions.md` — capture 9 open questions from history
+- [ ] `private/deferred-questions.md` — capture 9 open questions from history
 - [ ] `docs/how-it-works.md` — verify accuracy vs current pipeline
 - [ ] README: remove placeholders, add "What broke" section (items 8-10)
 - [ ] Screenshots in `docs/img/` (already have: n8n-canvas, grafana-dashboard, run-127-ok, run-130_failed, run-133_ok)
