@@ -8,7 +8,7 @@ CREATE TABLE agents (
     code             text UNIQUE NOT NULL,            -- например 'analyst', 'writer'
     name             text NOT NULL,
     role_description text,
-    prompt_file      text NOT NULL,                   -- например '/data/prompts/analyst-v2.md'
+    prompt_file      text NOT NULL,                   -- путь к файлу промпта
     model            text NOT NULL DEFAULT 'qwen3.5:9b',
     is_active        boolean NOT NULL DEFAULT true,
     created_at       timestamptz NOT NULL DEFAULT now()
