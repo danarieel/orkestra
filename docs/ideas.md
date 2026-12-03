@@ -1,6 +1,6 @@
 # Ideas & Roadmap (v0.2+)
 
-Collected from project history (ai-context.md, deferred tasks, discussions).
+Planned work after v0.1.
 
 ---
 
@@ -62,7 +62,7 @@ Collected from project history (ai-context.md, deferred tasks, discussions).
 ## v0.2 — Infrastructure Hardening
 
 - [ ] Healthchecks for n8n (`/healthz`) and Grafana (`/api/health`)
-- [ ] Auto-create `grafana_ro` role in `01-schema.sql` or dedicated init script
+- [ ] Auto-create `grafana_ro` role in `db/02-grafana-ro.sh` (already done)
 - [ ] Verify `scripts/backup-db.sh` restore test in CI
 - [ ] Clean VM install test: `docker compose up` → import `workflows/*.json` → smoke test
 - [ ] ER diagram (mermaid) in `docs/img/er.mmd` → render to PNG for README
