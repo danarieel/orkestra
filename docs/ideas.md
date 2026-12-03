@@ -62,7 +62,7 @@ Planned work after v0.1.
 ## v0.2 — Infrastructure Hardening
 
 - [ ] Healthchecks for n8n (`/healthz`) and Grafana (`/api/health`)
-- [ ] Auto-create `grafana_ro` role in `db/02-grafana-ro.sh` (already done)
+- [x] Auto-create `grafana_ro` role in `db/02-grafana-ro.sh`
 - [ ] Verify `scripts/backup-db.sh` restore test in CI
 - [ ] Clean VM install test: `docker compose up` → import `workflows/*.json` → smoke test
 - [ ] ER diagram (mermaid) in `docs/img/er.mmd` → render to PNG for README

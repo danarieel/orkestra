@@ -1,7 +1,7 @@
 # Orkestra — внесение изменений (CONTRIBUTING)
 
 ## Коммиты
-- Conventional Commits на английском: `feat`, `fix`, `docs`, `chore`, `refactor` с суффиксом сф (например, `feat(dispatcher): ...`).
+- Conventional Commits на английском: `feat`, `fix`, `docs`, `chore`, `refactor` с областью в скобках (например, `feat(dispatcher): ...`).
 - Один смысл на коммит, готовым блоком `git add ... && git commit -m ...`.
 - После коммита: `bash scripts/check-secrets.sh`, должен вывести `check-secrets: OK`.
 
