@@ -6,7 +6,7 @@ Each term: 1–2 lines, tied to this project.
 
 **контейнер** — изолированный процесс (postgres, ollama, n8n, grafana) в Docker, имеет свою ФС и сеть, управляется через `docker compose`.
 
-**образ** — неизменяемый шаблон контейнера (например, `ollama/ollama:0.5.11@sha256:...`), закреплён в `docker-compose.yml` через digest для воспроизводимости.
+**образ** — неизменяемый шаблон контейнера, закреплён тегом версии в `docker-compose.yml` (например `ollama/ollama:0.40.15`), digest не используется.
 
 **том (volume)** — именованное хранилище Docker (`postgres_data`, `ollama_models`, `n8n_data`, `grafana_data`), выживает при `down`, удаляется только `down -v`. Данные БД и модели живут здесь.
 
@@ -14,11 +14,11 @@ Each term: 1–2 lines, tied to this project.
 
 **коммит** — атомарное изменение в Git (`git commit -m 'type(scope): message'`), подписывает работу за сессию. Правила: один логический шаг = один коммит, пуш в конце дня.
 
-**репозиторий** — `git@github.com:danarieel/orkestra.git` (origin), хранит историю кода, воркфлоу (exported JSON), промпты, скрипты, документацию. Приватный до релиза v0.1, затем публичный.
+**репозиторий** — `git@github.com:danarieel/orkestra.git` (origin), хранит историю кода, воркфлоу (exported JSON), промпты, скрипты, документацию. Репозиторий публичный.
 
 **ветка** — `main` (единственная, защищённая). Фичи коммитятся прямо в main (проект одиночный), теги — релизы (`v0.1.0`).
 
-**push** — `git push origin main` + `git push origin v0.1.0`. Перед пушем: pre-commit хук проверяет секреты (`check-secrets.sh`).
+**push** — `git push origin main`. Тег `v0.1.0` ставится после проверки установки с нуля.
 
 **credential** — в n8n: `Postgres account` (host `postgres`, user `n8n`, password из `.env`), `Ollama API` (base URL `http://ollama:11434`). Не хранятся в Git.
 
