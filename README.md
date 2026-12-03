@@ -129,15 +129,15 @@ Orkestra is a self-hosted pipeline of local LLM agents. The Dispatcher classifie
 ![n8n canvas](docs/img/n8n-canvas.png)
 ![Grafana dashboard](docs/img/grafana-dashboard.png)
 
-## Dashboards
+### Dashboards
 
 Run statuses, agent tokens and call timings — on the Grafana dashboard at `http://localhost:3000/dashboard/orkestra`. Dashboard export: `grafana/dashboards/orkestra.json`. The `grafana_ro` read-only role is created automatically when the Postgres volume is first initialized.
 
-The `run` variable (top selector) filters all panels: "Overall overview", "Successful run", "Failed run", tokens and timing — only for the selected `pipeline_runs.id`.
+The `run` variable (top selector) filters all panels: "Run result", "What the agent saw and answered", tokens and timing — only for the selected `pipeline_runs.id`.
 
 ### Examples
 
-| Overall overview | Successful run (run=127) | Failed run (run=130) |
+| Run result | Successful run (run=127) | Failed run (run=130) |
 |---|---|---|
 | ![Overview](docs/img/grafana-dashboard.png) | ![run-127-ok](docs/img/run-127-ok.png) | ![run-130-failed](docs/img/run-130_failed.png) |
 
