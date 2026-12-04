@@ -23,7 +23,12 @@
 - Источник правды: `prompts/*.js` (Code-ноды) и `prompts/*.schema.json`.
 
 ## Тесты
-- Замеры: `tests/*-cases.md`.
+- Структурные проверки репозитория: `python -m unittest discover -s tests -p 'test_*.py' -v`.
+- Синтаксис скриптов: `bash -n scripts/*.sh`.
+- Синхронизация промптов и экспортов: `bash scripts/check-prompts.sh` (нужен `jq`).
+- Проверка Compose: `docker compose config --quiet`.
+- Эталонные сценарии и замеры модели: `tests/*-cases.md`.
+- Те же автоматические проверки запускаются GitHub Actions при push и pull request.
 
 ## Бэкапы
 - `bash scripts/backup-db.sh`
