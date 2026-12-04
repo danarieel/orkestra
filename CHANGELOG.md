@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- GitHub Actions CI for workflow integrity, prompt synchronization, shell syntax, and Docker Compose validation.
+- Repository integrity tests for workflow node references, SQL invariants, and deployment configuration.
+
+### Fixed
+- Updated Analyst and Reviewer project context to reflect the existing Grafana dashboard.
+
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
