@@ -113,7 +113,7 @@ docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 - Credentials n8n не экспортируются, их нужно создать вручную после импорта воркфлоу.
 - Формы n8n без аутентификации, порты слушают только `127.0.0.1`.
 - Healthchecks в compose основаны на готовности сервиса к запросам, а не на корректности учётных данных.
-- CI нет: проверки (секреты, синтаксис скриптов) выполняются pre-commit хуком и скриптами из scripts/.
+- GitHub Actions CI проверяет целостность экспортов workflow, связи между нодами, синхронизацию промптов, синтаксис shell-скриптов и конфигурацию Docker Compose. Проверка секретов дополнительно выполняется локальным pre-commit hook.
 - Проверено на Windows 11 с Docker Desktop и WSL2.
 
 ### Лицензия
@@ -234,7 +234,7 @@ Stack state in one block: `./scripts/snapshot.sh`.
 - n8n credentials are not exported and must be created by hand after importing the workflows.
 - n8n forms have no authentication; ports listen on `127.0.0.1` only.
 - Healthchecks in compose are based on service readiness, not on credential validity.
-- CI is not included: checks (secrets, script syntax) run via pre-commit hook and scripts in scripts/.
+- GitHub Actions CI validates workflow exports and node connections, prompt synchronization, shell syntax, and Docker Compose configuration. Secret scanning also runs locally through the pre-commit hook.
 - Tested on Windows 11 with Docker Desktop and WSL2.
 
 ### License
