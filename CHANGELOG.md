@@ -8,6 +8,7 @@
 
 ### Fixed
 - Updated Analyst and Reviewer project context to reflect the existing Grafana dashboard.
+- Added runtime validation of Analyst and Reviewer outputs, including required fields and cross-field invariants.
 
 
 All notable changes to this project will be documented in this file.
