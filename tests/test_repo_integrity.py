@@ -81,6 +81,24 @@ class RepositoryIntegrityTests(unittest.TestCase):
                 self.assertIn(":", image, "Image must have an explicit version tag")
                 self.assertFalse(image.endswith(":latest"), "Floating latest tags are not allowed")
 
+    def test_agent_outputs_are_checked_before_result_composition(self) -> None:
+        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        code_nodes = {
+            node["name"]: node.get("parameters", {}).get("jsCode", "")
+            for node in workflow["nodes"]
+            if node.get("type") == "n8n-nodes-base.code"
+        }
+        self.assertIn("Invalid Analyst output", code_nodes["Check Analyst"])
+        self.assertIn("Invalid Reviewer output", code_nodes["Check Reviewer"])
+        self.assertIn("non-approved result must identify a culprit", code_nodes["Check Reviewer"])
+
+    def test_agent_prompts_match_the_current_grafana_setup(self) -> None:
+        analyst = (ROOT / "prompts" / "analyst-prompt.js").read_text(encoding="utf-8")
+        reviewer = (ROOT / "prompts" / "reviewer-prompt.js").read_text(encoding="utf-8")
+        for prompt in (analyst, reviewer):
+            self.assertIn("дашборд проекта", prompt)
+            self.assertNotIn("дашбордов пока нет", prompt)
+
     def test_example_environment_contains_only_placeholders_for_secrets(self) -> None:
         env_example = (ROOT / ".env.example").read_text(encoding="utf-8")
         for line in env_example.splitlines():
