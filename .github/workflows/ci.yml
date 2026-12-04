@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install jq
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes jq
+
+      - name: Validate workflow JSON
+        run: |
+          set -euo pipefail
+          for file in workflows/*.json; do
+            jq -e 'type == "object" and (.nodes | type == "array") and (.connections | type == "object")' "$file" >/dev/null
+          done
+
+      - name: Validate workflow graph and repository invariants
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: Check shell syntax
+        run: |
+          set -euo pipefail
+          for file in scripts/*.sh; do
+            bash -n "$file"
+          done
+
+      - name: Check prompt synchronization
+        run: bash scripts/check-prompts.sh
+
+      - name: Validate Docker Compose
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          trap 'rm -f .env' EXIT
+          docker compose config --quiet
