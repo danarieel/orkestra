@@ -21,7 +21,7 @@ The pre-commit hook can be enabled once per clone:
 git config core.hooksPath .githooks
 ```
 
-The security scanner reports only the file, line, and finding category. It never prints the matched secret or personal identifier. CI also scans reachable Git history.
+The security scanner reports only the file, line, and finding category. It never prints the matched secret or personal identifier. CI also scans reachable Git history with full checkout history.
 
 ## Stack status and lifecycle
 
@@ -93,9 +93,15 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v
 for file in scripts/*.sh .githooks/pre-commit db/*.sh; do bash -n "$file"; done
 bash scripts/check-prompts.sh
 python3 -m src.pii_mask --check-files workflows/*.json .env.example
-cp .env.example .env
+created_env=0
+if [ ! -f .env ]; then
+  cp .env.example .env
+  created_env=1
+fi
+if [ "$created_env" -eq 1 ]; then
+  trap 'rm -f .env' EXIT
+fi
 docker compose config --quiet
-rm -f .env
 ```
 
 CI runs the repository checks on pushes and pull requests. A clean Compose configuration check validates syntax only; it does not start containers or prove runtime health.
