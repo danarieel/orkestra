@@ -2309,7 +2309,7 @@
             "finished_at": "={{ $now }}",
             "input": "={{ { thought: $('On form submission').item.json.thought } }}",
             "run_id": "={{ $('Create run').item.json.id }}",
-            "stage": 4,
+            "stage": 1,
             "status": "failed"
           }
         },
