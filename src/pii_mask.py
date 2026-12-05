@@ -158,7 +158,7 @@ def scan_text(
                     "git@gitlab.com",
                     "git@bitbucket.org",
                 } or email.endswith(
-                    ("@example.test", "@example.com", "@example.org", "@example.net")
+                    ("@users.noreply.github.com", "@example.test", "@example.com", "@example.org", "@example.net")
                 ):
                     continue
             if category == "IPv4 address":
