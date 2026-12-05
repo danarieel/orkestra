@@ -150,7 +150,11 @@ def scan_text(
         for match in pattern.finditer(value):
             if category == "email address":
                 email = match.group(0).lower()
-                if email.startswith("git@") or email.endswith(
+                if email in {
+                    "git@github.com",
+                    "git@gitlab.com",
+                    "git@bitbucket.org",
+                } or email.endswith(
                     ("@example.test", "@example.com", "@example.org", "@example.net")
                 ):
                     continue
