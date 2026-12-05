@@ -7,6 +7,7 @@
 - Repository integrity tests for workflow node references, SQL invariants, and deployment configuration.
 
 ### Fixed
+- Added strict Dispatcher response validation before field mapping and fixed invalid `=type` / `=summary` output keys.
 - Corrected Dispatcher failure logging to use the same stage identifier as successful Dispatcher tasks.
 - Increased the watchdog stale-run threshold to 35 minutes to match the configured worst-case request/retry budget.
 - Made workflow exports collision-safe and staged; stale export pruning is now opt-in.
