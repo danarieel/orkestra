@@ -32,7 +32,7 @@ expect_blocked() {
   git -C "$repo" reset -q
 }
 
-printf 'API_TOKEN=fixture-value-987654\n' > "$repo/secret.txt"
+printf 'ordinary_note=fixture-value-987654\n' > "$repo/secret.txt"
 git -C "$repo" add secret.txt
 expect_blocked "a staged value copied from the temporary .env"
 
