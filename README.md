@@ -52,9 +52,17 @@
 Зависшие выполнения -> watchdog
 ```
 
-Ревьюер возвращает вердикт, но не запускает автоматический цикл исправления плана Аналитиком. Четыре сервиса Docker Compose работают в одной внутренней сети. Опубликованные порты привязаны к `127.0.0.1`.
+Ревьюер возвращает вердикт, но не запускает автоматический цикл исправления плана Аналитиком. Docker Compose подключает четыре сервиса к общей сети проекта. Опубликованные порты привязаны к `127.0.0.1`.
 
 ![Дашборд Grafana](docs/img/grafana-dashboard.png)
+
+### Примеры запусков
+
+| Успешный запуск (127) | Неуспешный запуск (130) | Успешный запуск (133) |
+|---|---|---|
+| ![Успешный запуск 127](docs/img/run-127-ok.png) | ![Неуспешный запуск 130](docs/img/run-130_failed.png) | ![Успешный запуск 133](docs/img/run-133_ok.png) |
+
+Скриншоты показывают реальные записи Grafana: успешное выполнение, ошибку неполного ответа модели и успешное выполнение после изменения плана. Это примеры истории, а не гарантированные результаты каждого запуска.
 
 ## Стек
 
@@ -163,6 +171,8 @@ docker compose exec ollama ollama pull qwen3.5:9b
 - [Как это работает](docs/how-it-works.md) — жизненный цикл workflow, данные n8n, вызовы модели и схема БД.
 - [Эксплуатация](docs/operations.md) — обновления, бэкапы, проверка восстановления и диагностика.
 - [Безопасность и приватность](docs/security.md) — маскирование, история выполнений, Git и реагирование на утечки.
+- [Глоссарий](docs/glossary.md) — термины и компоненты проекта.
+- [Скрипты обслуживания](docs/scripts.md) — миграции, диагностика и проверки.
 - [Руководство по участию](CONTRIBUTING.md) — процесс разработки и проверки.
 - [История изменений](CHANGELOG.md) — изменения релизов.
 
@@ -218,9 +228,17 @@ Unexpected execution failures -> Error Workflow
 Stale executions -> watchdog
 ```
 
-The Reviewer returns a verdict but does not automatically trigger another Analyst revision cycle. The pipeline has four Docker Compose services on one internal network. Published ports are bound to `127.0.0.1`.
+The Reviewer returns a verdict but does not automatically trigger another Analyst revision cycle. Docker Compose connects all four services to the project network. Published ports are bound to `127.0.0.1`.
 
 ![Grafana dashboard](docs/img/grafana-dashboard.png)
+
+### Run examples
+
+| Successful run (127) | Failed run (130) | Successful run (133) |
+|---|---|---|
+| ![Successful run 127](docs/img/run-127-ok.png) | ![Failed run 130](docs/img/run-130_failed.png) | ![Successful run 133](docs/img/run-133_ok.png) |
+
+These screenshots show actual Grafana records: a successful execution, an incomplete model response, and a successful execution after the plan was adjusted. They are historical examples, not guaranteed outcomes for every run.
 
 ## Stack
 
@@ -329,6 +347,8 @@ Read [docs/security.md](docs/security.md) before sharing data or changing retent
 - [How it works](docs/how-it-works.md) — workflow lifecycle, n8n data, model calls, and database schema.
 - [Operations](docs/operations.md) — updates, backups, restore checks, and diagnostics.
 - [Security and privacy](docs/security.md) — masking, execution history, Git hygiene, and incident response.
+- [Glossary](docs/glossary.md) — project terms and components.
+- [Maintenance scripts](docs/scripts.md) — migrations, diagnostics, and checks.
 - [Contribution guide](CONTRIBUTING.md) — development workflow and checks.
 - [Changelog](CHANGELOG.md) — release history.
 
