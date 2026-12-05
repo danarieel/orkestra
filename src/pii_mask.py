@@ -109,7 +109,7 @@ HISTORICAL_PII_WARNINGS = {
 FORBIDDEN_PATH_PARTS = ("backups/", "data/", "private/")
 FORBIDDEN_SUFFIXES = (
     ".dump", ".sql.gz", ".sqlite", ".sqlite3", ".db", ".pem", ".key",
-    ".p12", ".pfx", ".ppk", ".tar", ".tar.gz", ".zip",
+    ".p12", ".pfx", ".ppk", ".tar", ".tar.gz", ".zip", ".bak", ".backup",
 )
 
 
@@ -252,15 +252,25 @@ def _environment_secrets() -> list[str]:
 def _is_forbidden_path(path: str) -> bool:
     """Identify local secret and data artifacts by path."""
     normalized = path.replace("\\", "/")
+    path_parts = normalized.split("/")
+    contains_environment_file = any(
+        part in {".env", ".envrc", ".secrets"}
+        or (part.startswith(".env.") and part != ".env.example")
+        for part in path_parts
+    )
+    filename = path_parts[-1].lower()
+    contains_log_file = filename.endswith(".log") or bool(
+        re.search(r"\\.log\\.\\d+(?:\\.gz)?$", filename)
+    )
     return (
-        normalized in {".env", ".envrc", ".secrets"}
-        or (normalized.startswith(".env.") and normalized != ".env.example")
+        contains_environment_file
+        or contains_log_file
         or any(part in normalized for part in FORBIDDEN_PATH_PARTS)
         or normalized.endswith(FORBIDDEN_SUFFIXES)
         or (
             normalized.endswith(".sql")
             and not normalized.startswith("db/")
-            and normalized.rsplit("/", 1)[-1] != "01-schema.sql"
+            and filename != "01-schema.sql"
         )
     )
 
