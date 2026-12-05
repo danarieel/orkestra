@@ -118,7 +118,12 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn("Form input is empty", helper)
         self.assertIn("Form input must be a string", helper)
         self.assertIn("Mask input", pipeline_nodes["HTTP to Dispatcher"]["parameters"]["jsonBody"])
-        self.assertIn("Mask input", pipeline_nodes["Edit Fields"]["parameters"]["assignments"]["assignments"][0]["value"] if pipeline_nodes["Edit Fields"]["parameters"]["assignments"]["assignments"][0]["name"] == "thought" else next(item["value"] for item in pipeline_nodes["Edit Fields"]["parameters"]["assignments"]["assignments"] if item["name"] == "thought"))
+        thought_assignment = next(
+            item
+            for item in pipeline_nodes["Edit Fields"]["parameters"]["assignments"]["assignments"]
+            if item["name"] == "thought"
+        )
+        self.assertIn("Mask input", thought_assignment["value"])
         self.assertIn("Mask dispatcher audit", values["Log dispatcher"]["output"])
         self.assertIn("Mask analyst audit", values["Log analyst"]["output"])
         self.assertIn("Mask reviewer audit", values["Log reviewer"]["output"])
