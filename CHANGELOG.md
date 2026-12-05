@@ -8,6 +8,7 @@
 - Shared Dispatcher response validation for the standalone form workflow and the main pipeline.
 - GitHub Actions quality checks and repository integrity tests.
 - Versioned transactional PostgreSQL migrations and a non-destructive migration runner.
+- Synthetic integration tests for backup archive safety and migration-runner idempotency.
 - Updated n8n, Grafana, and Ollama to current pinned releases; enabled n8n environment-access and settings-permission hardening.
 - Hardened Grafana run filters against SQL injection and removed prompt text and account metadata from dashboard variables/exports.
 - Made PostgreSQL healthchecks wait for both databases, protected Grafana password handling, and disabled automatic backup pruning by default.
