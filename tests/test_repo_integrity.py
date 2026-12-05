@@ -298,22 +298,41 @@ class RepositoryIntegrityTests(unittest.TestCase):
                     )
                     self.assertTrue(resolved.exists(), "Broken relative link or image")
 
-    def test_readme_gallery_references_all_run_screenshots_in_both_languages(self) -> None:
+    def test_readme_references_existing_architecture_screenshots(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        russian, separator, english = readme.partition("## English")
-        self.assertTrue(separator, "English README section is missing")
-
         screenshots = (
-            "run-127-ok.png",
-            "run-130_failed.png",
-            "run-133_ok.png",
+            "docs/img/n8n-canvas.png",
+            "docs/img/grafana-dashboard.png",
         )
         for screenshot in screenshots:
-            image_path = ROOT / "docs" / "img" / screenshot
+            image_path = ROOT / screenshot
             with self.subTest(screenshot=screenshot):
-                self.assertTrue(image_path.is_file(), "Screenshot file is missing")
-                self.assertIn(f"docs/img/{screenshot}", russian)
-                self.assertIn(f"docs/img/{screenshot}", english)
+                self.assertIn(f"]({screenshot})", readme)
+                self.assertTrue(image_path.is_file(), "README references a missing screenshot")
+
+    def test_readme_contains_required_english_engineering_sections(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for heading in (
+            "## Description",
+            "## Stack",
+            "## Architecture",
+            "## Agent Roles",
+            "## Workflow Lifecycle",
+            "## Database",
+            "## Configuration",
+            "## Quick Start",
+            "## Operations",
+            "## Backup and Restore",
+            "## Testing",
+            "## Security",
+            "## Limitations",
+            "## Troubleshooting",
+            "## License",
+        ):
+            with self.subTest(heading=heading):
+                self.assertIn(heading, readme)
+        self.assertIn("```mermaid", readme)
+        self.assertNotIn("## Русский", readme)
 
     def test_workflow_guide_uses_safe_dynamic_run_queries(self) -> None:
         guide = (ROOT / "docs" / "how-it-works.md").read_text(encoding="utf-8")
@@ -568,6 +587,27 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertFalse(_is_forbidden_path(".env.example"))
         self.assertFalse(_is_forbidden_path("nested/.env.example"))
         self.assertFalse(_is_forbidden_path("db/01-schema.sql"))
+
+
+    def test_watchdog_only_closes_orphaned_runs_without_execution_ids(self) -> None:
+        workflow = load_json(WORKFLOWS / "watchdog.json")
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        query = nodes["Close stale runs"]["parameters"]["query"]
+        self.assertIn("status = 'running'", query)
+        self.assertIn("n8n_execution_id IS NULL", query)
+        self.assertIn("created_at < now() - interval '35 minutes'", query)
+        self.assertNotIn("n8n_execution_id IS NOT NULL", query)
+
+    def test_all_pipeline_llm_calls_have_bounded_retries(self) -> None:
+        workflow = load_json(WORKFLOWS / "pipeline-v0.json")
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        for name in ("HTTP to Dispatcher", "HTTP to Analyst", "HTTP to Reviewer"):
+            with self.subTest(node=name):
+                node = nodes[name]
+                self.assertIs(node.get("retryOnFail"), True)
+                self.assertEqual(node.get("maxTries"), 2)
+                self.assertEqual(node.get("waitBetweenTries"), 3000)
+                self.assertGreater(node["parameters"]["options"]["timeout"], 0)
 
 
 if __name__ == "__main__":

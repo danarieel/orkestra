@@ -54,7 +54,7 @@
       "parameters": {
         "operation": "executeQuery",
         "options": {},
-        "query": "UPDATE pipeline_runs\nSET status = 'failed', finished_at = now(), error = 'Watchdog: run did not finish within 35 minutes'\nWHERE status = 'running' AND created_at < now() - interval '35 minutes';"
+        "query": "UPDATE pipeline_runs\nSET status = 'failed', finished_at = now(), error = 'Watchdog: orphaned run has no n8n execution ID after 35 minutes'\nWHERE status = 'running'\n  AND n8n_execution_id IS NULL\n  AND created_at < now() - interval '35 minutes';"
       },
       "position": [
         224,

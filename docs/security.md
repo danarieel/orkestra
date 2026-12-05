@@ -35,3 +35,10 @@ Do not share raw n8n execution exports, screenshots, or database backups. Review
 ## Backups
 
 Backups contain application inputs, model outputs, n8n credentials (encrypted by n8n), and execution metadata. They are created with restrictive local permissions and are ignored by Git. Store off-machine copies only in encrypted, access-controlled storage.
+
+
+## Runtime and recovery boundaries
+
+The Compose network is the default project network, not an `internal: true` network. Service ports are bound to loopback, which limits host exposure but does not create per-service network segmentation. The current deployment is intended for a trusted local machine only.
+
+The watchdog does not terminate n8n executions. It only marks old `running` application rows as failed when their n8n execution ID is absent. It intentionally leaves rows with a known execution ID untouched because the workflow does not verify live execution state against the separate n8n database.
