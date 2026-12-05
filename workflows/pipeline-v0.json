@@ -150,11 +150,6 @@
             "node": "Check Dispatcher",
             "type": "main",
             "index": 0
-          },
-          {
-            "node": "Log dispatcher",
-            "type": "main",
-            "index": 0
           }
         ],
         [
@@ -278,6 +273,11 @@
         [
           {
             "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log dispatcher",
             "type": "main",
             "index": 0
           }
