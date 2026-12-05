@@ -22,6 +22,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       - name: Install validators
         run: |
           sudo apt-get update
@@ -45,6 +49,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       - name: Generate local-only environment
         shell: bash
         run: |
@@ -108,13 +116,18 @@ jobs:
             echo "Release tag v0.1.0: absent"
           fi
           echo "main branch protection: NOT-RUN (no branch-protection API check is available in this workflow)"
-      - name: Scan complete reachable history with Gitleaks
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITLEAKS_VERSION: 8.30.0
-          GITLEAKS_ENABLE_COMMENTS: "false"
-          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
-          GITLEAKS_ENABLE_SUMMARY: "false"
+      - name: Install pinned Gitleaks 8.30.0
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+      - name: Scan all reachable Git history with redacted output
+        run: >-
+          "$RUNNER_TEMP/gitleaks" detect --source . --log-opts=--all
+          --redact --report-format json --report-path "$RUNNER_TEMP/gitleaks-report.json"
+          --exit-code 1
       - name: Report historical PII locations without values
         shell: bash
         run: |
@@ -143,6 +156,21 @@ jobs:
         run: python3 -m src.pii_mask --check-history
       - name: Test staged secret and email protection
         run: bash tests/check-secrets-test.sh
+      - name: Prove the regression test detects a broken checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp scripts/check-secrets.sh "$RUNNER_TEMP/check-secrets.sh.good"
+          restore_checker() { cp "$RUNNER_TEMP/check-secrets.sh.good" scripts/check-secrets.sh; }
+          trap restore_checker EXIT
+          printf '#!/usr/bin/env bash\nexit 0\n' > scripts/check-secrets.sh
+          if bash tests/check-secrets-test.sh; then
+            echo "FAIL: regression test did not detect the intentionally broken checker" >&2
+            exit 1
+          fi
+          echo "PASS: regression test detected the intentionally broken checker"
+          restore_checker
+          trap - EXIT
 
   infra-smoke:
     name: PostgreSQL and Grafana smoke test
@@ -214,7 +242,7 @@ jobs:
             'any(.[]; .uid == $uid or .title == $title)' <<< "$search"
           dashboard_url=$(jq -r --arg uid "$dashboard_uid" '.[] | select(.uid == $uid) | .url' <<< "$search")
           test -n "$dashboard_url"
-          grep -Fq "$dashboard_uid" README.md
+          grep -Fq "$dashboard_url" README.md
           printf 'Grafana dashboard API path: %s\n' "$dashboard_url"
       - name: Seed disposable rows and verify backup restore
         shell: bash
