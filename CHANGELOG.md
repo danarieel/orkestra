@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- Standardized English and Russian README structure and language navigation; corrected the documented three-agent workflow and added an operations runbook.
+
 ### Added
 - Python PII masking and redacted secret scanning for staged changes and reachable Git history.
 - n8n audit-payload sanitization before Orkestra database writes and global error logging, including a 4000-character input limit.
