@@ -49,7 +49,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
                                 )
 
     def test_runtime_workflows_are_exported_as_active(self) -> None:
-        for filename in ("pipeline-v0.json", "error-handler.json", "watchdog.json"):
+        for filename in ("pipeline-v0.json", "dispatcher-v0.json", "error-handler.json", "watchdog.json"):
             with self.subTest(workflow=filename):
                 workflow = json.loads((WORKFLOWS / filename).read_text(encoding="utf-8"))
                 self.assertIs(workflow.get("active"), True)
@@ -152,6 +152,31 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn("1500", nodes["Check Analyst"]["parameters"]["jsCode"])
         self.assertIn("3000", nodes["Check Analyst"]["parameters"]["jsCode"])
         self.assertIn("1000", nodes["Check Reviewer"]["parameters"]["jsCode"])
+
+    def test_active_standalone_dispatcher_masks_and_validates_persisted_data(self) -> None:
+        helper = (ROOT / "prompts" / "audit-mask.js").read_text(encoding="utf-8")
+        validator = (ROOT / "prompts" / "dispatcher-validate.js").read_text(encoding="utf-8")
+        workflow = json.loads((WORKFLOWS / "dispatcher-v0.json").read_text(encoding="utf-8"))
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        self.assertEqual(nodes["Mask input"]["parameters"]["jsCode"], helper)
+        self.assertEqual(nodes["Mask dispatcher audit"]["parameters"]["jsCode"], helper)
+        self.assertEqual(nodes["Check Dispatcher"]["parameters"]["jsCode"], validator)
+        self.assertEqual(
+            workflow["connections"]["On form submission"]["main"][0][0]["node"],
+            "Mask input",
+        )
+        self.assertEqual(
+            workflow["connections"]["HTTP Request"]["main"][0][0]["node"],
+            "Check Dispatcher",
+        )
+        self.assertEqual(
+            workflow["connections"]["Check Dispatcher"]["main"][0][0]["node"],
+            "Mask dispatcher audit",
+        )
+        insert = nodes["Insert rows in a table"]["parameters"]["columns"]
+        self.assertIn("Mask input", insert["value"]["input"])
+        self.assertIn("Mask dispatcher audit", insert["value"]["result"])
+        self.assertIn("$execution.id", insert["value"]["n8n_execution_id"])
 
     def test_dispatcher_failure_uses_stage_one(self) -> None:
         workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
