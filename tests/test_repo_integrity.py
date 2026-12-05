@@ -187,6 +187,13 @@ class RepositoryIntegrityTests(unittest.TestCase):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, normalized)
 
+    def test_postgres_healthcheck_waits_for_both_databases(self) -> None:
+        compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        postgres = compose.split("  postgres:", 1)[1].split("  ollama:", 1)[0]
+        self.assertIn("-d orkestra", postgres)
+        self.assertIn("-d n8n", postgres)
+        self.assertIn("start_period: 30s", postgres)
+
     def test_compose_images_are_version_pinned_and_ports_are_loopback_only(self) -> None:
         compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
         images = re.findall(r"^\s*image:\s*([^\s#]+)", compose, flags=re.MULTILINE)
