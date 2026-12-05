@@ -234,7 +234,7 @@ def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
     for path, line_number, content in _added_lines(diff):
         if path in forbidden_paths:
             continue
-        ignored = frozenset({"phone number"}) if path.lower().endswith((".json", ".js", ".py", ".sh", ".yml", ".yaml")) else frozenset()
+        ignored = frozenset({"phone number"}) if str(path).lower().endswith((".json", ".js", ".py", ".sh", ".yml", ".yaml")) else frozenset()
         for finding in scan_text(content, ignored_categories=ignored):
             print(f"FAIL: {finding.category} detected in {scope} {path}:{line_number}")
             failures += 1
