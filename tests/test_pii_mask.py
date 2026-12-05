@@ -78,7 +78,7 @@ class SensitiveTextMaskingTests(unittest.TestCase):
         self.assertEqual([finding.category for finding in findings], ["phone number"])
 
     def test_scanner_reports_categories_and_lines_only(self) -> None:
-        text = "first line\ncontact " + "person" + "@example.test"
+        text = "first line\ncontact " + "person" + "@synthetic.invalid"
         findings = scan_text(text)
         self.assertEqual(len(findings), 1)
         self.assertEqual(findings[0].category, "email address")
