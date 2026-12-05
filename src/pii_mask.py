@@ -90,7 +90,6 @@ DOCUMENTATION_NETWORKS = (
 )
 PUBLIC_DNS_ADDRESSES = {"8.8.8.8", "1.1.1.1", "9.9.9.9"}
 HISTORICAL_PII_WARNINGS = {
-    "docs/deferred-questions.md": {"phone number"},
     "workflows/all.json": {"email address"},
     "workflows/create-run.json": {"email address"},
     "workflows/error-handler.json": {"email address"},
@@ -164,6 +163,10 @@ def scan_text(
                 digits = re.sub(r"\D", "", match.group(0))
                 if not 9 <= len(digits) <= 15:
                     continue
+                    if not re.search(r"[+() \\t.-]", match.group(0)):
+                        context = value[max(0, match.start() - 24):match.start()]
+                        if not re.search(r"\\b(?:phone|mobile|tel|telephone)\\s*[:=]\\s*$", context, re.IGNORECASE):
+                            continue
             line_number = value.count("\n", 0, match.start()) + 1
             findings.append(Finding(category, line_number))
 
