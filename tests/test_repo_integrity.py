@@ -126,6 +126,23 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertEqual(error_nodes["Mask error"]["parameters"]["jsCode"], helper)
         self.assertIn("audit_payload", error_nodes["Mark run failed"]["parameters"]["columns"]["value"]["error"])
 
+    def test_agent_schemas_and_runtime_validators_enforce_size_limits(self) -> None:
+        analyst_schema = json.loads((ROOT / "prompts" / "analyst.schema.json").read_text(encoding="utf-8"))
+        reviewer_schema = json.loads((ROOT / "prompts" / "reviewer.schema.json").read_text(encoding="utf-8"))
+        self.assertIs(analyst_schema["additionalProperties"], False)
+        self.assertEqual(analyst_schema["properties"]["rationale"]["maxLength"], 1500)
+        self.assertEqual(analyst_schema["properties"]["answer"]["maxLength"], 3000)
+        self.assertIs(reviewer_schema["additionalProperties"], False)
+        self.assertEqual(reviewer_schema["properties"]["summary"]["maxLength"], 1000)
+        self.assertEqual(reviewer_schema["properties"]["issues"]["items"]["properties"]["detail"]["maxLength"], 1000)
+
+        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        self.assertIn("unexpected field", nodes["Check Dispatcher"]["parameters"]["jsCode"])
+        self.assertIn("1500", nodes["Check Analyst"]["parameters"]["jsCode"])
+        self.assertIn("3000", nodes["Check Analyst"]["parameters"]["jsCode"])
+        self.assertIn("1000", nodes["Check Reviewer"]["parameters"]["jsCode"])
+
     def test_dispatcher_failure_uses_stage_one(self) -> None:
         workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
         nodes = {node["name"]: node for node in workflow["nodes"]}
