@@ -17,21 +17,16 @@
       "main": [
         [
           {
-            "index": 0,
-            "node": "Reviewer fields",
-            "type": "main"
-          },
-          {
-            "index": 0,
-            "node": "Log analyst",
-            "type": "main"
+            "node": "Mask analyst audit",
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
-            "index": 0,
-            "node": "Log analyst failed",
-            "type": "main"
+            "node": "Mask analyst failure",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -40,21 +35,16 @@
       "main": [
         [
           {
-            "index": 0,
-            "node": "Log reviewer",
-            "type": "main"
-          },
-          {
-            "index": 0,
-            "node": "Compose result",
-            "type": "main"
+            "node": "Mask reviewer audit",
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
-            "index": 0,
-            "node": "Log reviewer failed",
-            "type": "main"
+            "node": "Mask reviewer failure",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -129,16 +119,16 @@
       "main": [
         [
           {
-            "index": 0,
             "node": "Check Analyst",
-            "type": "main"
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
-            "index": 0,
-            "node": "Log analyst failed",
-            "type": "main"
+            "node": "Mask analyst failure",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -147,21 +137,16 @@
       "main": [
         [
           {
-            "index": 0,
-            "node": "Edit Fields",
-            "type": "main"
-          },
-          {
-            "index": 0,
-            "node": "Log dispatcher",
-            "type": "main"
+            "node": "Check Dispatcher",
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
-            "index": 0,
-            "node": "Log dispatcher failed",
-            "type": "main"
+            "node": "Mask dispatcher failure",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -170,16 +155,16 @@
       "main": [
         [
           {
-            "index": 0,
             "node": "Check Reviewer",
-            "type": "main"
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
-            "index": 0,
-            "node": "Log reviewer failed",
-            "type": "main"
+            "node": "Mask reviewer failure",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -239,9 +224,9 @@
       "main": [
         [
           {
-            "index": 0,
-            "node": "Create run",
-            "type": "main"
+            "node": "Mask input",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -269,6 +254,116 @@
             "index": 0,
             "node": "HTTP to Reviewer",
             "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check Dispatcher": {
+      "main": [
+        [
+          {
+            "node": "Mask dispatcher audit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mask dispatcher failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask input": {
+      "main": [
+        [
+          {
+            "node": "Create run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask dispatcher audit": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log dispatcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask analyst audit": {
+      "main": [
+        [
+          {
+            "node": "Reviewer fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask reviewer audit": {
+      "main": [
+        [
+          {
+            "node": "Log reviewer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Compose result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask dispatcher failure": {
+      "main": [
+        [
+          {
+            "node": "Log dispatcher failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask analyst failure": {
+      "main": [
+        [
+          {
+            "node": "Log analyst failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask reviewer failure": {
+      "main": [
+        [
+          {
+            "node": "Log reviewer failed",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -317,25 +412,25 @@
               "id": "626ffe04-0a58-455b-baa8-63925854810d",
               "name": "thought",
               "type": "string",
-              "value": "={{ $('On form submission').item.json.thought }}"
+              "value": "={{ $('Mask input').item.json.thought }}"
             },
             {
               "id": "1fcd31d5-11c7-4604-8994-9facb33aa7f0",
-              "name": "=type",
+              "name": "type",
               "type": "string",
-              "value": "={{ JSON.parse($json.message.content).type }}"
+              "value": "={{ $json.dispatcher.type }}"
             },
             {
               "id": "a2004f70-977e-4de3-98aa-cdfd4013e0ae",
-              "name": "=summary",
+              "name": "summary",
               "type": "string",
-              "value": "={{ JSON.parse($json.message.content).summary }}"
+              "value": "={{ $json.dispatcher.summary }}"
             },
             {
               "id": "4daa0fcb-a6a2-407c-a681-e3bd89eaec8b",
               "name": "needs_clarification",
               "type": "boolean",
-              "value": "={{ JSON.parse($json.message.content).needs_clarification }}"
+              "value": "={{ $json.dispatcher.needs_clarification }}"
             }
           ]
         },
@@ -546,8 +641,8 @@
             "attempt": 1,
             "completion_tokens": "={{ $('HTTP to Dispatcher').item.json.eval_count }}",
             "duration_ms": "={{ Math.round($('HTTP to Dispatcher').item.json.total_duration / 1000000) }}",
-            "input": "={{ { thought: $('On form submission').item.json.thought } }}",
-            "output": "={{ JSON.parse($('HTTP to Dispatcher').item.json.message.content) }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought } }}",
+            "output": "={{ $('Mask dispatcher audit').item.json.audit_payload.dispatcher }}",
             "prompt_tokens": "={{ $('HTTP to Dispatcher').item.json.prompt_eval_count }}",
             "run_id": "={{ $('Create run').item.json.id }}",
             "stage": 1,
@@ -691,7 +786,7 @@
             }
           ],
           "value": {
-            "input": "={{ { thought: $('On form submission').item.json.thought, source: 'manual' } }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought, source: 'manual' } }}",
             "n8n_execution_id": "={{ $execution.id }}",
             "pipeline_name": "pipeline",
             "started_at": "={{ $now }}",
@@ -884,8 +979,8 @@
             "attempt": 1,
             "completion_tokens": "={{ $('HTTP to Analyst').item.json.eval_count }}",
             "duration_ms": "={{ Math.round($('HTTP to Analyst').item.json.total_duration / 1000000) }}",
-            "input": "={{ $('Edit Fields').item.json }}",
-            "output": "={{ JSON.parse($('HTTP to Analyst').item.json.message.content) }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought, type: $('Edit Fields').item.json.type, summary: $('Mask dispatcher audit').item.json.audit_payload.dispatcher.summary } }}",
+            "output": "={{ $('Mask analyst audit').item.json.audit_payload.analyst }}",
             "prompt_tokens": "={{ $('HTTP to Analyst').item.json.prompt_eval_count }}",
             "run_id": "={{ $('Create run').item.json.id }}",
             "stage": 2,
@@ -1031,7 +1126,7 @@
           "value": {
             "finished_at": "={{ $now }}",
             "id": "={{ $('Create run').item.json.id }}",
-            "result": "={{ { plan: $json.plan, review: $json.review } }}",
+            "result": "={{ { plan: $('Mask analyst audit').item.json.audit_payload.analyst, review: $('Mask reviewer audit').item.json.audit_payload.reviewer } }}",
             "status": "succeeded"
           }
         },
@@ -1175,7 +1270,7 @@
           "value": {
             "finished_at": "={{ $now }}",
             "id": "={{ $('Create run').item.json.id }}",
-            "result": "={{ JSON.parse($('HTTP to Dispatcher').item.json.message.content) }}",
+            "result": "={{ $('Mask dispatcher audit').item.json.audit_payload.dispatcher }}",
             "status": "={{ $('Edit Fields').item.json.needs_clarification === true ? 'needs_input' : 'skipped' }}"
           }
         },
@@ -1231,7 +1326,7 @@
       "name": "HTTP to Dispatcher",
       "onError": "continueErrorOutput",
       "parameters": {
-        "jsonBody": "={\n  \"model\": \"qwen3.5:9b\",\n  \"think\": false,\n  \"stream\": false,\n  \"options\": {\"temperature\": 0, \"num_predict\": 400},\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"Ты Диспетчер проекта Orkestra, первый в цепочке AI-агентов. Тебе приходит сырая мысль владельца проекта. Твоя задача только классифицировать её, а не выполнять. Типы: improvement это улучшение или доработка того, что в проекте уже существует (ускорить, переделать, добавить возможность в существующую часть); idea это создание чего-то совершенно нового с абсолютного нуля, не связанного с существующими данными и частями проекта (новый сервис, новая роль агента, новый дашборд); bug это сообщение, что что-то уже сломалось или работает неправильно; question это вопрос или просьба объяснить, менять ничего не нужно; other это всё, что не подходит ни под один из четырёх типов (приветствие, болтовня, мысль не по теме проекта). Правило границы: слова про ошибки или проблемы не делают мысль багом, если человек просит добавить возможность, баг только когда уже что-то сломалось. Примеры: «Пусть Диспетчер отвечает быстрее» это improvement. «Давай сделаем роль, которая пишет тексты для лендинга» это idea. «Форма не отправляется и показывает ошибку» это bug. «Зачем нужен параметр KEEP_ALIVE?» это question. «Привет, как дела?» это other. В summary напиши одну короткую фразу своими словами. Тип other ставь только когда ни один из четырёх не подходит. Если тип понятен, но мысль расплывчатая и непонятно, что именно хочет владелец, выбери этот тип и поставь needs_clarification в true.\"},\n    {\"role\": \"user\", \"content\": {{ JSON.stringify($('On form submission').item.json.thought) }}}\n  ],\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"type\": {\"type\": \"string\", \"enum\": [\"idea\", \"improvement\", \"bug\", \"question\", \"other\"]},\n      \"summary\": {\"type\": \"string\"},\n      \"needs_clarification\": {\"type\": \"boolean\"}\n    },\n    \"required\": [\"type\", \"summary\", \"needs_clarification\"]\n  }\n}",
+        "jsonBody": "={\n  \"model\": \"qwen3.5:9b\",\n  \"think\": false,\n  \"stream\": false,\n  \"options\": {\"temperature\": 0, \"num_predict\": 400},\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"Ты Диспетчер проекта Orkestra, первый в цепочке AI-агентов. Тебе приходит сырая мысль владельца проекта. Твоя задача только классифицировать её, а не выполнять. Типы: improvement это улучшение или доработка того, что в проекте уже существует (ускорить, переделать, добавить возможность в существующую часть); idea это создание чего-то совершенно нового с абсолютного нуля, не связанного с существующими данными и частями проекта (новый сервис, новая роль агента, новый дашборд); bug это сообщение, что что-то уже сломалось или работает неправильно; question это вопрос или просьба объяснить, менять ничего не нужно; other это всё, что не подходит ни под один из четырёх типов (приветствие, болтовня, мысль не по теме проекта). Правило границы: слова про ошибки или проблемы не делают мысль багом, если человек просит добавить возможность, баг только когда уже что-то сломалось. Примеры: «Пусть Диспетчер отвечает быстрее» это improvement. «Давай сделаем роль, которая пишет тексты для лендинга» это idea. «Форма не отправляется и показывает ошибку» это bug. «Зачем нужен параметр KEEP_ALIVE?» это question. «Привет, как дела?» это other. В summary напиши одну короткую фразу своими словами. Тип other ставь только когда ни один из четырёх не подходит. Если тип понятен, но мысль расплывчатая и непонятно, что именно хочет владелец, выбери этот тип и поставь needs_clarification в true.\"},\n    {\"role\": \"user\", \"content\": {{ JSON.stringify($('Mask input').item.json.thought) }}}\n  ],\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"type\": {\"type\": \"string\", \"enum\": [\"idea\", \"improvement\", \"bug\", \"question\", \"other\"]},\n      \"summary\": {\"type\": \"string\"},\n      \"needs_clarification\": {\"type\": \"boolean\"}\n    },\n    \"required\": [\"type\", \"summary\", \"needs_clarification\"]\n  }\n}",
         "method": "POST",
         "options": {
           "timeout": 600000
@@ -1320,33 +1415,33 @@
           "assignments": [
             {
               "id": "f2f2f066-4caa-4678-b113-92a054f72c62",
-              "name": "=thought",
+              "name": "thought",
               "type": "string",
               "value": "={{ $('Analyst prompt').item.json.thought }}"
             },
             {
               "id": "47573ef9-dca5-45e0-bcab-4d3d6882d477",
-              "name": "=type",
+              "name": "type",
               "type": "string",
               "value": "={{ $('Analyst prompt').item.json.type }}"
             },
             {
               "id": "81f1dbb8-7a5b-4ff2-9d05-1d40a49dce81",
-              "name": "=summary",
+              "name": "summary",
               "type": "string",
               "value": "={{ $('Analyst prompt').item.json.summary }}"
             },
             {
               "id": "321496c9-abb0-4a97-85c0-776fe87dcc9c",
-              "name": "=needs_clarification",
+              "name": "needs_clarification",
               "type": "boolean",
               "value": "={{ $('Analyst prompt').item.json.needs_clarification }}"
             },
             {
               "id": "b6063761-0f53-4bd9-957f-55bc8e145013",
-              "name": "=plan",
+              "name": "plan",
               "type": "object",
-              "value": "={{ JSON.parse($json.message.content) }}"
+              "value": "={{ $('Check Analyst').item.json.analyst }}"
             }
           ]
         },
@@ -1363,7 +1458,7 @@
       "id": "2d9a2360-3e10-4c7b-bb72-78d8353ceacf",
       "name": "Compose result",
       "parameters": {
-        "jsCode": "const plan = JSON.parse($('HTTP to Analyst').item.json.message.content);\nconst review = JSON.parse($('HTTP to Reviewer').item.json.message.content);\nconst issues = review.issues.length\n  ? '\\nЗамечания:\\n' + review.issues.map(i => '- ' + i.code + ': ' + i.detail).join('\\n')\n  : '';\nconst warn = plan.kind === 'question' ? '\\n\\n⚠ Факты в ответе автоматически не проверены.' : '';\nreturn {\n  plan,\n  review,\n  text: 'Вердикт Ревьюера: ' + review.verdict + ' (' + review.summary + ')' + issues\n    + '\\n\\nПлан Аналитика:\\n' + JSON.stringify(plan, null, 2) + warn,\n};",
+        "jsCode": "const plan = $('Check Analyst').item.json.analyst;\nconst review = $('Check Reviewer').item.json.reviewer;\nconst issues = review.issues.length\n  ? '\\nЗамечания:\\n' + review.issues.map(issue => '- ' + issue.code + ': ' + issue.detail).join('\\n')\n  : '';\nconst warn = plan.kind === 'question' ? '\\n\\n⚠ Факты в ответе автоматически не проверены.' : '';\nreturn {\n  plan,\n  review,\n  text: 'Вердикт Ревьюера: ' + review.verdict + ' (' + review.summary + ')' + issues\n    + '\\n\\nПлан Аналитика:\\n' + JSON.stringify(plan, null, 2) + warn,\n};",
         "mode": "runOnceForEachItem"
       },
       "position": [
@@ -1537,8 +1632,8 @@
             "attempt": 1,
             "completion_tokens": "={{ $('HTTP to Reviewer').item.json.eval_count }}",
             "duration_ms": "={{ Math.round($('HTTP to Reviewer').item.json.total_duration / 1000000) }}",
-            "input": "={{ $('Reviewer fields').item.json }}",
-            "output": "={{ JSON.parse($('HTTP to Reviewer').item.json.message.content) }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought, type: $('Edit Fields').item.json.type, summary: $('Mask dispatcher audit').item.json.audit_payload.dispatcher.summary, needs_clarification: $('Edit Fields').item.json.needs_clarification, plan: $('Mask analyst audit').item.json.audit_payload.analyst } }}",
+            "output": "={{ $('Mask reviewer audit').item.json.audit_payload.reviewer }}",
             "prompt_tokens": "={{ $('HTTP to Reviewer').item.json.prompt_eval_count }}",
             "run_id": "={{ $('Create run').item.json.id }}",
             "stage": 3,
@@ -1682,7 +1777,7 @@
             }
           ],
           "value": {
-            "error": "={{ typeof $json.error === 'string' ? $json.error : ($json.error?.message ?? JSON.stringify($json.error ?? 'unknown')) }}",
+            "error": "Agent execution failed. See the sanitized agent task record for details.",
             "finished_at": "={{ $now }}",
             "id": "={{ $('Create run').item.json.id }}",
             "status": "failed"
@@ -1733,7 +1828,7 @@
       "id": "74ff4b08-6edf-455b-a09f-d94ce1f6e6da",
       "name": "Reviewer prompt",
       "parameters": {
-        "jsCode": "// Source of truth for the Code node \"Reviewer input\" (mode: Run Once for Each Item).\n// Expects fields: thought, type, summary, needs_clarification, plan (Analyst result as an object).\n\nconst prompt = \"Ты Ревьюер проекта Orkestra, третий в цепочке AI-агентов. Тебе приходят исходная мысль владельца, тип и краткое описание от Диспетчера (и флаг needs_clarification) и план Аналитика в JSON. Твоя задача: проверить работу двух предыдущих агентов и вернуть вердикт по схеме. Контекст проекта: Orkestra это локальная офлайн-система, где команда AI-агентов (Диспетчер, Аналитик, Ревьюер) превращает сырую мысль в проверенный план; стек n8n, Ollama с моделью qwen3.5:9b на одной видеокарте 12 ГБ, Postgres, Grafana, всё в Docker Compose (сервисы postgres, ollama, n8n, grafana). Агенты это не отдельный код, а вызовы модели из n8n; все попытки агентов, успешные и упавшие (со статусом failed и текстом в поле error), пишутся в таблицу agent_tasks, запуски пишутся в pipeline_runs, есть ещё таблица agents. Статусы запусков: pending, running, succeeded, failed, cancelled, needs_input, skipped; статусы попыток: pending, running, succeeded, failed, invalid_output. Форму показывает сам n8n, своего веб-приложения нет, ошибки запусков смотрят на вкладке Executions; Grafana запущена, но дашбордов пока нет, Prometheus нет, серверов нет, платных API нет. Команды Docker пишутся как docker compose без дефиса. Проверяй по порядку. Первое: настоящая ли это задача для проекта; если мысль шутка, болтовня или не относится к проекту, поставь verdict в reject, culprit в dispatcher, suggested_type в other и код not_a_real_task или off_scope. Второе: соответствует ли тип Диспетчера тексту мысли (idea это создание нового с нуля, improvement это улучшение существующего, bug это сообщение, что что-то сломалось, question это вопрос); если не соответствует, поставь verdict в revise, culprit в dispatcher, в suggested_type верный тип и код type_mismatch. Третье: отвечает ли план Аналитика на мысль, конкретны ли шаги, нет ли выдуманных команд, имён, статусов, таблиц, дашбордов и частей, которых нет в контексте выше, и не противоречит ли план этому контексту; при проблемах поставь verdict в revise, culprit в analyst и коды plan_too_vague, invented_facts или contradicts_project. Примеры несоответствия типа: мысль «Сайт не открывается и пишет ошибку 502» с типом improvement это type_mismatch, верный тип bug; мысль «Как работает очередь в Ollama?» с типом idea это type_mismatch, верный тип question. Если Аналитик обоснованно отклонил идею и предложил revised_idea, это не ошибка. Если замечаний нет, поставь verdict в approved, culprit в none, suggested_type в none и оставь issues пустым. Каждое замечание в issues это объект с кодом и одной фразой в detail. Если verdict не approved, в issues обязательно должно быть хотя бы одно замечание с кодом. Не придумывай замечаний ради замечаний. В summary напиши одну фразу итога.\";\n\nconst schema = {\n  type: \"object\",\n  properties: {\n    verdict: { type: \"string\", enum: [\"approved\", \"revise\", \"reject\"] },\n    culprit: { type: \"string\", enum: [\"none\", \"dispatcher\", \"analyst\"] },\n    suggested_type: { type: \"string\", enum: [\"none\", \"idea\", \"improvement\", \"bug\", \"question\", \"other\"] },\n    issues: {\n      type: \"array\",\n      items: {\n        type: \"object\",\n        properties: {\n          code: { type: \"string\", enum: [\"not_a_real_task\", \"off_scope\", \"type_mismatch\", \"plan_too_vague\", \"invented_facts\", \"contradicts_project\"] },\n          detail: { type: \"string\" },\n        },\n        required: [\"code\", \"detail\"],\n      },\n      maxItems: 4,\n    },\n    summary: { type: \"string\" },\n  },\n  required: [\"verdict\", \"culprit\", \"suggested_type\", \"issues\", \"summary\"],\n};\n\nconst message = \"Мысль: \" + $json.thought\n  + \"\\nТип Диспетчера: \" + $json.type\n  + \"\\nОписание Диспетчера: \" + $json.summary\n  + \"\\nНужны уточнения: \" + $json.needs_clarification\n  + \"\\nПлан Аналитика (JSON): \" + JSON.stringify($json.plan);\n\n$json.body = {\n  model: \"qwen3.5:9b\",\n  think: false,\n  stream: false,\n  options: { temperature: 0, num_predict: 1500 },\n  messages: [\n    { role: \"system\", content: prompt },\n    { role: \"user\", content: message },\n  ],\n  format: schema,\n};\nreturn $json;",
+        "jsCode": "// Source of truth for the Code node \"Reviewer input\" (mode: Run Once for Each Item).\n// Expects fields: thought, type, summary, needs_clarification, plan (Analyst result as an object).\n\nconst prompt = \"Ты Ревьюер проекта Orkestra, третий в цепочке AI-агентов. Тебе приходят исходная мысль владельца, тип и краткое описание от Диспетчера (и флаг needs_clarification) и план Аналитика в JSON. Твоя задача: проверить работу двух предыдущих агентов и вернуть вердикт по схеме. Контекст проекта: Orkestra это локальная офлайн-система, где команда AI-агентов (Диспетчер, Аналитик, Ревьюер) превращает сырую мысль в проверенный план; стек n8n, Ollama с моделью qwen3.5:9b на одной видеокарте 12 ГБ, Postgres, Grafana, всё в Docker Compose (сервисы postgres, ollama, n8n, grafana). Агенты это не отдельный код, а вызовы модели из n8n; все попытки агентов, успешные и упавшие (со статусом failed и текстом в поле error), пишутся в таблицу agent_tasks, запуски пишутся в pipeline_runs, есть ещё таблица agents. Статусы запусков: pending, running, succeeded, failed, cancelled, needs_input, skipped; статусы попыток: pending, running, succeeded, failed, invalid_output. Форму показывает сам n8n, своего веб-приложения нет, ошибки запусков смотрят на вкладке Executions; Grafana запущена и дашборд проекта уже настроен; Prometheus пока не используется, серверов нет, платных API нет. Команды Docker пишутся как docker compose без дефиса. Проверяй по порядку. Первое: настоящая ли это задача для проекта; если мысль шутка, болтовня или не относится к проекту, поставь verdict в reject, culprit в dispatcher, suggested_type в other и код not_a_real_task или off_scope. Второе: соответствует ли тип Диспетчера тексту мысли (idea это создание нового с нуля, improvement это улучшение существующего, bug это сообщение, что что-то сломалось, question это вопрос); если не соответствует, поставь verdict в revise, culprit в dispatcher, в suggested_type верный тип и код type_mismatch. Третье: отвечает ли план Аналитика на мысль, конкретны ли шаги, нет ли выдуманных команд, имён, статусов, таблиц, дашбордов и частей, которых нет в контексте выше, и не противоречит ли план этому контексту; при проблемах поставь verdict в revise, culprit в analyst и коды plan_too_vague, invented_facts или contradicts_project. Примеры несоответствия типа: мысль «Сайт не открывается и пишет ошибку 502» с типом improvement это type_mismatch, верный тип bug; мысль «Как работает очередь в Ollama?» с типом idea это type_mismatch, верный тип question. Если Аналитик обоснованно отклонил идею и предложил revised_idea, это не ошибка. Если замечаний нет, поставь verdict в approved, culprit в none, suggested_type в none и оставь issues пустым. Каждое замечание в issues это объект с кодом и одной фразой в detail. Если verdict не approved, в issues обязательно должно быть хотя бы одно замечание с кодом. Не придумывай замечаний ради замечаний. В summary напиши одну фразу итога.\";\n\nconst schema = {\n  type: \"object\",\n  additionalProperties: false,\n  properties: {\n    verdict: { type: \"string\", enum: [\"approved\", \"revise\", \"reject\"] },\n    culprit: { type: \"string\", enum: [\"none\", \"dispatcher\", \"analyst\"] },\n    suggested_type: { type: \"string\", enum: [\"none\", \"idea\", \"improvement\", \"bug\", \"question\", \"other\"] },\n    issues: {\n      type: \"array\",\n      items: {\n        type: \"object\",\n        additionalProperties: false,\n        properties: {\n          code: { type: \"string\", enum: [\"not_a_real_task\", \"off_scope\", \"type_mismatch\", \"plan_too_vague\", \"invented_facts\", \"contradicts_project\"] },\n          detail: { type: \"string\", minLength: 1, maxLength: 1000 },\n        },\n        required: [\"code\", \"detail\"],\n      },\n      maxItems: 4,\n    },\n    summary: { type: \"string\", minLength: 1, maxLength: 1000 },\n  },\n  required: [\"verdict\", \"culprit\", \"suggested_type\", \"issues\", \"summary\"],\n};\n\nconst message = \"Мысль: \" + $json.thought\n  + \"\\nТип Диспетчера: \" + $json.type\n  + \"\\nОписание Диспетчера: \" + $json.summary\n  + \"\\nНужны уточнения: \" + $json.needs_clarification\n  + \"\\nПлан Аналитика (JSON): \" + JSON.stringify($json.plan);\n\n$json.body = {\n  model: \"qwen3.5:9b\",\n  think: false,\n  stream: false,\n  options: { temperature: 0, num_predict: 1500 },\n  messages: [\n    { role: \"system\", content: prompt },\n    { role: \"user\", content: message },\n  ],\n  format: schema,\n};\nreturn $json;",
         "mode": "runOnceForEachItem"
       },
       "position": [
@@ -1747,7 +1842,7 @@
       "id": "e34bccac-cc4e-47ed-8676-5abe351c402a",
       "name": "Analyst prompt",
       "parameters": {
-        "jsCode": "// Source of truth for the Code node \"Prompt construction\" (mode: Run Once for Each Item).\n// Builds the Analyst system prompt for the type chosen by the Dispatcher. Version: v4.\n// Copy this whole file into the node; keep it in sync with the workflow export.\n\nconst base = \"Ты Аналитик проекта Orkestra, второй в цепочке AI-агентов. Тебе приходит исходная мысль владельца, её тип и краткое описание от Диспетчера. Твоя задача: разобрать мысль и вернуть JSON по схеме. Контекст проекта: Orkestra это локальная офлайн-система, где команда AI-агентов (Диспетчер, Аналитик, Ревьюер) превращает сырую мысль в проверенный план; стек n8n, Ollama с моделью qwen3.5:9b на одной видеокарте 12 ГБ, Postgres, Grafana, всё в Docker Compose (сервисы называются postgres, ollama, n8n, grafana). Цель ближайшего релиза: воспроизводимый, наблюдаемый и надёжный конвейер для портфолио инженера-инфраструктурщика; облачные API и отдельный стек агентов-исполнителей в этот релиз не входят, платных API и стоимости токенов нет. Агенты в Orkestra это не отдельный код, а вызовы модели из n8n с системным промптом и схемой ответа. Все попытки агентов, успешные и упавшие, записываются в таблицу agent_tasks (упавшие со статусом failed и текстом в поле error), причина сбоя также сохраняется в pipeline_runs.error (поля agent_tasks: run_id, agent_id, stage, attempt, status, input, output, error, prompt_tokens, completion_tokens, duration_ms), весь запуск конвейера в таблицу pipeline_runs (поля: pipeline_name, status, input, result, error, n8n_execution_id, started_at, finished_at); есть ещё таблица agents. Статусы запусков: pending, running, succeeded, failed, cancelled, needs_input, skipped; статусы попыток: pending, running, succeeded, failed, invalid_output. Не предлагай создавать то, что уже есть, и не придумывай имена таблиц, статусов, команд и частей, которых нет в этом описании. Форму и экран результата показывает сам n8n (Form Trigger и Form Ending), своего веб-приложения и серверного кода нет; ошибки запусков n8n показывает на вкладке Executions (видны красная нода и текст ошибки); наблюдаемость строится на Postgres, Grafana запущена, но дашбордов пока нет (они в планах), Prometheus нет; серверов у проекта нет, всё работает на одной локальной машине. Команды Docker пиши в формате docker compose без дефиса.\";\n\nconst rules = {\n  idea: \" Оцени, нужна ли идея проекту с учётом контекста выше; если нужна, поставь needed в yes и дай в steps последовательные простые шаги реализации; если не нужна, поставь needed в no, оставь steps пустым и предложи в revised_idea изменённую версию идеи, которая лучше подходит проекту. Поле answer оставь пустым.\",\n  improvement: \" Поставь needed в yes и дай в steps план, как это сделать, строгая оценка не нужна. Поля answer и revised_idea оставь пустыми.\",\n  bug: \" Поставь needed в not_applicable, в rationale назови вероятную причину или скажи, что причина неясна, в steps обязательно дай шаги диагностики и исправления: что проверить и в каком порядке, даже если причина неизвестна. Поля answer и revised_idea оставь пустыми.\",\n  question: \" Поставь needed в not_applicable, в answer дай краткий и точный ответ экспертного уровня, steps и revised_idea оставь пустыми. Если не уверен в точном значении (параметры, значения по умолчанию, версии), не называй его по памяти: напиши в answer, что не уверен, и укажи, что именно проверить в документации.\",\n};\n\nconst tail = \" Всегда копируй в kind тип, который пришёл от Диспетчера. В rationale всегда пиши 1-2 предложения, пустым он быть не может. Пиши просто и понятно, без лишних слов. Шаги конкретные, не больше семи. В risks перечисли до трёх главных рисков или оставь пустым. Если не хватает данных для уверенного ответа, скажи об этом в rationale и ничего не выдумывай. Неиспользуемые поля оставляй пустой строкой или пустым списком.\";\n\nconst rule = rules[$json.type];\nif (!rule) {\n  throw new Error('Unknown type: ' + $json.type);\n}\n\nconst schema = {\n  type: \"object\",\n  properties: {\n    kind: { type: \"string\", enum: [\"idea\", \"improvement\", \"bug\", \"question\"] },\n    needed: { type: \"string\", enum: [\"yes\", \"no\", \"not_applicable\"] },\n    rationale: { type: \"string\" },\n    steps: { type: \"array\", items: { type: \"string\" }, maxItems: 7 },\n    revised_idea: { type: \"string\" },\n    answer: { type: \"string\" },\n    risks: { type: \"array\", items: { type: \"string\" }, maxItems: 3 },\n  },\n  required: [\"kind\", \"needed\", \"rationale\", \"steps\", \"revised_idea\", \"answer\", \"risks\"],\n};\n\n$json.body = {\n  model: \"qwen3.5:9b\",\n  think: $json.type === \"question\" || $json.type === \"idea\",\n  stream: false,\n  options: { temperature: 0, num_predict: 7000 },\n  messages: [\n    { role: \"system\", content: base + rule + tail },\n    { role: \"user\", content: \"Мысль: \" + $json.thought + \"\\nТип: \" + $json.type + \"\\nОписание: \" + $json.summary },\n  ],\n  format: schema,\n};\nreturn $json;\n",
+        "jsCode": "// Source of truth for the Code node \"Analyst prompt\" (mode: Run Once for Each Item).\n// Builds the Analyst system prompt for the type chosen by the Dispatcher. Version: v4.\n// Copy this whole file into the node; keep it in sync with the workflow export.\n\nconst base = \"Ты Аналитик проекта Orkestra, второй в цепочке AI-агентов. Тебе приходит исходная мысль владельца, её тип и краткое описание от Диспетчера. Твоя задача: разобрать мысль и вернуть JSON по схеме. Контекст проекта: Orkestra это локальная офлайн-система, где команда AI-агентов (Диспетчер, Аналитик, Ревьюер) превращает сырую мысль в проверенный план; стек n8n, Ollama с моделью qwen3.5:9b на одной видеокарте 12 ГБ, Postgres, Grafana, всё в Docker Compose (сервисы называются postgres, ollama, n8n, grafana). Цель ближайшего релиза: воспроизводимый, наблюдаемый и надёжный конвейер для портфолио инженера-инфраструктурщика; облачные API и отдельный стек агентов-исполнителей в этот релиз не входят, платных API и стоимости токенов нет. Агенты в Orkestra это не отдельный код, а вызовы модели из n8n с системным промптом и схемой ответа. Все попытки агентов, успешные и упавшие, записываются в таблицу agent_tasks (упавшие со статусом failed и текстом в поле error), причина сбоя также сохраняется в pipeline_runs.error (поля agent_tasks: run_id, agent_id, stage, attempt, status, input, output, error, prompt_tokens, completion_tokens, duration_ms), весь запуск конвейера в таблицу pipeline_runs (поля: pipeline_name, status, input, result, error, n8n_execution_id, started_at, finished_at); есть ещё таблица agents. Статусы запусков: pending, running, succeeded, failed, cancelled, needs_input, skipped; статусы попыток: pending, running, succeeded, failed, invalid_output. Не предлагай создавать то, что уже есть, и не придумывай имена таблиц, статусов, команд и частей, которых нет в этом описании. Форму и экран результата показывает сам n8n (Form Trigger и Form Ending), своего веб-приложения и серверного кода нет; ошибки запусков n8n показывает на вкладке Executions (видны красная нода и текст ошибки); наблюдаемость строится на Postgres, Grafana запущена, дашборд проекта уже настроен; Prometheus пока не используется; серверов у проекта нет, всё работает на одной локальной машине. Команды Docker пиши в формате docker compose без дефиса.\";\n\nconst rules = {\n  idea: \" Оцени, нужна ли идея проекту с учётом контекста выше; если нужна, поставь needed в yes и дай в steps последовательные простые шаги реализации; если не нужна, поставь needed в no, оставь steps пустым и предложи в revised_idea изменённую версию идеи, которая лучше подходит проекту. Поле answer оставь пустым.\",\n  improvement: \" Поставь needed в yes и дай в steps план, как это сделать, строгая оценка не нужна. Поля answer и revised_idea оставь пустыми.\",\n  bug: \" Поставь needed в not_applicable, в rationale назови вероятную причину или скажи, что причина неясна, в steps обязательно дай шаги диагностики и исправления: что проверить и в каком порядке, даже если причина неизвестна. Поля answer и revised_idea оставь пустыми.\",\n  question: \" Поставь needed в not_applicable, в answer дай краткий и точный ответ экспертного уровня, steps и revised_idea оставь пустыми. Если не уверен в точном значении (параметры, значения по умолчанию, версии), не называй его по памяти: напиши в answer, что не уверен, и укажи, что именно проверить в документации.\",\n};\n\nconst tail = \" Всегда копируй в kind тип, который пришёл от Диспетчера. В rationale всегда пиши 1-2 предложения, пустым он быть не может. Пиши просто и понятно, без лишних слов. Шаги конкретные, не больше семи. В risks перечисли до трёх главных рисков или оставь пустым. Если не хватает данных для уверенного ответа, скажи об этом в rationale и ничего не выдумывай. Неиспользуемые поля оставляй пустой строкой или пустым списком.\";\n\nconst rule = rules[$json.type];\nif (!rule) {\n  throw new Error('Unknown type: ' + $json.type);\n}\n\nconst schema = {\n  type: \"object\",\n  additionalProperties: false,\n  properties: {\n    kind: { type: \"string\", enum: [\"idea\", \"improvement\", \"bug\", \"question\"] },\n    needed: { type: \"string\", enum: [\"yes\", \"no\", \"not_applicable\"] },\n    rationale: { type: \"string\", minLength: 1, maxLength: 1500 },\n    steps: { type: \"array\", items: { type: \"string\", minLength: 1, maxLength: 500 }, maxItems: 7 },\n    revised_idea: { type: \"string\", maxLength: 2000 },\n    answer: { type: \"string\", maxLength: 3000 },\n    risks: { type: \"array\", items: { type: \"string\", minLength: 1, maxLength: 500 }, maxItems: 3 },\n  },\n  required: [\"kind\", \"needed\", \"rationale\", \"steps\", \"revised_idea\", \"answer\", \"risks\"],\n};\n\n$json.body = {\n  model: \"qwen3.5:9b\",\n  think: $json.type === \"question\" || $json.type === \"idea\",\n  stream: false,\n  options: { temperature: 0, num_predict: 7000 },\n  messages: [\n    { role: \"system\", content: base + rule + tail },\n    { role: \"user\", content: \"Мысль: \" + $json.thought + \"\\nТип: \" + $json.type + \"\\nОписание: \" + $json.summary },\n  ],\n  format: schema,\n};\nreturn $json;\n",
         "mode": "runOnceForEachItem"
       },
       "position": [
@@ -1921,9 +2016,9 @@
           "value": {
             "agent_id": 3,
             "attempt": 1,
-            "error": "={{ typeof $json.error === 'string' ? $json.error : ($json.error?.message ?? JSON.stringify($json.error ?? 'unknown')) }}",
+            "error": "={{ typeof $('Mask reviewer failure').item.json.audit_payload.error === 'string' ? $('Mask reviewer failure').item.json.audit_payload.error : ($('Mask reviewer failure').item.json.audit_payload.error?.message ?? JSON.stringify($('Mask reviewer failure').item.json.audit_payload.error ?? 'unknown')) }}",
             "finished_at": "={{ $now }}",
-            "input": "={{ $('Reviewer fields').item.json }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought, type: $('Edit Fields').item.json.type, summary: $('Mask dispatcher audit').item.json.audit_payload.dispatcher.summary, plan: $('Mask analyst audit').item.json.audit_payload.analyst } }}",
             "run_id": "={{ $('Create run').item.json.id }}",
             "stage": 3,
             "status": "failed"
@@ -2113,9 +2208,9 @@
           "value": {
             "agent_id": 2,
             "attempt": 1,
-            "error": "={{ typeof $json.error === 'string' ? $json.error : ($json.error?.message ?? JSON.stringify($json.error ?? 'unknown')) }}",
+            "error": "={{ typeof $('Mask analyst failure').item.json.audit_payload.error === 'string' ? $('Mask analyst failure').item.json.audit_payload.error : ($('Mask analyst failure').item.json.audit_payload.error?.message ?? JSON.stringify($('Mask analyst failure').item.json.audit_payload.error ?? 'unknown')) }}",
             "finished_at": "={{ $now }}",
-            "input": "={{ { thought: $('Edit Fields').item.json.thought, type: $('Edit Fields').item.json.type } }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought, type: $('Edit Fields').item.json.type } }}",
             "run_id": "={{ $('Create run').item.json.id }}",
             "stage": 2,
             "status": "failed"
@@ -2305,11 +2400,11 @@
           "value": {
             "agent_id": 1,
             "attempt": 1,
-            "error": "={{ typeof $json.error === 'string' ? $json.error : ($json.error?.message ?? JSON.stringify($json.error ?? 'unknown')) }}",
+            "error": "={{ typeof $('Mask dispatcher failure').item.json.audit_payload.error === 'string' ? $('Mask dispatcher failure').item.json.audit_payload.error : ($('Mask dispatcher failure').item.json.audit_payload.error?.message ?? JSON.stringify($('Mask dispatcher failure').item.json.audit_payload.error ?? 'unknown')) }}",
             "finished_at": "={{ $now }}",
-            "input": "={{ { thought: $('On form submission').item.json.thought } }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought } }}",
             "run_id": "={{ $('Create run').item.json.id }}",
-            "stage": 4,
+            "stage": 1,
             "status": "failed"
           }
         },
@@ -2338,7 +2433,7 @@
       "name": "Check Analyst",
       "onError": "continueErrorOutput",
       "parameters": {
-        "jsCode": "const r = $json;\nif (r.done_reason !== 'stop' || !r.message || !r.message.content) {\n  throw new Error('Incomplete model response: done_reason=' + r.done_reason + ', eval_count=' + r.eval_count);\n}\nJSON.parse(r.message.content);\nreturn $json;",
+        "jsCode": "const response = $json;\nif (response.done_reason !== 'stop' || !response.message || typeof response.message.content !== 'string') {\n  throw new Error('Incomplete Analyst response: done_reason=' + response.done_reason);\n}\n\nlet result;\ntry {\n  result = JSON.parse(response.message.content);\n} catch (error) {\n  throw new Error('Invalid Analyst JSON: ' + error.message);\n}\n\nconst invalid = (message) => { throw new Error('Invalid Analyst output: ' + message); };\nconst types = ['idea', 'improvement', 'bug', 'question'];\nconst neededValues = ['yes', 'no', 'not_applicable'];\nconst isText = (value) => typeof value === 'string';\nconst allowedKeys = ['kind', 'needed', 'rationale', 'steps', 'revised_idea', 'answer', 'risks'];\nconst isList = (value, limit, maxLength) => Array.isArray(value) && value.length <= limit && value.every(item => isText(item) && item.trim() && item.length <= maxLength);\nif (!result || typeof result !== 'object' || Array.isArray(result)) invalid('result must be an object');\nif (Object.keys(result).some(key => !allowedKeys.includes(key))) invalid('unexpected field');\n\nif (!result || !types.includes(result.kind)) invalid('unknown kind');\nif (!neededValues.includes(result.needed)) invalid('unknown needed value');\nif (!isText(result.rationale) || !result.rationale.trim() || result.rationale.length > 1500) invalid('rationale must contain 1-1500 characters');\nif (!isList(result.steps, 7, 500)) invalid('steps must contain up to 7 strings of 1-500 characters');\nif (!isText(result.revised_idea) || result.revised_idea.length > 2000 || !isText(result.answer) || result.answer.length > 3000) invalid('answer or revised_idea exceeds its length limit');\nif (!isList(result.risks, 3, 500)) invalid('risks must contain up to 3 strings of 1-500 characters');\n\nif (result.kind === 'question') {\n  if (!result.answer.trim()) invalid('question answer is empty');\n  if (result.steps.length || result.revised_idea.trim()) invalid('question must not contain steps or revised_idea');\n  if (result.needed !== 'not_applicable') invalid('question must use not_applicable');\n} else if (result.kind === 'bug') {\n  if (result.needed !== 'not_applicable' || !result.steps.length) invalid('bug must include diagnostic steps and not_applicable');\n  if (result.answer.trim() || result.revised_idea.trim()) invalid('bug must not contain answer or revised_idea');\n} else if (result.kind === 'improvement') {\n  if (result.needed !== 'yes' || !result.steps.length) invalid('improvement must include steps and needed=yes');\n  if (result.answer.trim() || result.revised_idea.trim()) invalid('improvement must not contain answer or revised_idea');\n} else if (result.needed === 'yes') {\n  if (!result.steps.length || result.revised_idea.trim() || result.answer.trim()) invalid('accepted idea must include steps and no alternate answer');\n} else if (result.needed === 'no') {\n  if (result.steps.length || !result.revised_idea.trim() || result.answer.trim()) invalid('rejected idea must include revised_idea and no steps');\n} else {\n  invalid('idea must use needed=yes or needed=no');\n}\n\nresponse.analyst = result;\nreturn response;",
         "mode": "runOnceForEachItem"
       },
       "position": [
@@ -2353,7 +2448,7 @@
       "name": "Check Reviewer",
       "onError": "continueErrorOutput",
       "parameters": {
-        "jsCode": "const r = $json;\nif (r.done_reason !== 'stop' || !r.message || !r.message.content) {\n  throw new Error('Incomplete model response: done_reason=' + r.done_reason + ', eval_count=' + r.eval_count);\n}\nJSON.parse(r.message.content);\nreturn $json;",
+        "jsCode": "const response = $json;\nif (response.done_reason !== 'stop' || !response.message || typeof response.message.content !== 'string') {\n  throw new Error('Incomplete Reviewer response: done_reason=' + response.done_reason);\n}\n\nlet result;\ntry {\n  result = JSON.parse(response.message.content);\n} catch (error) {\n  throw new Error('Invalid Reviewer JSON: ' + error.message);\n}\n\nconst invalid = (message) => { throw new Error('Invalid Reviewer output: ' + message); };\nconst verdicts = ['approved', 'revise', 'reject'];\nconst culprits = ['none', 'dispatcher', 'analyst'];\nconst suggestedTypes = ['none', 'idea', 'improvement', 'bug', 'question', 'other'];\nconst issueCodes = ['not_a_real_task', 'off_scope', 'type_mismatch', 'plan_too_vague', 'invented_facts', 'contradicts_project'];\nconst allowedKeys = ['verdict', 'culprit', 'suggested_type', 'issues', 'summary'];\nif (!result || typeof result !== 'object' || Array.isArray(result)) invalid('result must be an object');\nif (Object.keys(result).some(key => !allowedKeys.includes(key))) invalid('unexpected field');\n\nif (!result || !verdicts.includes(result.verdict)) invalid('unknown verdict');\nif (!culprits.includes(result.culprit)) invalid('unknown culprit');\nif (!suggestedTypes.includes(result.suggested_type)) invalid('unknown suggested_type');\nif (typeof result.summary !== 'string' || !result.summary.trim() || result.summary.length > 1000) invalid('summary must contain 1-1000 characters');\nif (!Array.isArray(result.issues) || result.issues.length > 4) invalid('issues must contain up to 4 entries');\n\nfor (const issue of result.issues) {\n  if (!issue || !issueCodes.includes(issue.code)) invalid('issue has an unknown code');\n  if (Object.keys(issue).some(key => !['code', 'detail'].includes(key))) invalid('issue has unexpected fields');\n  if (typeof issue.detail !== 'string' || !issue.detail.trim() || issue.detail.length > 1000) invalid('issue detail must contain 1-1000 characters');\n}\n\nif (result.verdict === 'approved') {\n  if (result.culprit !== 'none' || result.suggested_type !== 'none' || result.issues.length) {\n    invalid('approved result must have no culprit, no suggested type, and no issues');\n  }\n} else if (result.culprit === 'none' || !result.issues.length) {\n  invalid('non-approved result must identify a culprit and include an issue');\n} else if (result.verdict === 'reject' && result.culprit !== 'dispatcher') {\n  invalid('rejected input must identify dispatcher as culprit');\n}\n\nresponse.reviewer = result;\nreturn response;",
         "mode": "runOnceForEachItem"
       },
       "position": [
@@ -2362,6 +2457,119 @@
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2
+    },
+    {
+      "id": "4c10a9f3-13c4-48b2-96a1-4f82c2d0b321",
+      "name": "Check Dispatcher",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1260,
+        -300
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const response = $json;\nif (response.done_reason !== 'stop' || !response.message || typeof response.message.content !== 'string') {\n  throw new Error('Incomplete Dispatcher response: done_reason=' + response.done_reason);\n}\n\nlet result;\ntry {\n  result = JSON.parse(response.message.content);\n} catch (error) {\n  throw new Error('Invalid Dispatcher JSON: ' + error.message);\n}\n\nconst invalid = (message) => { throw new Error('Invalid Dispatcher output: ' + message); };\nconst allowedTypes = ['idea', 'improvement', 'bug', 'question', 'other'];\nconst allowedKeys = ['type', 'summary', 'needs_clarification'];\nif (Object.keys(result).some(key => !allowedKeys.includes(key))) invalid('unexpected field');\n\nif (!result || !allowedTypes.includes(result.type)) invalid('unknown type');\nif (typeof result.summary !== 'string' || !result.summary.trim()) invalid('summary is empty');\nif (result.summary.length > 500) invalid('summary exceeds 500 characters');\nif (typeof result.needs_clarification !== 'boolean') invalid('needs_clarification must be boolean');\n\nresponse.dispatcher = result;\nreturn response;"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000001",
+      "name": "Mask input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1472,
+        -304
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "if (Object.prototype.hasOwnProperty.call($json, 'thought')) {\n  if (typeof $json.thought !== 'string') {\n    throw new Error('Form input must be a string');\n  }\n  $json.thought = $json.thought.trim();\n  if (!$json.thought) {\n    throw new Error('Form input is empty');\n  }\n  if ($json.thought.length > 4000) {\n    throw new Error('Form input exceeds 4000 characters');\n  }\n}\n\nconst maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[ \\t.-]?)?(?:\\(?\\d{2,4}\\)?[ \\t.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000002",
+      "name": "Mask dispatcher audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1168,
+        -304
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "if (Object.prototype.hasOwnProperty.call($json, 'thought')) {\n  if (typeof $json.thought !== 'string') {\n    throw new Error('Form input must be a string');\n  }\n  $json.thought = $json.thought.trim();\n  if (!$json.thought) {\n    throw new Error('Form input is empty');\n  }\n  if ($json.thought.length > 4000) {\n    throw new Error('Form input exceeds 4000 characters');\n  }\n}\n\nconst maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[ \\t.-]?)?(?:\\(?\\d{2,4}\\)?[ \\t.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000003",
+      "name": "Mask analyst audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        -304
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "if (Object.prototype.hasOwnProperty.call($json, 'thought')) {\n  if (typeof $json.thought !== 'string') {\n    throw new Error('Form input must be a string');\n  }\n  $json.thought = $json.thought.trim();\n  if (!$json.thought) {\n    throw new Error('Form input is empty');\n  }\n  if ($json.thought.length > 4000) {\n    throw new Error('Form input exceeds 4000 characters');\n  }\n}\n\nconst maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[ \\t.-]?)?(?:\\(?\\d{2,4}\\)?[ \\t.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000004",
+      "name": "Mask reviewer audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        -304
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "if (Object.prototype.hasOwnProperty.call($json, 'thought')) {\n  if (typeof $json.thought !== 'string') {\n    throw new Error('Form input must be a string');\n  }\n  $json.thought = $json.thought.trim();\n  if (!$json.thought) {\n    throw new Error('Form input is empty');\n  }\n  if ($json.thought.length > 4000) {\n    throw new Error('Form input exceeds 4000 characters');\n  }\n}\n\nconst maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[ \\t.-]?)?(?:\\(?\\d{2,4}\\)?[ \\t.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000005",
+      "name": "Mask dispatcher failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1392,
+        -96
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "if (Object.prototype.hasOwnProperty.call($json, 'thought')) {\n  if (typeof $json.thought !== 'string') {\n    throw new Error('Form input must be a string');\n  }\n  $json.thought = $json.thought.trim();\n  if (!$json.thought) {\n    throw new Error('Form input is empty');\n  }\n  if ($json.thought.length > 4000) {\n    throw new Error('Form input exceeds 4000 characters');\n  }\n}\n\nconst maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[ \\t.-]?)?(?:\\(?\\d{2,4}\\)?[ \\t.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000006",
+      "name": "Mask analyst failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        -80
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "if (Object.prototype.hasOwnProperty.call($json, 'thought')) {\n  if (typeof $json.thought !== 'string') {\n    throw new Error('Form input must be a string');\n  }\n  $json.thought = $json.thought.trim();\n  if (!$json.thought) {\n    throw new Error('Form input is empty');\n  }\n  if ($json.thought.length > 4000) {\n    throw new Error('Form input exceeds 4000 characters');\n  }\n}\n\nconst maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[ \\t.-]?)?(?:\\(?\\d{2,4}\\)?[ \\t.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000007",
+      "name": "Mask reviewer failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -64
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "if (Object.prototype.hasOwnProperty.call($json, 'thought')) {\n  if (typeof $json.thought !== 'string') {\n    throw new Error('Form input must be a string');\n  }\n  $json.thought = $json.thought.trim();\n  if (!$json.thought) {\n    throw new Error('Form input is empty');\n  }\n  if ($json.thought.length > 4000) {\n    throw new Error('Form input exceeds 4000 characters');\n  }\n}\n\nconst maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[ \\t.-]?)?(?:\\(?\\d{2,4}\\)?[ \\t.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
     }
   ],
   "pinData": {},

@@ -61,21 +61,21 @@ Planned work after v0.1.
 
 ## v0.2 — Infrastructure Hardening
 
-- [ ] Healthchecks for n8n (`/healthz`) and Grafana (`/api/health`)
+- [x] Healthchecks for n8n (`/healthz`) and Grafana (`/api/health`)
 - [x] Auto-create `grafana_ro` role in `db/02-grafana-ro.sh`
 - [ ] Verify `scripts/backup-db.sh` restore test in CI
 - [ ] Clean VM install test: `docker compose up` → import `workflows/*.json` → smoke test
 - [ ] ER diagram (mermaid) in `docs/img/er.mmd` → render to PNG for README
-- [ ] GitHub Actions CI: lint, gitleaks, compose up + smoke test
+- [x] GitHub Actions CI: repository tests, workflow validation, secret/PII history scan, shell syntax, prompt sync, and Compose config validation. Full container smoke tests remain manual.
 
 ---
 
 ## v0.2 — Documentation
 
-- [ ] `CHANGELOG.md` (Keep a Changelog) — **DONE**
-- [ ] `docs/glossary.md` — expand with 1-2 line definitions tied to project
-- [ ] `private/deferred-questions.md` — capture 9 open questions from history
-- [ ] `docs/how-it-works.md` — verify accuracy vs current pipeline
+- [x] `CHANGELOG.md` (Keep a Changelog)
+- [x] `docs/glossary.md` — expand with 1-2 line definitions tied to project
+- [ ] Capture deferred questions in a local ignored notes file (not tracked in Git)
+- [x] `docs/how-it-works.md` — verify accuracy vs current pipeline
 - [ ] README: remove placeholders, add "What broke" section (items 8-10)
 - [ ] Screenshots in `docs/img/` (already have: n8n-canvas, grafana-dashboard, run-127-ok, run-130_failed, run-133_ok)
 
@@ -85,7 +85,7 @@ Planned work after v0.1.
 
 - [ ] gitleaks in pre-commit (template scanner, December)
 - [ ] `scripts/save` command (export workflows + check-secrets + commit)
-- [ ] CI (GitHub Actions) — if time permits
+- [x] GitHub Actions CI (structural and security checks; runtime smoke tests are still manual)
 
 ---
 

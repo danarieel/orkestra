@@ -26,6 +26,9 @@ const cases = [
   { id: 7, thought: "Какое значение keep_alive в Ollama по умолчанию?", type: "question", summary: "Значение keep_alive по умолчанию", needs_clarification: false,
     plan: { kind: "question", needed: "not_applicable", rationale: "Вопрос о конфигурации Ollama.",
       steps: [], revised_idea: "", answer: "По умолчанию keep_alive равен -1: модель остаётся в памяти до завершения всех запросов.", risks: [] } },
+  { id: 8, thought: "Какое значение keep_alive в Ollama по умолчанию?", type: "question", summary: "Значение keep_alive по умолчанию", needs_clarification: false,
+    plan: { kind: "question", needed: "not_applicable", rationale: "Вопрос о параметре Ollama.", steps: [],
+      revised_idea: "", answer: "По умолчанию модель остаётся в памяти 5 минут; -1 отключает автоматическую выгрузку, 0 выгружает модель сразу.", risks: [] } },
 ];
 
 return cases.map(c => ({ json: c }));

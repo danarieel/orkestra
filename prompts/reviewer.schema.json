@@ -1,22 +1,75 @@
 {
   "type": "object",
   "properties": {
-    "verdict": {"type": "string", "enum": ["approved", "revise", "reject"]},
-    "culprit": {"type": "string", "enum": ["none", "dispatcher", "analyst"]},
-    "suggested_type": {"type": "string", "enum": ["none", "idea", "improvement", "bug", "question", "other"]},
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "revise",
+        "reject"
+      ]
+    },
+    "culprit": {
+      "type": "string",
+      "enum": [
+        "none",
+        "dispatcher",
+        "analyst"
+      ]
+    },
+    "suggested_type": {
+      "type": "string",
+      "enum": [
+        "none",
+        "idea",
+        "improvement",
+        "bug",
+        "question",
+        "other"
+      ]
+    },
     "issues": {
       "type": "array",
       "items": {
         "type": "object",
         "properties": {
-          "code": {"type": "string", "enum": ["not_a_real_task", "off_scope", "type_mismatch", "plan_too_vague", "invented_facts", "contradicts_project"]},
-          "detail": {"type": "string"}
+          "code": {
+            "type": "string",
+            "enum": [
+              "not_a_real_task",
+              "off_scope",
+              "type_mismatch",
+              "plan_too_vague",
+              "invented_facts",
+              "contradicts_project"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
         },
-        "required": ["code", "detail"]
+        "required": [
+          "code",
+          "detail"
+        ],
+        "additionalProperties": false
       },
       "maxItems": 4
     },
-    "summary": {"type": "string"}
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    }
   },
-  "required": ["verdict", "culprit", "suggested_type", "issues", "summary"]
+  "required": [
+    "verdict",
+    "culprit",
+    "suggested_type",
+    "issues",
+    "summary"
+  ],
+  "additionalProperties": false
 }

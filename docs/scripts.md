@@ -1,98 +1,117 @@
-# Скрипты и команды Orkestra
-Все команды выполняются из `~/projects/orkestra`.
-## Коммит после каждого работающего шага
-```Shell
-git add -A
-git status 
-git commit -m "comment"
-```
-В конце сессии:
-```Shell
-git status 
-git push
+# Orkestra maintenance
+
+Run commands from the repository root. Required local tools: Bash, Python 3.11+, jq, Docker Compose v2.
+
+## Safe Git workflow
+
+Inspect changes before staging. Never stage the entire working tree blindly.
+
+```bash
+git status --short
+git add -p
+git diff --cached --check
+git diff --cached --stat
+bash scripts/check-secrets.sh
+git commit -m "fix(scope): describe the change"
 ```
 
-## Состояние стека
-**Когда:** проверить, что всё живо
+The pre-commit hook can be enabled once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The security scanner reports only the file, line, and finding category. It never prints the matched secret or personal identifier. CI also scans reachable Git history with full checkout history.
+
+## Stack status and lifecycle
+
 ```bash
 docker compose ps
-```
-**Ждём:** 4 контейнера `running`, у postgres и ollama `healthy`
-**Если не так:** `docker compose logs --tail 50 <сервис>`
-
-## Поднять и остановить docker-compose
-```bash
+docker compose logs --tail 50 <service>
 docker compose up -d
 docker compose down
 ```
-**Ждём:** при `up -d` пересоздаётся только изменившееся
-**Если не так:** никогда не добавлять `-v` к `down`, это стирает данные
 
-## Последние записи в базе
-Диспетчер:
+Never use `docker compose down -v` for routine maintenance. The `-v` option removes named volumes and destroys persistent data.
+
+## Database migrations
+
+PostgreSQL init scripts run only when the data volume is first created. For existing installations, apply versioned migrations explicitly:
+
 ```bash
-docker compose exec postgres sh -c "psql -U \$POSTGRES_USER -d orkestra -c \"SELECT id, pipeline_name, input->>'thought' AS thought, result->>'type' AS type FROM pipeline_runs ORDER BY id DESC LIMIT 5;\""
-```
-**Ждём:** до 5 строк с мыслью и типом
-**Если не так:** пустая мысль значит старая запись (до добавления `input`)
-
-Аналитик:
-```Shell
-docker compose exec postgres sh -c "psql -U \$POSTGRES_USER -d orkestra -x -c \"SELECT id, input->>'type' AS type, result->>'needed' AS needed, result->>'rationale' AS rationale, result->'steps' AS steps, result->>'revised_idea' AS revised_idea, result->>'answer' AS answer FROM pipeline_runs WHERE pipeline_name = 'analyst-test' ORDER BY id DESC LIMIT 4;\""
+bash scripts/migrate-db.sh
 ```
 
-## GPU и модель
+Migrations are transactional and tracked in `schema_migrations`. The runner does not recreate or delete volumes. Review each SQL migration before applying it to a production database.
+
+## Database inspection
+
+Use read-only queries and avoid copying raw user input into tickets or public chats.
+
 ```bash
-docker compose exec ollama nvidia-smi
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d orkestra -c "SELECT id, pipeline_name, status, created_at FROM pipeline_runs ORDER BY id DESC LIMIT 5;"'
+```
+
+## GPU and model
+
+```bash
 docker compose exec ollama ollama ps
+bash scripts/check-gpu.sh
 ```
-**Ждём:** видна RTX 4070 Ti; у модели `100% GPU`
-**Если не так:** процент CPU значит, что модель не влезла в VRAM
 
-## Бэкап базы (backup-db.sh)
-**Когда:** после любых изменений данных или перед релизом
-**Команда:** bash scripts/backup-db.sh
-**Ждём:** дампы в backups/*.sql.gz, последние 7
-**Если не так:** FAIL: дамп не удался / FAIL: архив повреждён
+The GPU check reports placement only. It does not unload models or restart services.
 
-## Проверка восстановления (restore-check.sh)
-**Когда:** перед релизом или после бэкапа
-**Команда:** bash scripts/restore-check.sh
-**Ждём:** restore-check: OK
-**Если не так:** FAIL: нет бэкапов, или DIFF: число строк не совпало
+## Backups and restore verification
 
-## Экспорт воркфлоу в Git
-**Когда:** после любых правок воркфлоу в n8n
-**Команда:**
-    ./scripts/export-workflows.sh
-**Ждём:** список файлов в `workflows/`, ни одной строки с `!!!`
-**Если не так:** строка `!!!` значит, что секрет попал в экспорт: ничего не записано, найди ноду с секретом
-
-## Сохранить изменения в Git
 ```bash
-git status
-git add -A
-git commit -m "Описание"
-git push
+bash scripts/backup-db.sh
+bash scripts/restore-check.sh
 ```
-**Ждём:** `git status` перед коммитом без `.env`; после пуша `up to date`
-**Если не так:** строка `ahead of origin` значит, что пуш не сделан
 
-## Проверка по значениям
-```Shell
-cd ~/projects/orkestra
-grep -E 'PASSWORD|KEY' .env | cut -d= -f2- | while read -r v; do
-  grep -rlF --exclude-dir=.git --exclude=.env -- "$v" . && echo "!!! секрет найден в файле выше"
-done
-```
-Что здесь происходит:
-- `grep -E 'PASSWORD|KEY' .env` берёт из `.env` только строки с этими словами;
-- `cut -d= -f2-` оставляет значение после знака `=`;
-- `while read` перебирает значения по одному;
-- внутренний `grep -rlF` ищет это значение во всех файлах (кроме `.git` и самого `.env`) и выводит только **имена** файлов, не сами секреты (`-F` значит «искать как есть», без шаблонов).
+Backups for both `orkestra` and `n8n` are written under `backups/` with restrictive permissions. Old backups are never pruned by default. To explicitly keep only the newest seven per database, use `PRUNE_BACKUPS=1 KEEP=7 bash scripts/backup-db.sh`; this deletes older backup archives. Keep the directory out of Git and store copies in an encrypted, access-controlled location.
 
-## Проверка по шаблонам (для ключей, которых ещё нет в `.env`):
-```Shell
-grep -rnE 'sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|Bearer [A-Za-z0-9._-]{20,}' --exclude-dir=.git .
+Restore verification creates uniquely named temporary databases, compares the Orkestra tables and n8n workflow/credential/execution tables, then removes only those temporary databases. Run it while no pipeline or n8n executions are active. It does not restore over production databases.
+
+## Workflow export
+
+After editing workflows in n8n:
+
+```bash
+bash scripts/export-workflows.sh
+bash scripts/check-prompts.sh
 ```
-Это форматы популярных ключей: OpenAI-подобные, GitHub, AWS, приватные ключи, заголовки Bearer. Список неполный. Взрослое решение называется **gitleaks**: готовый сканер с поддерживаемой базой шаблонов, который запускается сам перед каждым коммитом.
+
+Exports are structurally validated and scanned before publication. Existing exports are not pruned by default. Only use `PRUNE_STALE=1` after confirming that n8n is the source of truth and that every stale export is intentionally obsolete.
+
+## PII-safe diagnostics
+
+`snapshot.sh` masks common emails, international phone numbers, IPv4 addresses, JWTs, bearer tokens, API keys, and private-key blocks before printing diagnostic output. Pipeline input is limited to 4000 characters. Pipeline and global error-workflow payloads are also sanitized before application-database persistence. n8n's own execution history can still contain the original form input for up to 336 hours (14 days).
+
+For ad-hoc text:
+
+```bash
+printf '%s\n' "$TEXT" | python3 -m src.pii_mask
+```
+
+Masking is best-effort, not a guarantee of anonymization. Review diagnostic output before sharing it; names, free-form addresses, and unusual identifiers may require manual redaction.
+
+## Tests and local validation
+
+```bash
+python3 -m py_compile src/*.py
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+for file in scripts/*.sh .githooks/pre-commit db/*.sh; do bash -n "$file"; done
+bash scripts/check-prompts.sh
+python3 -m src.pii_mask --check-files workflows/*.json .env.example
+created_env=0
+if [ ! -f .env ]; then
+  cp .env.example .env
+  created_env=1
+fi
+if [ "$created_env" -eq 1 ]; then
+  trap 'rm -f .env' EXIT
+fi
+docker compose config --quiet
+```
+
+CI runs the repository checks on pushes and pull requests. A clean Compose configuration check validates syntax only; it does not start containers or prove runtime health.

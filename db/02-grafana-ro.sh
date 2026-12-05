@@ -1,7 +1,9 @@
 #!/bin/sh
-# Создаёт роль grafana_ro (только чтение) при первой инициализации тома Postgres.
-set -e
-psql -v ON_ERROR_STOP=1 -v pw="$GRAFANA_DB_PASSWORD" -U "$POSTGRES_USER" -d orkestra <<'SQL'
+# Create the read-only Grafana role during first-time PostgreSQL initialization.
+set -eu
+
+psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d orkestra <<'SQL'
+\getenv pw GRAFANA_DB_PASSWORD
 CREATE ROLE grafana_ro LOGIN PASSWORD :'pw';
 GRANT CONNECT ON DATABASE orkestra TO grafana_ro;
 GRANT USAGE ON SCHEMA public TO grafana_ro;
