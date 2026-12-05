@@ -296,6 +296,14 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn("-d n8n", postgres)
         self.assertIn("start_period: 30s", postgres)
 
+    def test_compose_services_disable_privilege_escalation(self) -> None:
+        compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        for service in ("postgres", "ollama", "n8n", "grafana"):
+            block = compose.split(f"  {service}:\\n", 1)[1]
+            block = block.split("\\n  ", 1)[0]
+            with self.subTest(service=service):
+                self.assertIn('security_opt: ["no-new-privileges:true"]', block)
+
     def test_compose_images_are_pinned_and_ports_are_loopback_only(self) -> None:
         compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
         images = re.findall(r"^\s*image:\s*([^\s#]+)", compose, flags=re.MULTILINE)
