@@ -53,6 +53,16 @@ class SensitiveTextMaskingTests(unittest.TestCase):
         self.assertIn("[REDACTED_PRIVATE_KEY]", masked)
         self.assertNotIn("SYNTHETICKEYMATERIAL", masked)
 
+    def test_masks_prefixed_environment_secret_assignments(self) -> None:
+        masked = mask_sensitive_text("N8N_ENCRYPTION_KEY=synthetic-encryption-key")
+        self.assertIn("[REDACTED_SECRET]", masked)
+        self.assertNotIn("synthetic-encryption-key", masked)
+
+    def test_does_not_join_numbers_across_lines_into_a_phone_number(self) -> None:
+        value = "reference 1234\\n5678\\n9012"
+        self.assertEqual(mask_sensitive_text(value), value)
+        self.assertEqual(scan_text("date=2026-12-05"), [])
+
     def test_scanner_reports_categories_and_lines_only(self) -> None:
         text = "first line\ncontact " + "person" + "@example.test"
         findings = scan_text(text)
