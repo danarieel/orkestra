@@ -243,6 +243,7 @@ def check_git_history() -> int:
             "git",
             "log",
             "--all",
+            "-p",
             "--pretty=format:",
             "--unified=0",
             "--no-ext-diff",
