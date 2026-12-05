@@ -62,6 +62,11 @@ class SensitiveTextMaskingTests(unittest.TestCase):
         value = "reference 1234\n5678\n9012"
         self.assertEqual(mask_sensitive_text(value), value)
         self.assertEqual(scan_text("date=2026-12-05"), [])
+        self.assertEqual(scan_text("numeric duration 33000000000"), [])
+        self.assertEqual(
+            [finding.category for finding in scan_text("phone=37061234567")],
+            ["phone number"],
+        )
 
     def test_scanner_ignores_safe_placeholders_and_docs_addresses(self) -> None:
         self.assertEqual(scan_text("GRAFANA_DB_PASSWORD=${GRAFANA_DB_PASSWORD}"), [])
