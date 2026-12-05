@@ -94,16 +94,24 @@ PostgreSQL хранит две базы: `orkestra` для данных прил
 Примеры безопасных запросов только для чтения:
 
 ```sql
+-- Последний запуск без хардкода конкретного ID.
 SELECT id, status, started_at, finished_at
 FROM pipeline_runs
-ORDER BY id DESC
-LIMIT 10;
+WHERE id = (SELECT max(id) FROM pipeline_runs);
 
+-- Последние попытки агентов.
 SELECT run_id, stage, attempt, status, duration_ms
 FROM agent_tasks
 ORDER BY id DESC
 LIMIT 20;
+
+-- Несуществующий ID для проверки пустого результата.
+SELECT id, status
+FROM pipeline_runs
+WHERE id = -1;
 ```
+
+В Grafana переменная `run` передаётся как SQL-строка, затем проверяется регулярным выражением на числовой формат и только после этого приводится к `bigint`. Не вставляй произвольный текст переменной непосредственно в SQL и не используй фиксированный ID реального запуска в документации.
 
 ## 7. Диагностика
 
