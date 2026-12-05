@@ -59,3 +59,6 @@ dist/
 
 # JavaScript tooling (if added later)
 node_modules/
+
+# Historical personal notes; keep local and out of Git.
+docs/deferred-questions.md
