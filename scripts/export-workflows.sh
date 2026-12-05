@@ -13,9 +13,11 @@ for command in docker jq; do
 done
 
 tmp=$(mktemp -d)
-remote_file="/tmp/orkestra-workflows-$(date +%s)-$$.json"
+remote_file="/tmp/orkestra-workflows-$(date +%s)-$.json"
+stage=""
 cleanup() {
   docker compose exec -T n8n rm -f "$remote_file" >/dev/null 2>&1 || true
+  [ -z "$stage" ] || rm -rf "$stage"
   rm -rf "$tmp"
 }
 trap cleanup EXIT
@@ -60,7 +62,7 @@ fi
 
 if [ -f .env ]; then
   while IFS='=' read -r key value; do
-    [[ "$key" =~ (PASSWORD|KEY|TOKEN|SECRET) ]] || continue
+    [[ "${key^^}" =~ (PASSWORD|KEY|TOKEN|SECRET) ]] || continue
     value="${value%$'\r'}"
     [[ -z "$value" || "$value" == CHANGE_ME* ]] && continue
     if [ "${#value}" -ge 8 ] && grep -qF -- "$value" "$tmp"/out/*.json; then
