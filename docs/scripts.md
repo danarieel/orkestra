@@ -75,7 +75,7 @@ Exports are structurally validated and scanned before publication. Existing expo
 
 ## PII-safe diagnostics
 
-`snapshot.sh` masks common emails, international phone numbers, IPv4 addresses, JWTs, bearer tokens, API keys, and private-key blocks before printing diagnostic output.
+`snapshot.sh` masks common emails, international phone numbers, IPv4 addresses, JWTs, bearer tokens, API keys, and private-key blocks before printing diagnostic output. Pipeline and global error-workflow payloads are also sanitized before application-database persistence. n8n's own execution history can still contain the original form input for up to 336 hours (14 days).
 
 For ad-hoc text:
 
