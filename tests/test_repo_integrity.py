@@ -220,9 +220,11 @@ class RepositoryIntegrityTests(unittest.TestCase):
     def test_backup_retention_is_validated_and_archives_are_private(self) -> None:
         script = (ROOT / "scripts" / "backup-db.sh").read_text(encoding="utf-8")
         self.assertIn("umask 077", script)
-        self.assertIn("KEEP must be a positive integer", script)
+        self.assertIn("PRUNE_BACKUPS", script)
+        self.assertIn("KEEP must be between 1 and 1000", script)
         self.assertIn("gzip -t", script)
         self.assertIn("mktemp --suffix=.sql.gz", script)
+        self.assertIn('if [ "${PRUNE_BACKUPS:-0}" = "1" ]', script)
 
     def test_tracked_files_exclude_local_secrets_and_database_dumps(self) -> None:
         result = subprocess.run(
