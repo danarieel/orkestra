@@ -1,98 +1,52 @@
-# Ideas & Roadmap (v0.2+)
+# Идеи и возможное развитие
 
-Planned work after v0.1.
+Этот файл — backlog идей, а не описание реализованных возможностей и не обещание сроков. Текущее поведение системы описано в [how-it-works.md](how-it-works.md).
 
----
+## Возможные функциональные направления
 
-## v0.2 — Executor Stack & Revision Cycle
+### Цикл ревизии плана
 
-### Executor (second pipeline)
-- **Trigger**: Reviewer verdict = `approved` → Executor creates artifacts
-- **Agents table**: describe stages as data (`type=executor`, `order`, `prompt_ref`), not hardcoded in workflow
-- **Artifacts**: files, scripts, configs, docker-compose snippets, SQL migrations
-- **Storage**: PostgreSQL `artifacts` table (run_id, stage, path, content, metadata)
-- **n8n**: new workflow `executor-v0`, agent_id=4 in `agents`
+Сейчас Reviewer возвращает `approved`, `revise` или `reject`, но не запускает Analyst повторно. Возможное расширение:
 
-### Revision Cycle (Reviewer → Analyst loop)
-- **revise**: return to Analyst with Reviewer's issues (do NOT rephrase Dispatcher's thought)
-- **Max 3 iterations** — counter in `agent_tasks` (`revision_attempt`), separate from JSON retry counter (`retry_count`)
-- **After limit**: status `failed`, report to owner
-- **n8n logic**: `If (reviewer.verdict == 'revise' AND revision_attempt < 3)` → increment → Analyst → Reviewer
-- **DB**: `agent_tasks` needs `revision_attempt` column (default 0)
+- Передавать Analyst замечания Reviewer и исходную мысль без переформулирования.
+- Хранить номер ревизии отдельно от повторов HTTP-вызова.
+- Ограничить число ревизий и явно завершать запуск при достижении лимита.
+- Добавить миграцию БД, проверки workflow и тесты на лимит, прежде чем включать цикл.
 
-### Evidence Quotes in Reviewer
-- Every `issue` must include `evidence_quote` from plan/thought
-- Code-node validation: `issue.evidence_quote` substring of `plan.text` or `thought.text`
-- Schema: add `evidence_quote` to each issue object
+### Executor и артефакты
 
----
+Отдельный workflow Executor мог бы создавать файлы, конфигурации и миграции на основе одобренного плана.
 
-## v0.2 — Models & Benchmarking
+- Не смешивать генерацию артефактов с текущим трёхагентным pipeline.
+- Хранить артефакты с привязкой к запуску, этапу и версии.
+- Добавить просмотр diff и явное подтверждение перед применением изменений.
+- Не выполнять сгенерированный код автоматически.
 
-### Candidate Models (post-release, via benchmark harness)
-| Model | Size | VRAM | Notes |
-|---|---|---|---|
-| `gemma4:26b-a4b` | 16 GB | ~16 GB | MoE, good reasoning |
-| `qwen3.6:35b-a3b` | 24 GB | ~24 GB | MoE, strong code |
+### Benchmark моделей
 
-### Risks
-- **Mixed GPU/CPU offload**: if VRAM full → layers on CPU → 10x slowdown
-- **Long reasoning**: `think=true` can hit `num_predict` limit (7000 → `done_reason=length`)
-- **WSL2 memory limit**: `.wslconfig` `memory=16GB` may cap container
-- **keep_alive**: model stays on CPU after offload until `keep_alive` expires
+Подготовить воспроизводимый набор синтетических кейсов для Dispatcher, Analyst и Reviewer.
 
-### Benchmark Harness (`scripts/benchmark.sh`)
-- Input: `tests/*-cases.md` (dispatcher, analyst, reviewer)
-- Metrics per model: quality (pass/fail per case), latency (p50/p95), VRAM peak, tokens/sec
-- Output: `tests/benchmarks/<model>-<date>.json`
-- CI: run on schedule or manual dispatch
+- Сравнивать качество по фиксированным критериям, а не по одному удачному ответу.
+- Измерять latency, tokens/sec и использование VRAM.
+- Хранить результаты бенчмарка отдельно от рабочей БД.
+- Проверять совместимость модели со схемами и лимитами генерации до переключения.
 
----
+### Webhook/API
 
-## v0.2 — API Version (`pipeline-api`)
+Отдельный вход через webhook может упростить интеграцию с другими инструментами.
 
-- Separate workflow `pipeline-api` (webhook trigger)
-- n8n credentials: API key header validation
-- Request format: no `think`, different structured output schema
-- README warning: **data leaves machine** (if external LLM API used)
-- Use case: integrate with external tools, CI/CD, chatops
+- Проверять аутентификацию до передачи запроса в pipeline.
+- Ограничить размер и частоту запросов.
+- Явно документировать, какие данные покидают локальную машину, если будет подключён внешний LLM API.
+- Не открывать текущие локальные интерфейсы наружу без отдельной модели угроз.
 
----
+## Возможные инженерные улучшения
 
-## v0.2 — Infrastructure Hardening
+- Полный интеграционный smoke-тест чистой установки: Compose, импорт workflow, credentials, тестовый запуск и проверка записей PostgreSQL.
+- Проверка восстановления резервных копий в отдельной CI-среде с временной БД.
+- Диаграмма ER для таблиц `agents`, `pipeline_runs` и `agent_tasks`.
+- Проверка доступности и совместимости новых версий образов перед обновлением закреплённых тегов.
 
-- [x] Healthchecks for n8n (`/healthz`) and Grafana (`/api/health`)
-- [x] Auto-create `grafana_ro` role in `db/02-grafana-ro.sh`
-- [ ] Verify `scripts/backup-db.sh` restore test in CI
-- [ ] Clean VM install test: `docker compose up` → import `workflows/*.json` → smoke test
-- [ ] ER diagram (mermaid) in `docs/img/er.mmd` → render to PNG for README
-- [x] GitHub Actions CI: repository tests, workflow validation, secret/PII history scan, shell syntax, prompt sync, and Compose config validation. Full container smoke tests remain manual.
+## Уже реализовано
 
----
-
-## v0.2 — Documentation
-
-- [x] `CHANGELOG.md` (Keep a Changelog)
-- [x] `docs/glossary.md` — expand with 1-2 line definitions tied to project
-- [ ] Capture deferred questions in a local ignored notes file (not tracked in Git)
-- [x] `docs/how-it-works.md` — verify accuracy vs current pipeline
-- [ ] README: remove placeholders, add "What broke" section (items 8-10)
-- [ ] Screenshots in `docs/img/` (already have: n8n-canvas, grafana-dashboard, run-127-ok, run-130_failed, run-133_ok)
-
----
-
-## Deferred from v0.1 (Not Done)
-
-- [ ] gitleaks in pre-commit (template scanner, December)
-- [ ] `scripts/save` command (export workflows + check-secrets + commit)
-- [x] GitHub Actions CI (structural and security checks; runtime smoke tests are still manual)
-
----
-
-## Post-v0.2 Ideas
-
-- Multi-model routing (classifier → pick model by task type)
-- Human-in-the-loop approval UI (n8n form for `revise`/`reject` details)
-- Artifact versioning & diffing in Executor
-- Cost tracking (tokens × model pricing, even if local)
-- Distributed Ollama (multiple workers, queue)
+Следующие функции не являются backlog: healthchecks четырёх сервисов, read-only роль Grafana, версионированные миграции, резервное копирование обеих баз, проверка восстановления во временных БД, pre-commit/CI проверки, синхронизация prompt-файлов и галерея скриншотов Grafana в README.
