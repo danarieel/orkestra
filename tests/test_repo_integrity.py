@@ -5,6 +5,7 @@ import re
 import subprocess
 import unittest
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from src.pii_mask import (
     _added_lines,
@@ -274,6 +275,28 @@ class RepositoryIntegrityTests(unittest.TestCase):
         ):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, normalized)
+
+    def test_markdown_relative_links_and_images_resolve(self) -> None:
+        markdown_files = sorted(ROOT.rglob("*.md"))
+        self.assertTrue(markdown_files, "No Markdown documentation found")
+        root = ROOT.resolve()
+
+        for markdown_file in markdown_files:
+            content = markdown_file.read_text(encoding="utf-8")
+            for match in re.finditer(r"!?\\[[^\\]]*\\]\\(([^)]+)\\)", content):
+                target = match.group(1).strip().split(maxsplit=1)[0].strip("<>")
+                parsed = urlsplit(target)
+                if parsed.scheme or parsed.netloc or not parsed.path:
+                    continue
+
+                relative_target = Path(unquote(parsed.path))
+                resolved = (markdown_file.parent / relative_target).resolve()
+                with self.subTest(document=markdown_file.relative_to(ROOT), target=target):
+                    self.assertTrue(
+                        resolved.is_relative_to(root),
+                        "Relative link escapes the repository root",
+                    )
+                    self.assertTrue(resolved.exists(), "Broken relative link or image")
 
     def test_workflow_guide_uses_safe_dynamic_run_queries(self) -> None:
         guide = (ROOT / "docs" / "how-it-works.md").read_text(encoding="utf-8")
