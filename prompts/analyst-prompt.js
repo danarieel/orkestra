@@ -20,14 +20,15 @@ if (!rule) {
 
 const schema = {
   type: "object",
+  additionalProperties: false,
   properties: {
     kind: { type: "string", enum: ["idea", "improvement", "bug", "question"] },
     needed: { type: "string", enum: ["yes", "no", "not_applicable"] },
-    rationale: { type: "string" },
-    steps: { type: "array", items: { type: "string" }, maxItems: 7 },
-    revised_idea: { type: "string" },
-    answer: { type: "string" },
-    risks: { type: "array", items: { type: "string" }, maxItems: 3 },
+    rationale: { type: "string", minLength: 1, maxLength: 1500 },
+    steps: { type: "array", items: { type: "string", minLength: 1, maxLength: 500 }, maxItems: 7 },
+    revised_idea: { type: "string", maxLength: 2000 },
+    answer: { type: "string", maxLength: 3000 },
+    risks: { type: "array", items: { type: "string", minLength: 1, maxLength: 500 }, maxItems: 3 },
   },
   required: ["kind", "needed", "rationale", "steps", "revised_idea", "answer", "risks"],
 };
