@@ -29,10 +29,10 @@ query() {
 
 cleanup() {
   if [ "$app_created" -eq 1 ]; then
-    query postgres "DROP DATABASE IF EXISTS \\"$app_restore\\"" >/dev/null 2>&1 || true
+    query postgres "DROP DATABASE IF EXISTS $app_restore" >/dev/null 2>&1 || true
   fi
   if [ "$n8n_created" -eq 1 ]; then
-    query postgres "DROP DATABASE IF EXISTS \\"$n8n_restore\\"" >/dev/null 2>&1 || true
+    query postgres "DROP DATABASE IF EXISTS $n8n_restore" >/dev/null 2>&1 || true
   fi
 }
 trap cleanup EXIT
@@ -45,9 +45,9 @@ for database in "$app_restore" "$n8n_restore"; do
   fi
 done
 
-query postgres "CREATE DATABASE \\"$app_restore\\"" >/dev/null
+query postgres "CREATE DATABASE $app_restore" >/dev/null
 app_created=1
-query postgres "CREATE DATABASE \\"$n8n_restore\\"" >/dev/null
+query postgres "CREATE DATABASE $n8n_restore" >/dev/null
 n8n_created=1
 
 echo "Restoring Orkestra backup"
