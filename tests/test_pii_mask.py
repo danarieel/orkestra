@@ -63,6 +63,10 @@ class SensitiveTextMaskingTests(unittest.TestCase):
         self.assertEqual(mask_sensitive_text(value), value)
         self.assertEqual(scan_text("date=2026-12-05"), [])
 
+    def test_scanner_detects_phone_numbers_in_plain_text(self) -> None:
+        findings = scan_text("Call +370 612 34567")
+        self.assertEqual([finding.category for finding in findings], ["phone number"])
+
     def test_scanner_reports_categories_and_lines_only(self) -> None:
         text = "first line\ncontact " + "person" + "@example.test"
         findings = scan_text(text)
