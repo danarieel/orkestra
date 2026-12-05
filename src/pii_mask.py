@@ -91,7 +91,14 @@ def mask_sensitive_text(value: str) -> str:
     )
     for category, pattern in PATTERNS:
         label = category.upper().replace(" ", "_")
-        masked = pattern.sub(f"[REDACTED_{label}]", masked)
+        if category == "phone number":
+            def replace_phone(match: re.Match[str]) -> str:
+                digits = re.sub(r"\\D", "", match.group(0))
+                return "[REDACTED_PHONE_NUMBER]" if 9 <= len(digits) <= 15 else match.group(0)
+
+            masked = pattern.sub(replace_phone, masked)
+        else:
+            masked = pattern.sub(f"[REDACTED_{label}]", masked)
     return masked
 
 
