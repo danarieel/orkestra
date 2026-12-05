@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
 # Create private, validated backups of both PostgreSQL databases.
+# Pruning old backups is destructive and must be explicitly enabled.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 umask 077
-
-KEEP="${KEEP:-7}"
-if [[ ! "$KEEP" =~ ^([1-9][0-9]{0,2}|1000)$ ]]; then
-  echo "FAIL: KEEP must be a positive integer" >&2
-  exit 1
-fi
 
 mkdir -p backups
 timestamp=$(date +%Y%m%d-%H%M%S)
@@ -41,9 +36,19 @@ for database in orkestra n8n; do
 
   mv -- "$temporary" "$output"
   echo "ok: ${output} ($(du -h "$output" | cut -f1))"
-
-  mapfile -t existing < <(ls -1t -- "backups/${database}-"*.sql.gz 2>/dev/null || true)
-  for ((index = KEEP; index < ${#existing[@]}; index++)); do
-    rm -f -- "${existing[index]}"
-  done
 done
+
+if [ "${PRUNE_BACKUPS:-0}" = "1" ]; then
+  KEEP="${KEEP:-7}"
+  if [[ ! "$KEEP" =~ ^([1-9][0-9]{0,2}|1000)$ ]]; then
+    echo "FAIL: KEEP must be between 1 and 1000" >&2
+    exit 1
+  fi
+
+  for database in orkestra n8n; do
+    mapfile -t existing < <(ls -1t -- "backups/${database}-"*.sql.gz 2>/dev/null || true)
+    for ((index = KEEP; index < ${#existing[@]}; index++)); do
+      rm -f -- "${existing[index]}"
+    done
+  done
+fi
