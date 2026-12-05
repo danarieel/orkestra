@@ -80,7 +80,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
         )
         self.assertEqual(
             workflow["connections"]["Check Dispatcher"]["main"][1][0]["node"],
-            "Log dispatcher failed",
+            "Mask dispatcher failure",
         )
 
     def test_analyst_and_reviewer_outputs_have_runtime_validation(self) -> None:
