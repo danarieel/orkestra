@@ -274,6 +274,12 @@ class RepositoryIntegrityTests(unittest.TestCase):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, normalized)
 
+    def test_workflow_guide_uses_safe_dynamic_run_queries(self) -> None:
+        guide = (ROOT / "docs" / "how-it-works.md").read_text(encoding="utf-8")
+        self.assertNotIn("id = 75", guide)
+        self.assertIn("WHERE id = (SELECT max(id) FROM pipeline_runs)", guide)
+        self.assertIn("WHERE id = -1", guide)
+
     def test_n8n_does_not_persist_raw_execution_payloads(self) -> None:
         compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
         n8n = compose.split("  n8n:", 1)[1].split("  grafana:", 1)[0]
