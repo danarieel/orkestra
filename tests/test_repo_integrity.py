@@ -249,6 +249,16 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn("mktemp --suffix=.sql.gz", script)
         self.assertIn('if [ "${PRUNE_BACKUPS:-0}" = "1" ]', script)
 
+    def test_thinking_fixtures_are_synthetic_and_cover_both_paths(self) -> None:
+        without_thinking = json.loads((ROOT / "tests" / "thinking" / "false.txt").read_text(encoding="utf-8"))
+        with_thinking = json.loads((ROOT / "tests" / "thinking" / "true.txt").read_text(encoding="utf-8"))
+        self.assertNotIn("thinking", without_thinking["message"])
+        self.assertEqual(
+            with_thinking["message"]["thinking"],
+            "synthetic reasoning payload used only to test the presence of the thinking field",
+        )
+        self.assertEqual(with_thinking["model"], "synthetic-model")
+
     def test_tracked_files_exclude_local_secrets_and_database_dumps(self) -> None:
         result = subprocess.run(
             ["git", "ls-files", "-z"],
