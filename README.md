@@ -93,7 +93,7 @@ docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 
 ### Бэкапы
 
-- **Бэкап базы:** `bash scripts/backup-db.sh` — после любых изменений данных или перед релизом. Дампы в `backups/*.sql.gz`, хранятся последние 7.
+- **Бэкап базы:** `bash scripts/backup-db.sh` — после изменений данных или перед релизом. Архивы в `backups/*.sql.gz` по умолчанию не удаляются; чтобы оставить последние 7 на каждую базу, явно запусти `PRUNE_BACKUPS=1 KEEP=7 bash scripts/backup-db.sh` (старые архивы будут удалены).
 - **Проверка восстановления:** `bash scripts/restore-check.sh` — перед релизом или после бэкапа. Восстанавливает оба дампа во временные базы, сверяет ключевые таблицы Orkestra и n8n, затем удаляет только временные базы. Запускать, когда нет активных запусков.
 
 ### Что ломалось и как починил
@@ -221,7 +221,7 @@ Stack state in one block: `./scripts/snapshot.sh`.
 
 ### Backups
 
-- **Database backup:** `bash scripts/backup-db.sh` — after any data changes or before a release. Dumps in `backups/*.sql.gz`, last 7 kept.
+- **Database backup:** `bash scripts/backup-db.sh` — after data changes or before a release. Archives in `backups/*.sql.gz` are not pruned by default; to keep only the latest seven per database, explicitly run `PRUNE_BACKUPS=1 KEEP=7 bash scripts/backup-db.sh` (older archives will be deleted).
 - **Restore check:** `bash scripts/restore-check.sh` — before a release or after a backup. Restores both dumps into temporary databases, compares key Orkestra and n8n tables, then removes only those temporary databases. Run when no active runs are in progress.
 
 ### What broke and how I fixed it
