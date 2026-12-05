@@ -90,6 +90,8 @@ DOCUMENTATION_NETWORKS = (
 )
 PUBLIC_DNS_ADDRESSES = {"8.8.8.8", "1.1.1.1", "9.9.9.9"}
 HISTORICAL_PII_WARNINGS = {
+    "README.md": {"secret assignment": frozenset({103, 109})},
+    "docs/readme-ru.md": {"secret assignment": frozenset({103})},
     "workflows/all.json": {
         "email address": frozenset(
             {236, 527, 530, 824, 1511, 1805, 1980, 2053, 2102}
