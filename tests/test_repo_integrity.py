@@ -570,5 +570,26 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertFalse(_is_forbidden_path("db/01-schema.sql"))
 
 
+    def test_watchdog_only_closes_orphaned_runs_without_execution_ids(self) -> None:
+        workflow = load_json(WORKFLOWS / "watchdog.json")
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        query = nodes["Close stale runs"]["parameters"]["query"]
+        self.assertIn("status = 'running'", query)
+        self.assertIn("n8n_execution_id IS NULL", query)
+        self.assertIn("created_at < now() - interval '35 minutes'", query)
+        self.assertNotIn("n8n_execution_id IS NOT NULL", query)
+
+    def test_all_pipeline_llm_calls_have_bounded_retries(self) -> None:
+        workflow = load_json(WORKFLOWS / "pipeline-v0.json")
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        for name in ("HTTP to Dispatcher", "HTTP to Analyst", "HTTP to Reviewer"):
+            with self.subTest(node=name):
+                node = nodes[name]
+                self.assertIs(node.get("retryOnFail"), True)
+                self.assertEqual(node.get("maxTries"), 2)
+                self.assertEqual(node.get("waitBetweenTries"), 3000)
+                self.assertGreater(node["parameters"]["options"]["timeout"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
