@@ -164,6 +164,11 @@ class RepositoryIntegrityTests(unittest.TestCase):
         compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
         images = re.findall(r"^\s*image:\s*([^\s#]+)", compose, flags=re.MULTILINE)
         self.assertEqual(len(images), 4)
+        self.assertIn("ollama/ollama:0.40.21", images)
+        self.assertIn("n8nio/n8n:2.50.7", images)
+        self.assertIn("grafana/grafana-oss:13.3.2", images)
+        self.assertIn('N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"', compose)
+        self.assertIn('N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"', compose)
         for image in images:
             with self.subTest(image=image):
                 self.assertIn(":", image)
