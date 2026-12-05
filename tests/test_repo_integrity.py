@@ -153,10 +153,9 @@ class RepositoryIntegrityTests(unittest.TestCase):
             "Mask input",
             pipeline_nodes["HTTP to Dispatcher"]["parameters"]["jsonBody"],
         )
+        assignments = pipeline_nodes["Edit Fields"]["parameters"]["assignments"]["assignments"]
         thought_assignment = next(
-            item
-            for item in pipeline_nodes["Edit Fields"]["parameters"]["assignments"]["assignments"]
-            if item["name"] == "thought"
+            item for item in assignments if item["name"] == "thought"
         )
         self.assertIn("Mask input", thought_assignment["value"])
         self.assertIn("Mask dispatcher audit", values["Log dispatcher"]["output"])
@@ -338,9 +337,8 @@ class RepositoryIntegrityTests(unittest.TestCase):
 
         for panel_id in ("panel-11", "panel-12", "panel-9"):
             element = dashboard["spec"]["elements"][panel_id]
-            query = (
-                element["spec"]["data"]["spec"]["queries"][0]["spec"]["query"]["spec"]["rawSql"]
-            )
+            query_spec = element["spec"]["data"]["spec"]["queries"][0]["spec"]["query"]["spec"]
+            query = query_spec["rawSql"]
             with self.subTest(panel=panel_id):
                 self.assertIn("${run:sqlstring}", query)
                 self.assertIn("^[0-9]+$", query)
