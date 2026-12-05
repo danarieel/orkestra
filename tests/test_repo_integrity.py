@@ -153,6 +153,9 @@ class RepositoryIntegrityTests(unittest.TestCase):
             "check (status in",
             "create index idx_runs_status",
             "create index idx_tasks_run",
+            "create index idx_runs_execution_id",
+            "create table schema_migrations",
+            "constraint agent_tasks_stage_positive check (stage > 0)",
         ):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, normalized)
@@ -194,6 +197,25 @@ class RepositoryIntegrityTests(unittest.TestCase):
         script = (ROOT / "db" / "02-grafana-ro.sh").read_text(encoding="utf-8")
         self.assertIn("\\getenv pw GRAFANA_DB_PASSWORD", script)
         self.assertNotIn("-v pw=", script)
+
+    def test_database_migrations_are_transactional_and_non_destructive(self) -> None:
+        migration_dir = ROOT / "db" / "migrations"
+        migrations = sorted(migration_dir.glob("*.sql"))
+        self.assertTrue(migrations)
+        for migration in migrations:
+            sql = migration.read_text(encoding="utf-8").lower()
+            with self.subTest(migration=migration.name):
+                self.assertIn("begin;", sql)
+                self.assertIn("commit;", sql)
+                self.assertIn("insert into schema_migrations", sql)
+                self.assertNotIn("drop table", sql)
+                self.assertNotIn("drop database", sql)
+
+        runner = (ROOT / "scripts" / "migrate-db.sh").read_text(encoding="utf-8")
+        self.assertIn("ON_ERROR_STOP=1", runner)
+        self.assertIn("schema_migrations", runner)
+        self.assertNotIn("down -v", runner)
+        self.assertNotIn("rm -rf", runner)
 
     def test_backup_retention_is_validated_and_archives_are_private(self) -> None:
         script = (ROOT / "scripts" / "backup-db.sh").read_text(encoding="utf-8")
