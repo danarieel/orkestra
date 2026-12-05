@@ -58,8 +58,8 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "phone number",
         re.compile(
-            r"(?<!\w)(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-])"
-            r"\d{3}[\s.-]\d{2,4}(?!\w)"
+            r"(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?"
+            r"(?:\\(?\\d{2,4}\\)?[\\s.-]?){2,4}\\d{2,4}(?!\\w)"
         ),
     ),
     (
@@ -73,9 +73,9 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 
 SENSITIVE_ASSIGNMENT = re.compile(
     r"""(?ix)
-    \b(password|passwd|secret|api[_-]?key|access[_-]?token|
+    \\b(password|passwd|secret|api[_-]?key|access[_-]?token|
        refresh[_-]?token|client[_-]?secret|encryption[_-]?key)
-    \b(\s*[:=]\s*)(["']?)([^\s,;"']{8,})
+    \\b["']?(\\s*[:=]\\s*)["']?([^\\s,;"']{4,})
     """
 )
 
