@@ -58,8 +58,8 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "phone number",
         re.compile(
-            r"(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?"
-            r"(?:\\(?\\d{2,4}\\)?[\\s.-]?){2,4}\\d{2,4}(?!\\w)"
+            r"(?<!\w)(?:\+\d{1,3}[\s.-]?)?"
+            r"(?:\(?\d{2,4}\)?[\s.-]?){2,4}\d{2,4}(?!\w)"
         ),
     ),
     (
@@ -73,9 +73,9 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 
 SENSITIVE_ASSIGNMENT = re.compile(
     r"""(?ix)
-    \\b(password|passwd|secret|api[_-]?key|access[_-]?token|
+    \b(password|passwd|secret|api[_-]?key|access[_-]?token|
        refresh[_-]?token|client[_-]?secret|encryption[_-]?key)
-    \\b["']?(\\s*[:=]\\s*)["']?([^\\s,;"']{4,})
+    \b["']?(\s*[:=]\s*)["']?([^\s,;"']{4,})
     """
 )
 
@@ -97,7 +97,7 @@ def mask_sensitive_text(value: str) -> str:
         label = category.upper().replace(" ", "_")
         if category == "phone number":
             def replace_phone(match: re.Match[str]) -> str:
-                digits = re.sub(r"\\D", "", match.group(0))
+                digits = re.sub(r"\D", "", match.group(0))
                 return "[REDACTED_PHONE_NUMBER]" if 9 <= len(digits) <= 15 else match.group(0)
 
             masked = pattern.sub(replace_phone, masked)
@@ -111,6 +111,10 @@ def scan_text(value: str) -> list[Finding]:
     findings: list[Finding] = []
     for category, pattern in PATTERNS:
         for match in pattern.finditer(value):
+            if category == "phone number":
+                digits = re.sub(r"\D", "", match.group(0))
+                if not 9 <= len(digits) <= 15:
+                    continue
             line_number = value.count("\n", 0, match.start()) + 1
             findings.append(Finding(category, line_number))
 
@@ -137,9 +141,8 @@ def _added_lines(diff: str) -> Iterable[tuple[str, int, str]]:
         elif line.startswith("+") and not line.startswith("+++"):
             new_line += 1
             yield path, new_line, line[1:]
-        elif line.startswith(" ") or line.startswith("-"):
-            if line.startswith(" "):
-                new_line += 1
+        elif line.startswith(" "):
+            new_line += 1
 
 
 def _staged_diff() -> str:
@@ -180,6 +183,17 @@ def _environment_secrets() -> list[str]:
     return values
 
 
+def _is_forbidden_path(path: str) -> bool:
+    """Identify local secret and data artifacts by path."""
+    normalized = path.replace("\\", "/")
+    return (
+        normalized == ".env"
+        or (normalized.startswith(".env.") and normalized != ".env.example")
+        or any(part in normalized for part in FORBIDDEN_PATH_PARTS)
+        or normalized.endswith(FORBIDDEN_SUFFIXES)
+    )
+
+
 def check_staged_changes() -> int:
     """Reject staged secrets, PII, and known local-data paths without echoing values."""
     diff = _staged_diff()
@@ -188,29 +202,27 @@ def check_staged_changes() -> int:
         return 0
 
     failures = 0
+    forbidden_paths: set[str] = set()
+    for line in diff.splitlines():
+        if line.startswith("+++ b/"):
+            path = line[6:]
+            if _is_forbidden_path(path):
+                forbidden_paths.add(path)
+
+    for path in sorted(forbidden_paths):
+        print(f"FAIL: prohibited local-data file staged: {path}")
+        failures += 1
+
+    environment_secrets = _environment_secrets()
     for path, line_number, content in _added_lines(diff):
-        normalized_path = path.replace("\\", "/")
-        if (
-            normalized_path == ".env"
-            or normalized_path.startswith(".env.")
-            and normalized_path != ".env.example"
-            or any(part in normalized_path for part in FORBIDDEN_PATH_PARTS)
-            or normalized_path.endswith(FORBIDDEN_SUFFIXES)
-        ):
-            print(f"FAIL: prohibited local-data file staged: {normalized_path}")
-            failures += 1
+        if path in forbidden_paths:
             continue
-
         for finding in scan_text(content):
-            print(
-                f"FAIL: {finding.category} detected in "
-                f"{normalized_path}:{line_number}"
-            )
+            print(f"FAIL: {finding.category} detected in {path}:{line_number}")
             failures += 1
-
-        for secret in _environment_secrets():
+        for secret in environment_secrets:
             if secret in content:
-                print(f"FAIL: value from .env detected in {normalized_path}:{line_number}")
+                print(f"FAIL: value from .env detected in {path}:{line_number}")
                 failures += 1
 
     if failures:
