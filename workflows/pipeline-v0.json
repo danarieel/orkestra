@@ -1777,7 +1777,7 @@
             }
           ],
           "value": {
-            "error": "={{ typeof $json.error === 'string' ? $json.error : ($json.error?.message ?? JSON.stringify($json.error ?? 'unknown')) }}",
+            "error": "Agent execution failed. See the sanitized agent task record for details.",
             "finished_at": "={{ $now }}",
             "id": "={{ $('Create run').item.json.id }}",
             "status": "failed"
