@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 umask 077
 
 KEEP="${KEEP:-7}"
-if [[ ! "$KEEP" =~ ^[1-9][0-9]*$ ]]; then
+if [[ ! "$KEEP" =~ ^[1-9][0-9]*$ ]] || (( KEEP > 1000 )); then
   echo "FAIL: KEEP must be a positive integer" >&2
   exit 1
 fi
@@ -24,7 +24,7 @@ trap cleanup EXIT
 
 for database in orkestra n8n; do
   output="backups/${database}-${timestamp}-${BASHPID}.sql.gz"
-  temporary=$(mktemp "backups/.${database}.XXXXXX.sql.gz")
+  temporary=$(mktemp --suffix=.sql.gz "backups/.${database}.XXXXXX")
   temporary_files+=("$temporary")
 
   if ! docker compose exec -T postgres sh -c \
