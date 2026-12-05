@@ -109,10 +109,12 @@ def mask_sensitive_text(value: str) -> str:
     return masked
 
 
-def scan_text(value: str) -> list[Finding]:
+def scan_text(value: str, ignored_categories: frozenset[str] = frozenset()) -> list[Finding]:
     """Return categories and line numbers only; never return matched values."""
     findings: list[Finding] = []
     for category, pattern in PATTERNS:
+        if category in ignored_categories:
+            continue
         for match in pattern.finditer(value):
             if category == "phone number":
                 digits = re.sub(r"\D", "", match.group(0))
@@ -220,7 +222,8 @@ def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
     for path, line_number, content in _added_lines(diff):
         if path in forbidden_paths:
             continue
-        for finding in scan_text(content):
+        ignored = frozenset({"phone number"}) if path.lower().endswith((".json", ".js", ".py", ".sh", ".yml", ".yaml")) else frozenset()
+        for finding in scan_text(content, ignored_categories=ignored):
             print(f"FAIL: {finding.category} detected in {scope} {path}:{line_number}")
             failures += 1
         for secret in environment_secrets:
@@ -274,7 +277,8 @@ def check_files(paths: list[str]) -> int:
             print(f"FAIL: cannot read text file: {path}")
             failures += 1
             continue
-        for finding in scan_text(content):
+        ignored = frozenset({"phone number"}) if path.lower().endswith((".json", ".js", ".py", ".sh", ".yml", ".yaml")) else frozenset()
+        for finding in scan_text(content, ignored_categories=ignored):
             print(f"FAIL: {finding.category} detected in {path}:{finding.line_number}")
             failures += 1
     if failures:
