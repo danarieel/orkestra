@@ -68,7 +68,7 @@ bash scripts/backup-db.sh
 bash scripts/restore-check.sh
 ```
 
-Backups for both `orkestra` and `n8n` are written under `backups/` with restrictive permissions. Keep the directory out of Git and store copies in an encrypted, access-controlled location.
+Backups for both `orkestra` and `n8n` are written under `backups/` with restrictive permissions. Old backups are never pruned by default. To explicitly keep only the newest seven per database, use `PRUNE_BACKUPS=1 KEEP=7 bash scripts/backup-db.sh`; this deletes older backup archives. Keep the directory out of Git and store copies in an encrypted, access-controlled location.
 
 Restore verification creates uniquely named temporary databases, compares the Orkestra tables and n8n workflow/credential/execution tables, then removes only those temporary databases. Run it while no pipeline or n8n executions are active. It does not restore over production databases.
 
