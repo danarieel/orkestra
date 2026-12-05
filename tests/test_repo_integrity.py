@@ -1,0 +1,220 @@
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import unittest
+from pathlib import Path
+
+from src.pii_mask import _added_lines, _is_forbidden_path, mask_sensitive_text, scan_text
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOWS = ROOT / "workflows"
+
+
+class RepositoryIntegrityTests(unittest.TestCase):
+    def test_all_workflow_exports_have_unique_nodes_and_valid_connections(self) -> None:
+        workflow_files = sorted(WORKFLOWS.glob("*.json"))
+        self.assertTrue(workflow_files, "No workflow exports found")
+
+        for path in workflow_files:
+            with self.subTest(workflow=path.name):
+                workflow = json.loads(path.read_text(encoding="utf-8"))
+                self.assertIsInstance(workflow.get("nodes"), list)
+                self.assertIsInstance(workflow.get("connections"), dict)
+
+                nodes = workflow["nodes"]
+                names = [node.get("name") for node in nodes]
+                ids = [node.get("id") for node in nodes]
+                self.assertTrue(all(names), f"{path.name}: node without a name")
+                self.assertTrue(all(ids), f"{path.name}: node without an id")
+                self.assertEqual(len(names), len(set(names)), f"{path.name}: duplicate names")
+                self.assertEqual(len(ids), len(set(ids)), f"{path.name}: duplicate ids")
+
+                known_names = set(names)
+                for node in nodes:
+                    if node.get("type") == "n8n-nodes-base.code":
+                        code = node.get("parameters", {}).get("jsCode", "")
+                        self.assertTrue(code.strip(), f"{path.name}: empty Code node {node['name']}")
+
+                for source, outputs in workflow["connections"].items():
+                    self.assertIn(source, known_names, f"{path.name}: unknown source {source}")
+                    for groups in outputs.values():
+                        for group in groups:
+                            for target in group:
+                                self.assertIn(
+                                    target.get("node"),
+                                    known_names,
+                                    f"{path.name}: missing target {target.get('node')}",
+                                )
+
+    def test_runtime_workflows_are_exported_as_active(self) -> None:
+        for filename in ("pipeline-v0.json", "error-handler.json", "watchdog.json"):
+            with self.subTest(workflow=filename):
+                workflow = json.loads((WORKFLOWS / filename).read_text(encoding="utf-8"))
+                self.assertIs(workflow.get("active"), True)
+
+    def test_prompt_sources_match_embedded_code_nodes(self) -> None:
+        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        analyst = (ROOT / "prompts" / "analyst-prompt.js").read_text(encoding="utf-8")
+        reviewer = (ROOT / "prompts" / "reviewer-prompt.js").read_text(encoding="utf-8")
+        self.assertEqual(nodes["Analyst prompt"]["parameters"]["jsCode"], analyst)
+        self.assertEqual(nodes["Reviewer prompt"]["parameters"]["jsCode"], reviewer)
+
+        reviewer_workflow = json.loads((WORKFLOWS / "reviewer-v0.json").read_text(encoding="utf-8"))
+        reviewer_node = next(node for node in reviewer_workflow["nodes"] if node["name"] == "Reviewer input")
+        self.assertEqual(reviewer_node["parameters"]["jsCode"], reviewer)
+
+    def test_dispatcher_fields_are_mapped_without_invalid_leading_equals(self) -> None:
+        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        assignments = nodes["Edit Fields"]["parameters"]["assignments"]["assignments"]
+        names = {item["name"] for item in assignments}
+        self.assertTrue({"thought", "type", "summary", "needs_clarification"} <= names)
+        self.assertFalse(any(name.startswith("=") for name in names))
+        self.assertIn("Invalid Dispatcher output", nodes["Check Dispatcher"]["parameters"]["jsCode"])
+        self.assertEqual(
+            workflow["connections"]["HTTP to Dispatcher"]["main"][0][0]["node"],
+            "Check Dispatcher",
+        )
+        self.assertEqual(
+            workflow["connections"]["Check Dispatcher"]["main"][1][0]["node"],
+            "Log dispatcher failed",
+        )
+
+    def test_analyst_and_reviewer_outputs_have_runtime_validation(self) -> None:
+        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        self.assertIn("Invalid Analyst output", nodes["Check Analyst"]["parameters"]["jsCode"])
+        self.assertIn("Invalid Reviewer output", nodes["Check Reviewer"]["parameters"]["jsCode"])
+        self.assertEqual(nodes["Check Analyst"].get("onError"), "continueErrorOutput")
+        self.assertEqual(nodes["Check Reviewer"].get("onError"), "continueErrorOutput")
+
+    def test_dispatcher_failure_uses_stage_one(self) -> None:
+        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        self.assertEqual(nodes["Log dispatcher failed"]["parameters"]["columns"]["value"]["stage"], 1)
+
+    def test_watchdog_timeout_covers_configured_pipeline_request_budget(self) -> None:
+        workflow = json.loads((WORKFLOWS / "watchdog.json").read_text(encoding="utf-8"))
+        query = next(
+            node["parameters"]["query"]
+            for node in workflow["nodes"]
+            if node.get("name") == "Close stale runs"
+        )
+        self.assertIn("interval '35 minutes'", query)
+
+    def test_database_schema_keeps_relational_guards(self) -> None:
+        schema = (ROOT / "db" / "01-schema.sql").read_text(encoding="utf-8")
+        normalized = re.sub(r"\s+", " ", schema.lower())
+        for fragment in (
+            "create table agents",
+            "create table pipeline_runs",
+            "create table agent_tasks",
+            "references pipeline_runs(id) on delete cascade",
+            "references agents(id)",
+            "unique (run_id, stage, attempt)",
+            "check (status in",
+            "create index idx_runs_status",
+            "create index idx_tasks_run",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, normalized)
+
+    def test_compose_images_are_version_pinned_and_ports_are_loopback_only(self) -> None:
+        compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        images = re.findall(r"^\s*image:\s*([^\s#]+)", compose, flags=re.MULTILINE)
+        self.assertEqual(len(images), 4)
+        for image in images:
+            with self.subTest(image=image):
+                self.assertIn(":", image)
+                self.assertFalse(image.endswith(":latest"))
+        published_ports = re.findall(r'^\s*-\s*"([^"]+:\d+)"', compose, flags=re.MULTILINE)
+        self.assertTrue(published_ports)
+        self.assertTrue(all(port.startswith("127.0.0.1:") for port in published_ports))
+
+    def test_export_script_is_staged_and_stale_pruning_is_opt_in(self) -> None:
+        script = (ROOT / "scripts" / "export-workflows.sh").read_text(encoding="utf-8")
+        self.assertIn("mktemp /tmp/orkestra-workflows.", script)
+        self.assertIn("mktemp -d workflows/.export.", script)
+        self.assertIn("PRUNE_STALE", script)
+        self.assertNotIn("rm -f workflows/*.json", script)
+        self.assertIn("--check-files", script)
+
+    def test_restore_check_validates_both_databases(self) -> None:
+        script = (ROOT / "scripts" / "restore-check.sh").read_text(encoding="utf-8")
+        for marker in (
+            "backups/orkestra-*.sql.gz",
+            "backups/n8n-*.sql.gz",
+            "workflow_entity",
+            "credentials_entity",
+            "execution_entity",
+            "restore_check_n8n_",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, script)
+
+    def test_backup_retention_is_validated_and_archives_are_private(self) -> None:
+        script = (ROOT / "scripts" / "backup-db.sh").read_text(encoding="utf-8")
+        self.assertIn("umask 077", script)
+        self.assertIn("KEEP must be a positive integer", script)
+        self.assertIn("gzip -t", script)
+        self.assertIn("mktemp --suffix=.sql.gz", script)
+
+    def test_tracked_files_exclude_local_secrets_and_database_dumps(self) -> None:
+        result = subprocess.run(
+            ["git", "ls-files", "-z"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+        )
+        paths = result.stdout.decode("utf-8").split("\0")
+        for path in paths:
+            if not path:
+                continue
+            with self.subTest(path=path):
+                self.assertNotEqual(path, ".env")
+                self.assertFalse(path.startswith("backups/"))
+                self.assertFalse(path.startswith("private/"))
+                self.assertFalse(path.endswith((".sql.gz", ".dump", ".sqlite", ".sqlite3")))
+
+    def test_sensitive_scanner_masks_json_secret_fields_and_pii(self) -> None:
+        samples = (
+            ('{"password": "synthetic-secret"}', "[REDACTED_SECRET]"),
+            ("email=" + "user" + "@example.test", "[REDACTED_EMAIL_ADDRESS]"),
+            ("phone=+370 612 34567", "[REDACTED_PHONE_NUMBER]"),
+            ("address=203.0.113.42", "[REDACTED_IPV4_ADDRESS]"),
+        )
+        for source, expected in samples:
+            with self.subTest(expected=expected):
+                masked = mask_sensitive_text(source)
+                self.assertIn(expected, masked)
+                self.assertNotIn("synthetic-secret", masked)
+                self.assertNotIn("user@example.test", masked)
+                self.assertNotIn("612 34567", masked)
+                self.assertNotIn("203.0.113.42", masked)
+
+    def test_change_me_placeholders_are_not_reported_as_secrets(self) -> None:
+        self.assertEqual(scan_text("POSTGRES_PASSWORD=CHANGE_ME"), [])
+
+    def test_history_diff_parser_tracks_added_lines_and_paths(self) -> None:
+        patch = (
+            "diff --git a/config.txt b/config.txt\n"
+            "--- a/config.txt\n"
+            "+++ b/config.txt\n"
+            "@@ -1,0 +2 @@\n"
+            "+synthetic value\n"
+        )
+        self.assertEqual(list(_added_lines(patch)), [("config.txt", 2, "synthetic value")])
+
+    def test_local_secret_and_dump_paths_are_forbidden(self) -> None:
+        for path in (".env", ".env.production", "backups/db.sql.gz", "private/notes.md", "data/state.db"):
+            with self.subTest(path=path):
+                self.assertTrue(_is_forbidden_path(path))
+        self.assertFalse(_is_forbidden_path(".env.example"))
+        self.assertFalse(_is_forbidden_path("db/01-schema.sql"))
+
+
+if __name__ == "__main__":
+    unittest.main()
