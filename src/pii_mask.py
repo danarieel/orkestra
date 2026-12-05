@@ -106,6 +106,10 @@ HISTORICAL_PII_WARNINGS = {
     "workflows/pipeline-v0.json": {"email address": frozenset({1527})},
     "workflows/smoke-test.json": {"email address": frozenset({231})},
     "tests/test_pii_mask.py": {"email address": frozenset({83})},
+    "tests/check-secrets-test.sh": {
+        "secret assignment": frozenset({20}),
+        "email address": frozenset({39}),
+    },
 }
 
 FORBIDDEN_PATH_PARTS = ("backups/", "data/", "private/")
@@ -158,7 +162,7 @@ def scan_text(
                     "git@gitlab.com",
                     "git@bitbucket.org",
                 } or email.endswith(
-                    ("@example.test", "@example.com", "@example.org", "@example.net")
+                    ("@users.noreply.github.com", "@example.test", "@example.com", "@example.org", "@example.net")
                 ):
                     continue
             if category == "IPv4 address":
@@ -338,6 +342,8 @@ def _check_diff(
             (".json", ".js", ".py", ".sh", ".yml", ".yaml")
         ) or lowered_path.lstrip("_").startswith("tests/thinking/"):
             ignored.add("phone number")
+        if path in {"LICENSE", ".env.example"}:
+            ignored.add("email address")
         for finding in scan_text(content, ignored_categories=frozenset(ignored)):
             if (
                 scope == "Git history"
@@ -347,8 +353,6 @@ def _check_diff(
                     f"WARN: known legacy {finding.category} finding in {path}; "
                     "current-tree checks remain enforced"
                 )
-                continue
-            if finding.category == "email address" and "A-Z0-9._%+-]+@" in content:
                 continue
             print(f"FAIL: {finding.category} detected in {scope} {path}:{line_number}")
             failures += 1

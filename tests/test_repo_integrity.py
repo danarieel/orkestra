@@ -394,8 +394,8 @@ class RepositoryIntegrityTests(unittest.TestCase):
     def test_restore_check_validates_both_databases(self) -> None:
         script = (ROOT / "scripts" / "restore-check.sh").read_text(encoding="utf-8")
         for marker in (
-            "backups/orkestra-*.sql.gz",
-            "backups/n8n-*.sql.gz",
+            "'orkestra-*.sql.gz'",
+            "'n8n-*.sql.gz'",
             "workflow_entity",
             "credentials_entity",
             "execution_entity",

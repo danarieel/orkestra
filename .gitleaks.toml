@@ -1,0 +1,11 @@
+title = "Orkestra Gitleaks configuration"
+
+[[allowlists]]
+description = "Synthetic private-key marker used by the PII masking unit test; exact historical commits only."
+commits = [
+  "79dbdd95ce35ec34ed21bab0d86822bf5123e12a",
+  "a843db2b380ab4bc0bb1df60994d7a02079cdadc",
+]
+paths = [
+  '''^tests/test_pii_mask\.py$''',
+]

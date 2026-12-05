@@ -69,7 +69,7 @@ These screenshots show historical Grafana records, not guaranteed outcomes for e
 | Analyst | Answers questions or creates a bounded diagnostic / implementation plan | Structured JSON validated against the Analyst contract |
 | Reviewer | Checks classification and plan quality, invented facts, and project fit | `approved`, `revise`, or `reject` with issues |
 
-Stages execute sequentially against the configured local model. The Reviewer does not automatically send a rejected plan back to the Analyst. A `revise` verdict is presented to the user; it is not an automated revision loop.
+Stages execute sequentially against the configured local model. Ollama `think` is enabled for Analyst requests classified as `question` and `idea`. The Reviewer does not automatically send a rejected plan back to the Analyst. A `revise` verdict is presented to the user; it is not an automated revision loop.
 
 ## Workflow Lifecycle
 
@@ -119,7 +119,7 @@ Requirements:
 ```bash
 git clone https://github.com/danarieel/orkestra.git
 cd orkestra
-git config core.hooksPath .githooks
+bash scripts/setup-hooks.sh
 cp -n .env.example .env
 # Edit .env and replace every CHANGE_ME value.
 docker compose config --quiet
@@ -148,7 +148,7 @@ bash scripts/backup-db.sh
 bash scripts/restore-check.sh
 ```
 
-- The dashboard is available at [http://localhost:3000/dashboard/orkestra](http://localhost:3000/dashboard/orkestra).
+- Open Grafana at [http://localhost:3000](http://localhost:3000) and select the Orkestra dashboard (UID: `52b25875-b6ce-4fe8-83db-3f4a69f6d1ed`). The dashboard URL slug remains unverified until the Grafana HTTP API smoke check can run.
 - The snapshot script prints container state, model placement, recent run summaries, and selected logs. Review its output before sharing it.
 - Workflow exports are updated manually with `bash scripts/export-workflows.sh`; stale export pruning is opt-in via `PRUNE_STALE=1`.
 - Backup pruning is opt-in via `PRUNE_BACKUPS=1 KEEP=7`. Do not enable it without an explicit retention policy.
@@ -169,7 +169,8 @@ Run the repository checks locally:
 ```bash
 python3 -m py_compile src/*.py
 python3 -m unittest discover -s tests -p 'test_*.py' -v
-for file in scripts/*.sh .githooks/pre-commit db/*.sh; do bash -n "$file"; done
+for file in scripts/*.sh .githooks/pre-commit db/*.sh tests/*.sh; do bash -n "$file"; done
+bash scripts/check-secrets-test.sh
 bash scripts/check-prompts.sh
 python3 -m src.pii_mask --check-files workflows/*.json .env.example
 python3 -m src.pii_mask --check-history
@@ -177,7 +178,7 @@ cp .env.example .env
 docker compose config --quiet
 ```
 
-Remove the temporary `.env` file after Compose validation if it was created solely for the check. GitHub Actions runs the automated checks on pushes and pull requests. The unit suite mocks Docker and database interactions; it does not replace a live multi-service smoke test.
+Remove the temporary `.env` file after Compose validation if it was created solely for the check. GitHub Actions runs lint, JSON/YAML validation, Compose configuration, prompt parity, full-history Gitleaks/PII scans, isolated pre-commit regression tests, and PostgreSQL backup/restore smoke checks. Grafana provisioning/API checks run when the pinned Grafana image is available from its registry; otherwise CI records NOT-RUN. CI intentionally does not start n8n or Ollama and does not validate GPU inference or live n8n workflow execution.
 
 ## Security
 
@@ -202,7 +203,7 @@ See [docs/security.md](docs/security.md) for threat boundaries and incident hand
 - Watchdog cleanup intentionally avoids marking identified n8n executions failed without checking their live state. It only handles old orphan rows with no execution ID.
 - Restore verification checks selected table counts, not full database equivalence or application-level credential recovery.
 - Grafana exposes history-derived views; dedicated queue depth, provider error-rate, and resource metrics are not currently implemented.
-- Dependency vulnerability scanning and a full live integration test are not currently part of CI.
+- CI does not start n8n or Ollama, exercise GPU inference, or execute the live n8n workflow. Local model and UI validation remain manual.
 
 ## Troubleshooting
 
