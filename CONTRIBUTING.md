@@ -25,7 +25,7 @@
 - Run `bash scripts/check-secrets.sh` before committing.
 - CI scans reachable Git history for common secret formats, PII patterns, and local-data artifacts.
 - Security findings report locations and categories only; never paste secret values into issues or logs.
-- The PII masker is best-effort. Review free-form text and screenshots manually before publishing.
+- The PII masker is best-effort. Pipeline audit fields are sanitized before PostgreSQL persistence, but n8n execution history may retain original form input for up to 336 hours (14 days). Review free-form text and screenshots manually before publishing.
 - Rotate any credential found in Git. Removing it from the latest commit does not remove it from repository history.
 
 ## Tests
