@@ -12,7 +12,7 @@ The scanner covers common bearer/API tokens, GitHub and cloud keys, JWTs, privat
 
 ## Application audit data
 
-The pipeline applies the shared `prompts/audit-mask.js` sanitizer before writing user input, agent outputs, and error details to the Orkestra PostgreSQL audit tables. The same sanitizer is used by the global n8n error workflow. The snapshot script masks common identifiers and credentials before printing diagnostics.
+The pipeline validates form input as non-empty text of at most 4000 characters and applies the shared `prompts/audit-mask.js` sanitizer before writing user input, agent outputs, and error details to the Orkestra PostgreSQL audit tables. The same sanitizer is used by the global n8n error workflow. The snapshot script masks common identifiers and credentials before printing diagnostics.
 
 Masking is best-effort. It does not reliably identify personal names, free-form postal addresses, every national identifier, arbitrary proprietary strings, or every credential format. Review data before sharing it outside the local machine.
 
