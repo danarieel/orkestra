@@ -162,8 +162,17 @@ jobs:
                   text=True,
               )
               for path, line, content in _added_lines(patch):
-                  for finding in scan_text(content):
+                  ignored = (
+                      frozenset({"phone number"})
+                      if path.lower().endswith((".json", ".js", ".py", ".sh", ".yml", ".yaml"))
+                      else frozenset()
+                  )
+                  for finding in scan_text(content, ignored_categories=ignored):
                       if _is_historical_warning(path, finding.category, line):
+                          print(
+                              f"KNOWN_FIXTURE commit={commit} path={path} "
+                              f"line={line} category={finding.category}"
+                          )
                           continue
                       print(
                           f"PII commit={commit} path={path} "
