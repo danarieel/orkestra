@@ -79,7 +79,7 @@ SENSITIVE_ASSIGNMENT = re.compile(
     """
 )
 
-FORBIDDEN_PATH_PARTS = ("backups/", "data/")
+FORBIDDEN_PATH_PARTS = ("backups/", "data/", "private/")
 FORBIDDEN_SUFFIXES = (".dump", ".sql.gz", ".sqlite", ".sqlite3", ".db", ".pem", ".p12", ".pfx")
 
 
@@ -194,11 +194,10 @@ def _is_forbidden_path(path: str) -> bool:
     )
 
 
-def check_staged_changes() -> int:
-    """Reject staged secrets, PII, and known local-data paths without echoing values."""
-    diff = _staged_diff()
+def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
+    """Scan a Git patch while emitting only redacted finding metadata."""
     if not diff:
-        print("No staged changes.")
+        print(f"No {scope} changes.")
         return 0
 
     failures = 0
@@ -210,26 +209,53 @@ def check_staged_changes() -> int:
                 forbidden_paths.add(path)
 
     for path in sorted(forbidden_paths):
-        print(f"FAIL: prohibited local-data file staged: {path}")
+        print(f"FAIL: prohibited local-data file in {scope}: {path}")
         failures += 1
 
-    environment_secrets = _environment_secrets()
+    environment_secrets = _environment_secrets() if include_environment else []
     for path, line_number, content in _added_lines(diff):
         if path in forbidden_paths:
             continue
         for finding in scan_text(content):
-            print(f"FAIL: {finding.category} detected in {path}:{line_number}")
+            print(f"FAIL: {finding.category} detected in {scope} {path}:{line_number}")
             failures += 1
         for secret in environment_secrets:
             if secret in content:
-                print(f"FAIL: value from .env detected in {path}:{line_number}")
+                print(f"FAIL: value from .env detected in {scope} {path}:{line_number}")
                 failures += 1
 
     if failures:
         print(f"Security scan failed with {failures} finding(s). Values were not printed.")
         return 1
-    print("Security scan passed.")
+    print(f"Security scan passed ({scope}).")
     return 0
+
+
+def check_staged_changes() -> int:
+    """Reject secrets, PII, and local-data files in staged additions."""
+    return _check_diff(_staged_diff(), "staged", include_environment=True)
+
+
+def check_git_history() -> int:
+    """Scan all reachable Git history for previously committed secrets and PII."""
+    result = subprocess.run(
+        [
+            "git",
+            "log",
+            "--all",
+            "--pretty=format:",
+            "--unified=0",
+            "--no-ext-diff",
+            "--no-color",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if result.returncode != 0:
+        raise RuntimeError("Unable to read Git history")
+    return _check_diff(result.stdout, "Git history", include_environment=False)
 
 
 def check_files(paths: list[str]) -> int:
@@ -257,11 +283,14 @@ def main() -> int:
     """Run staged-change scanning or mask text received on stdin."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-staged", action="store_true")
+    parser.add_argument("--check-history", action="store_true")
     parser.add_argument("--check-files", nargs="*")
     args = parser.parse_args()
 
     if args.check_staged:
         return check_staged_changes()
+    if args.check_history:
+        return check_git_history()
     if args.check_files is not None:
         return check_files(args.check_files)
     sys.stdout.write(mask_sensitive_text(sys.stdin.read()))
