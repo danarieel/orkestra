@@ -274,6 +274,15 @@ class RepositoryIntegrityTests(unittest.TestCase):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, normalized)
 
+    def test_n8n_does_not_persist_raw_execution_payloads(self) -> None:
+        compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        n8n = compose.split("  n8n:", 1)[1].split("  grafana:", 1)[0]
+        self.assertIn('EXECUTIONS_DATA_SAVE_ON_SUCCESS: "none"', n8n)
+        self.assertIn('EXECUTIONS_DATA_SAVE_ON_ERROR: "none"', n8n)
+        self.assertIn('EXECUTIONS_DATA_SAVE_ON_PROGRESS: "false"', n8n)
+        self.assertIn('EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "false"', n8n)
+        self.assertIn('EXECUTIONS_DATA_MAX_AGE: "336"', n8n)
+
     def test_postgres_healthcheck_waits_for_both_databases(self) -> None:
         compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
         postgres = compose.split("  postgres:", 1)[1].split("  ollama:", 1)[0]
