@@ -90,15 +90,15 @@ DOCUMENTATION_NETWORKS = (
 )
 PUBLIC_DNS_ADDRESSES = {"8.8.8.8", "1.1.1.1", "9.9.9.9"}
 HISTORICAL_PII_WARNINGS = {
-    "workflows/all.json": {"email address"},
-    "workflows/create-run.json": {"email address"},
-    "workflows/error-handler.json": {"email address"},
-    "workflows/watchdog.json": {"email address"},
-    "workflows/reviewer-v0.json": {"email address"},
-    "workflows/analyst-v0.json": {"email address"},
-    "workflows/dispatcher-v0.json": {"email address"},
-    "workflows/pipeline-v0.json": {"email address"},
-    "workflows/smoke-test.json": {"email address"},
+    "workflows/all.json": {"email address": frozenset({236, 527, 530, 824, 1511, 1805, 1980, 2053, 2102})},
+    "workflows/create-run.json": {"email address": frozenset({27})},
+    "workflows/error-handler.json": {"email address": frozenset({197})},
+    "workflows/watchdog.json": {"email address": frozenset({82})},
+    "workflows/reviewer-v0.json": {"email address": frozenset({280})},
+    "workflows/analyst-v0.json": {"email address": frozenset({256})},
+    "workflows/dispatcher-v0.json": {"email address": frozenset({272})},
+    "workflows/pipeline-v0.json": {"email address": frozenset({1527})},
+    "workflows/smoke-test.json": {"email address": frozenset({231})},
 }
 
 FORBIDDEN_PATH_PARTS = ("backups/", "data/", "private/")
@@ -252,6 +252,12 @@ def _is_forbidden_path(path: str) -> bool:
     )
 
 
+def _is_historical_warning(path: str, category: str, line_number: int) -> bool:
+    """Match only documented legacy findings at their original path and line."""
+    allowed_lines = HISTORICAL_PII_WARNINGS.get(path, {}).get(category, frozenset())
+    return line_number in allowed_lines
+
+
 def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
     """Scan a Git patch while emitting only redacted finding metadata."""
     if not diff:
@@ -283,7 +289,7 @@ def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
         for finding in scan_text(content, ignored_categories=frozenset(ignored)):
             if (
                 scope == "Git history"
-                and finding.category in HISTORICAL_PII_WARNINGS.get(path, set())
+                and _is_historical_warning(path, finding.category, finding.line_number)
             ):
                 print(
                     f"WARN: known legacy {finding.category} finding in {path}; "
