@@ -64,7 +64,7 @@ Orkestra — самохостинговый конвейер из локальн
 git clone https://github.com/danarieel/orkestra.git
 cd orkestra
 git config core.hooksPath .githooks
-cp .env.example .env        # замени все значения CHANGE_ME (только буквы и цифры)
+cp -n .env.example .env    # замени все значения CHANGE_ME (только буквы и цифры)
 docker compose up -d
 docker compose exec ollama ollama pull qwen3.5:9b
 ```
@@ -185,7 +185,8 @@ Requirements: Docker Desktop (WSL2) or Docker Engine with Compose v2, an NVIDIA 
 ```bash
 git clone https://github.com/danarieel/orkestra.git
 cd orkestra
-cp .env.example .env        # replace every CHANGE_ME value (letters and digits only)
+git config core.hooksPath .githooks
+cp -n .env.example .env        # replace every CHANGE_ME value (letters and digits only)
 docker compose up -d
 docker compose exec ollama ollama pull qwen3.5:9b
 ```
