@@ -115,9 +115,18 @@ class RepositoryIntegrityTests(unittest.TestCase):
             workflow["connections"]["Check Dispatcher"]["main"][1][0]["node"],
             "Log dispatcher failed",
         )
+        success_targets = {
+            target["node"]
+            for target in workflow["connections"]["Check Dispatcher"]["main"][0]
+        }
+        self.assertEqual(success_targets, {"Edit Fields", "Log dispatcher"})
         self.assertEqual(
             workflow["connections"]["HTTP to Dispatcher"]["main"][0][0]["node"],
             "Check Dispatcher",
+        )
+        self.assertEqual(
+            len(workflow["connections"]["HTTP to Dispatcher"]["main"][0]),
+            1,
         )
 
     def test_dispatcher_failure_uses_the_same_stage_as_dispatcher_success(self) -> None:
