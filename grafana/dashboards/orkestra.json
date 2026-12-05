@@ -5,18 +5,9 @@
     "name": "adl72p6",
     "namespace": "default",
     "uid": "52b25875-b6ce-4fe8-83db-3f4a69f6d1ed",
-    "resourceVersion": "1795958299018004",
-    "generation": 68,
-    "creationTimestamp": "2026-11-20T07:20:52Z",
-    "labels": {
-      "grafana.app/deprecatedInternalID": "2482518907170816"
-    },
     "annotations": {
-      "grafana.app/createdBy": "user:dg3ia6reerpj4b",
       "grafana.app/folder": "",
-      "grafana.app/saved-from-ui": "Grafana v13.0.2 (3fcdbc5a)",
-      "grafana.app/updatedBy": "user:dg3ia6reerpj4b",
-      "grafana.app/updatedTimestamp": "2026-11-29T13:18:19Z"
+      "grafana.app/saved-from-ui": "Grafana v13.3.2"
     }
   },
   "spec": {
@@ -251,7 +242,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT id, status, round(extract(epoch FROM (finished_at - started_at))::numeric, 1) AS seconds, n8n_execution_id, left(error, 200) AS error FROM pipeline_runs WHERE id = $run;",
+                        "rawSql": "SELECT id, status, round(extract(epoch FROM (finished_at - started_at))::numeric, 1) AS seconds, n8n_execution_id, left(error, 200) AS error FROM pipeline_runs WHERE id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ THEN (${run:sqlstring})::bigint ELSE NULL END;",
                         "sql": {
                           "columns": [
                             {
@@ -268,7 +259,8 @@
                             }
                           ],
                           "limit": 50
-                        }
+                        },
+                        "query": "SELECT id, status, round(extract(epoch FROM (finished_at - started_at))::numeric, 1) AS seconds, n8n_execution_id, left(error, 200) AS error FROM pipeline_runs WHERE id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ THEN (${run:sqlstring})::bigint ELSE NULL END;"
                       }
                     },
                     "refId": "A",
@@ -412,7 +404,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT t.stage, a.code AS agent, t.input::text AS input, t.output::text AS output\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = $run ORDER BY t.stage;",
+                        "rawSql": "SELECT t.stage, a.code AS agent, t.input::text AS input, t.output::text AS output\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ t.stage; THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage;",
                         "sql": {
                           "columns": [
                             {
@@ -429,7 +421,8 @@
                             }
                           ],
                           "limit": 50
-                        }
+                        },
+                        "query": "SELECT t.stage, a.code AS agent, t.input::text AS input, t.output::text AS output\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ t.stage; THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage;"
                       }
                     },
                     "refId": "A",
@@ -1554,7 +1547,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT t.stage, a.code AS agent, t.attempt, t.status, round(t.duration_ms / 1000.0, 1) AS seconds, t.prompt_tokens AS tok_in, t.completion_tokens AS tok_out, left(t.error, 150) AS error\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = $run ORDER BY t.stage, t.attempt;",
+                        "rawSql": "SELECT t.stage, a.code AS agent, t.attempt, t.status, round(t.duration_ms / 1000.0, 1) AS seconds, t.prompt_tokens AS tok_in, t.completion_tokens AS tok_out, left(t.error, 150) AS error\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ t.stage, t.attempt; THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage, t.attempt;",
                         "sql": {
                           "columns": [
                             {
@@ -1571,7 +1564,8 @@
                             }
                           ],
                           "limit": 50
-                        }
+                        },
+                        "query": "SELECT t.stage, a.code AS agent, t.attempt, t.status, round(t.duration_ms / 1000.0, 1) AS seconds, t.prompt_tokens AS tok_in, t.completion_tokens AS tok_out, left(t.error, 150) AS error\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ t.stage, t.attempt; THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage, t.attempt;"
                       }
                     },
                     "refId": "A",
@@ -1896,7 +1890,7 @@
         "spec": {
           "name": "run",
           "current": {
-            "text": "133 | 11-28 08:54 | succeeded | Хочу добавить и настроить алертинговую с",
+            "text": "133 | 11-28 08:54 | succeeded",
             "value": "133"
           },
           "hide": "dontHide",
@@ -1913,9 +1907,9 @@
               "dataset": "orkestra",
               "editorMode": "code",
               "format": "table",
-              "query": "SELECT id AS __value,\r\n       id || ' | ' || to_char(created_at, 'MM-DD HH24:MI') || ' | ' || status || ' | ' || left(coalesce(input->>'thought', ''), 40) AS __text\r\nFROM pipeline_runs WHERE pipeline_name = 'pipeline' ORDER BY id DESC LIMIT 100;",
+              "query": "SELECT id AS __value,\r\n       id || ' | ' || to_char(created_at, 'MM-DD HH24:MI') || ' | ' || status AS __text\r\nFROM pipeline_runs WHERE pipeline_name = 'pipeline' ORDER BY id DESC LIMIT 100;",
               "rawQuery": true,
-              "rawSql": "SELECT id AS __value,\r\n       id || ' | ' || to_char(created_at, 'MM-DD HH24:MI') || ' | ' || status || ' | ' || left(coalesce(input->>'thought', ''), 40) AS __text\r\nFROM pipeline_runs WHERE pipeline_name = 'pipeline' ORDER BY id DESC LIMIT 100;",
+              "rawSql": "SELECT id AS __value,\r\n       id || ' | ' || to_char(created_at, 'MM-DD HH24:MI') || ' | ' || status AS __text\r\nFROM pipeline_runs WHERE pipeline_name = 'pipeline' ORDER BY id DESC LIMIT 100;",
               "refId": "SQLVariableQueryEditor-VariableQuery",
               "sql": {
                 "columns": [
@@ -1939,11 +1933,11 @@
           "regex": "",
           "regexApplyTo": "value",
           "sort": "disabled",
-          "definition": "SELECT id AS __value,\r\n       id || ' | ' || to_char(created_at, 'MM-DD HH24:MI') || ' | ' || status || ' | ' || left(coalesce(input->>'thought', ''), 40) AS __text\r\nFROM pipeline_runs WHERE pipeline_name = 'pipeline' ORDER BY id DESC LIMIT 100;",
+          "definition": "SELECT id AS __value,\r\n       id || ' | ' || to_char(created_at, 'MM-DD HH24:MI') || ' | ' || status AS __text\r\nFROM pipeline_runs WHERE pipeline_name = 'pipeline' ORDER BY id DESC LIMIT 100;",
           "options": [],
           "multi": false,
           "includeAll": false,
-          "allowCustomValue": true
+          "allowCustomValue": false
         }
       }
     ],
