@@ -178,7 +178,7 @@ cp .env.example .env
 docker compose config --quiet
 ```
 
-Remove the temporary `.env` file after Compose validation if it was created solely for the check. GitHub Actions runs lint, JSON/YAML validation, Compose configuration, prompt parity, full-history Gitleaks/PII scans, isolated pre-commit regression tests, and a PostgreSQL/Grafana smoke test including read-only grants and backup/restore. CI intentionally does not start n8n or Ollama and does not validate GPU inference or live n8n workflow execution.
+Remove the temporary `.env` file after Compose validation if it was created solely for the check. GitHub Actions runs lint, JSON/YAML validation, Compose configuration, prompt parity, full-history Gitleaks/PII scans, isolated pre-commit regression tests, and PostgreSQL backup/restore smoke checks. Grafana provisioning/API checks run when the pinned Grafana image is available from its registry; otherwise CI records NOT-RUN. CI intentionally does not start n8n or Ollama and does not validate GPU inference or live n8n workflow execution.
 
 ## Security
 
