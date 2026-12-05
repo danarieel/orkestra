@@ -107,6 +107,12 @@ docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 7. **Секреты в Git.** Добавил pre-commit hook, который ищет значения из `.env` в изменениях перед коммитом, и проверил его намеренной «утечкой».
 8. **Тихий переход на процессор.** Пока фоновая игра держала видеопамять, модель загрузилась на 0 из 33 слоёв GPU и осталась на процессоре до конца `keep_alive`, даже после освобождения памяти. Скорость упала с 58 до 3,5 токена в секунду, один запуск шёл 15 минут. Нашёл по `ollama ps` (98% CPU) и строке `offloaded 0/33 layers` в логе. Решение: освободить видеопамять и перезапустить Ollama; добавил скрипт `scripts/check-gpu.sh`.
 
+### Безопасность и приватность
+
+- Перед записью в `pipeline_runs`, `agent_tasks` и глобальный Error Workflow входы, ответы агентов и ошибки проходят best-effort маскирование PII и ключей.
+- n8n может хранить исходный ввод в локальной истории Executions до 336 часов (14 дней); маскирование прикладной БД не переписывает историю n8n.
+- Автоматический сканер не распознаёт все имена, адреса и идентификаторы. Перед публикацией снимки экрана, дампы и диагностические выводы нужно проверять вручную. Подробности: [docs/security.md](docs/security.md).
+
 ### Ограничения
 
 - Одна видеокарта: запросы к модели обрабатываются строго по одному.
@@ -228,6 +234,12 @@ Stack state in one block: `./scripts/snapshot.sh`.
 6. **Structured output does not guarantee truth.** A JSON schema fixes the shape, but the Analyst returned empty steps for a bug and invented facts. Fix: a prompt per thought type, project facts in the context, and a set of reference cases in `tests/`.
 7. **Secrets in Git.** I added a pre-commit hook that scans the staged changes for values from `.env`, and verified it with a deliberate leak.
 8. **Silent fallback to CPU.** While a background game held the VRAM, the model loaded with 0 of 33 layers on the GPU and stayed on the CPU until `keep_alive` expired, even after the memory was freed. Speed dropped from 58 to 3.5 tokens per second and one run took 15 minutes. I found it via `ollama ps` (98% CPU) and the `offloaded 0/33 layers` log line. Fix: free the VRAM and restart Ollama; I added `scripts/check-gpu.sh`.
+
+### Security and privacy
+
+- Inputs, agent outputs, and errors are best-effort masked before being written to `pipeline_runs`, `agent_tasks`, and the global Error Workflow.
+- n8n may retain the original form input in local execution history for up to 336 hours (14 days); application database masking does not rewrite n8n execution records.
+- Automated scanning cannot identify every name, postal address, or identifier. Review screenshots, dumps, and diagnostic output manually before sharing. See [docs/security.md](docs/security.md).
 
 ### Limitations
 
