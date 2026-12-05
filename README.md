@@ -288,7 +288,7 @@ Open n8n at [http://localhost:5678](http://localhost:5678) and complete the setu
    - Host: `postgres`
    - Port: `5432`
    - Database: `orkestra`
-   - Username and password: values from `.env`
+   - Use the PostgreSQL account configured in `.env`.
    - SSL: disabled
 3. Import the workflow exports in this order. Import the Error Workflow first because the main pipeline references it.
 
