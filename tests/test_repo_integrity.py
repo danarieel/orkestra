@@ -91,6 +91,41 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertEqual(nodes["Check Analyst"].get("onError"), "continueErrorOutput")
         self.assertEqual(nodes["Check Reviewer"].get("onError"), "continueErrorOutput")
 
+    def test_audit_masker_is_embedded_in_all_database_write_paths(self) -> None:
+        helper = (ROOT / "prompts" / "audit-mask.js").read_text(encoding="utf-8")
+        pipeline = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        pipeline_nodes = {node["name"]: node for node in pipeline["nodes"]}
+        mask_nodes = (
+            "Mask input",
+            "Mask dispatcher audit",
+            "Mask analyst audit",
+            "Mask reviewer audit",
+            "Mask dispatcher failure",
+            "Mask analyst failure",
+            "Mask reviewer failure",
+        )
+        for name in mask_nodes:
+            with self.subTest(node=name):
+                self.assertEqual(pipeline_nodes[name]["parameters"]["jsCode"], helper)
+
+        values = {
+            name: node["parameters"].get("columns", {}).get("value", {})
+            for name, node in pipeline_nodes.items()
+            if node.get("type") == "n8n-nodes-base.postgres"
+        }
+        self.assertIn("Mask input", values["Create run"]["input"])
+        self.assertIn("Mask dispatcher audit", values["Log dispatcher"]["output"])
+        self.assertIn("Mask analyst audit", values["Log analyst"]["output"])
+        self.assertIn("Mask reviewer audit", values["Log reviewer"]["output"])
+        self.assertIn("Mask input", values["Log dispatcher failed"]["input"])
+        self.assertIn("Mask input", values["Log analyst failed"]["input"])
+        self.assertIn("Mask input", values["Log reviewer failed"]["input"])
+
+        error_workflow = json.loads((WORKFLOWS / "error-handler.json").read_text(encoding="utf-8"))
+        error_nodes = {node["name"]: node for node in error_workflow["nodes"]}
+        self.assertEqual(error_nodes["Mask error"]["parameters"]["jsCode"], helper)
+        self.assertIn("audit_payload", error_nodes["Mark run failed"]["parameters"]["columns"]["value"]["error"])
+
     def test_dispatcher_failure_uses_stage_one(self) -> None:
         workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
         nodes = {node["name"]: node for node in workflow["nodes"]}
