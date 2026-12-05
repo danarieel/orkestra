@@ -111,6 +111,7 @@ jobs:
           git ls-files | grep -Ei '(^|/)(ai-context|notes|private|\.obsidian)(/|$|\.md$)' || true
           echo "Tracked files containing personal home-directory paths (paths only):"
           git grep -Il -E '/home/(qbd|[^/[:space:]]+)' -- . ':!.github/workflows/ci.yml' ':!docker-compose.yml' || true
+          echo "Git tree SHA: $(git rev-parse HEAD^{tree})"
           echo "Git index modes for hook and shell scripts:"
           git ls-files -s .githooks/pre-commit scripts/*.sh tests/*.sh
           echo "Grafana dashboard provisioning files:"
