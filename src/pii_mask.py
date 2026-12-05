@@ -289,7 +289,7 @@ def check_files(paths: list[str]) -> int:
             print(f"FAIL: cannot read text file: {path}")
             failures += 1
             continue
-        ignored = frozenset({"phone number"}) if path.lower().endswith((".json", ".js", ".py", ".sh", ".yml", ".yaml")) else frozenset()
+        ignored = frozenset({"phone number"}) if str(path).lower().endswith((".json", ".js", ".py", ".sh", ".yml", ".yaml")) else frozenset()
         for finding in scan_text(content, ignored_categories=ignored):
             print(f"FAIL: {finding.category} detected in {path}:{finding.line_number}")
             failures += 1
