@@ -215,7 +215,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
             with self.subTest(panel=panel_id):
                 self.assertIn("${run:sqlstring}", query)
                 self.assertIn("^[0-9]+$", query)
-                self.assertNotRegex(query, r"(?<![A-Za-z_])(?:t\\.)?run_id?\\s*=\\s*\\$run")
+                self.assertNotIn("$run", query)
 
         metadata = dashboard["metadata"]
         self.assertNotIn("grafana.app/createdBy", metadata.get("annotations", {}))
