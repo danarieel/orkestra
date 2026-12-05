@@ -59,7 +59,7 @@ class SensitiveTextMaskingTests(unittest.TestCase):
         self.assertNotIn("synthetic-encryption-key", masked)
 
     def test_does_not_join_numbers_across_lines_into_a_phone_number(self) -> None:
-        value = "reference 1234\\n5678\\n9012"
+        value = "reference 1234\n5678\n9012"
         self.assertEqual(mask_sensitive_text(value), value)
         self.assertEqual(scan_text("date=2026-12-05"), [])
 
