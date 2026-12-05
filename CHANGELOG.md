@@ -6,6 +6,7 @@
 - Python PII masking and redacted secret scanning for staged changes and reachable Git history.
 - n8n audit-payload sanitization before Orkestra database writes and global error logging.
 - GitHub Actions quality checks and repository integrity tests.
+- Versioned transactional PostgreSQL migrations and a non-destructive migration runner.
 
 ### Fixed
 - Corrected Dispatcher field mappings and added strict runtime validation for Dispatcher, Analyst, and Reviewer outputs.
