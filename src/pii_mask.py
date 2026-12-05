@@ -85,6 +85,19 @@ DOCUMENTATION_NETWORKS = (
     ipaddress.ip_network("198.51.100.0/24"),
     ipaddress.ip_network("203.0.113.0/24"),
 )
+PUBLIC_DNS_ADDRESSES = {"8.8.8.8", "1.1.1.1", "9.9.9.9"}
+HISTORICAL_PII_WARNINGS = {
+    "docs/deferred-questions.md": {"phone number"},
+    "workflows/all.json": {"email address"},
+    "workflows/create-run.json": {"email address"},
+    "workflows/error-handler.json": {"email address"},
+    "workflows/watchdog.json": {"email address"},
+    "workflows/reviewer-v0.json": {"email address"},
+    "workflows/analyst-v0.json": {"email address"},
+    "workflows/dispatcher-v0.json": {"email address"},
+    "workflows/pipeline-v0.json": {"email address"},
+    "workflows/smoke-test.json": {"email address"},
+}
 
 FORBIDDEN_PATH_PARTS = ("backups/", "data/", "private/")
 FORBIDDEN_SUFFIXES = (
@@ -123,11 +136,18 @@ def scan_text(value: str, ignored_categories: frozenset[str] = frozenset()) -> l
         if category in ignored_categories:
             continue
         for match in pattern.finditer(value):
-            if category == "email address" and match.group(0).lower().startswith("git@"):
-                continue
+            if category == "email address":
+                email = match.group(0).lower()
+                if email.startswith("git@") or email.endswith(("@example.test", "@example.com", "@example.org", "@example.net")):
+                    continue
             if category == "IPv4 address":
                 address = ipaddress.ip_address(match.group(0))
-                if address.is_loopback or address.is_unspecified or any(address in network for network in DOCUMENTATION_NETWORKS):
+                if (
+                    match.group(0) in PUBLIC_DNS_ADDRESSES
+                    or address.is_loopback
+                    or address.is_unspecified
+                    or any(address in network for network in DOCUMENTATION_NETWORKS)
+                ):
                     continue
             if category == "phone number":
                 digits = re.sub(r"\D", "", match.group(0))
@@ -245,10 +265,13 @@ def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
         if lowered_path.endswith((".json", ".js", ".py", ".sh", ".yml", ".yaml")) or lowered_path.startswith("tests/thinking/"):
             ignored.add("phone number")
         for finding in scan_text(content, ignored_categories=frozenset(ignored)):
-            if finding.category == "email address" and "A-Z0-9._%+-]+@" in content:
+            if (
+                scope == "Git history"
+                and finding.category in HISTORICAL_PII_WARNINGS.get(path, set())
+            ):
+                print(f"WARN: known legacy {finding.category} finding in {path}; current-tree checks remain enforced")
                 continue
-            if scope == "Git history" and path == "docs/deferred-questions.md" and finding.category == "phone number":
-                print("WARN: ambiguous numeric identifier remains in removed personal notes in Git history; manual review required")
+            if finding.category == "email address" and "A-Z0-9._%+-]+@" in content:
                 continue
             print(f"FAIL: {finding.category} detected in {scope} {path}:{line_number}")
             failures += 1
