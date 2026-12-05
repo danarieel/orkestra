@@ -6,7 +6,7 @@ Each term: 1–2 lines, tied to this project.
 
 **контейнер** — изолированный процесс (postgres, ollama, n8n, grafana) в Docker, имеет свою ФС и сеть, управляется через `docker compose`.
 
-**образ** — неизменяемый шаблон контейнера, закреплён тегом версии в `docker-compose.yml` (например `ollama/ollama:0.40.15`), digest не используется.
+**образ** — неизменяемый шаблон контейнера, закреплён тегом версии в `docker-compose.yml` (например `ollama/ollama:0.40.21`), digest не используется.
 
 **том (volume)** — именованное хранилище Docker (`postgres_data`, `ollama_models`, `n8n_data`, `grafana_data`), выживает при `down`, удаляется только `down -v`. Данные БД и модели живут здесь.
 
