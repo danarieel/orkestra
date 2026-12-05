@@ -53,5 +53,7 @@ Add synthetic fixtures for parser and masking tests. Never use real customer rec
 
 - Keep schema changes explicit and reviewable.
 - Do not modify or delete existing volumes during development.
+- Add versioned SQL migrations for existing installations; init scripts run only on first volume creation.
+- Apply migrations with `bash scripts/migrate-db.sh` after reviewing the SQL and taking a backup.
 - Test backup and restore behavior against disposable databases before changing production procedures.
 - Update the schema and documentation together when constraints or table fields change.
