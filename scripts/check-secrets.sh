@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 python3 -m src.pii_mask --check-staged
 
-email_pattern='[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}'
+email_pattern='[[:alnum:]._%+-]+@[[:alnum:].-]+(\.[[:alpha:]]{2,})?'
 while IFS= read -r file; do
   case "$file" in
     LICENSE|.env.example)
@@ -14,7 +14,7 @@ while IFS= read -r file; do
       ;;
   esac
 
-  added_lines=$(git diff --cached -U0 --no-ext-diff --no-color -- "$file" \
+  added_lines=$(git diff --cached --unified=0 --no-ext-diff --no-color -- "$file" \
     | grep -E '^\+[^+]' \
     | sed 's/^+//' || true)
 
