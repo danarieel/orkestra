@@ -242,7 +242,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT id, status, round(extract(epoch FROM (finished_at - started_at))::numeric, 1) AS seconds, n8n_execution_id, left(error, 200) AS error FROM pipeline_runs WHERE id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ THEN (${run:sqlstring})::bigint ELSE NULL END;",
+                        "rawSql": "SELECT id, status, round(extract(epoch FROM (finished_at - started_at))::numeric, 1) AS seconds, n8n_execution_id, left(error, 200) AS error FROM pipeline_runs WHERE id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+$' THEN (${run:sqlstring})::bigint ELSE NULL END;",
                         "sql": {
                           "columns": [
                             {
@@ -260,7 +260,7 @@
                           ],
                           "limit": 50
                         },
-                        "query": "SELECT id, status, round(extract(epoch FROM (finished_at - started_at))::numeric, 1) AS seconds, n8n_execution_id, left(error, 200) AS error FROM pipeline_runs WHERE id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ THEN (${run:sqlstring})::bigint ELSE NULL END;"
+                        "query": "SELECT id, status, round(extract(epoch FROM (finished_at - started_at))::numeric, 1) AS seconds, n8n_execution_id, left(error, 200) AS error FROM pipeline_runs WHERE id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+$' THEN (${run:sqlstring})::bigint ELSE NULL END;"
                       }
                     },
                     "refId": "A",
@@ -404,7 +404,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT t.stage, a.code AS agent, t.input::text AS input, t.output::text AS output\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ t.stage; THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage;",
+                        "rawSql": "SELECT t.stage, a.code AS agent, t.input::text AS input, t.output::text AS output\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+$' THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage;",
                         "sql": {
                           "columns": [
                             {
@@ -422,7 +422,7 @@
                           ],
                           "limit": 50
                         },
-                        "query": "SELECT t.stage, a.code AS agent, t.input::text AS input, t.output::text AS output\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ t.stage; THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage;"
+                        "query": "SELECT t.stage, a.code AS agent, t.input::text AS input, t.output::text AS output\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+$' THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage;"
                       }
                     },
                     "refId": "A",
@@ -1547,7 +1547,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT t.stage, a.code AS agent, t.attempt, t.status, round(t.duration_ms / 1000.0, 1) AS seconds, t.prompt_tokens AS tok_in, t.completion_tokens AS tok_out, left(t.error, 150) AS error\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ t.stage, t.attempt; THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage, t.attempt;",
+                        "rawSql": "SELECT t.stage, a.code AS agent, t.attempt, t.status, round(t.duration_ms / 1000.0, 1) AS seconds, t.prompt_tokens AS tok_in, t.completion_tokens AS tok_out, left(t.error, 150) AS error\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+$' THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage, t.attempt;",
                         "sql": {
                           "columns": [
                             {
@@ -1565,7 +1565,7 @@
                           ],
                           "limit": 50
                         },
-                        "query": "SELECT t.stage, a.code AS agent, t.attempt, t.status, round(t.duration_ms / 1000.0, 1) AS seconds, t.prompt_tokens AS tok_in, t.completion_tokens AS tok_out, left(t.error, 150) AS error\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+ t.stage, t.attempt; THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage, t.attempt;"
+                        "query": "SELECT t.stage, a.code AS agent, t.attempt, t.status, round(t.duration_ms / 1000.0, 1) AS seconds, t.prompt_tokens AS tok_in, t.completion_tokens AS tok_out, left(t.error, 150) AS error\r\nFROM agent_tasks t JOIN agents a ON a.id = t.agent_id WHERE t.run_id = CASE WHEN ${run:sqlstring} ~ '^[0-9]+$' THEN (${run:sqlstring})::bigint ELSE NULL END ORDER BY t.stage, t.attempt;"
                       }
                     },
                     "refId": "A",
