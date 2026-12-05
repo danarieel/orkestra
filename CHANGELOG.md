@@ -7,6 +7,7 @@
 - n8n audit-payload sanitization before Orkestra database writes and global error logging.
 - GitHub Actions quality checks and repository integrity tests.
 - Versioned transactional PostgreSQL migrations and a non-destructive migration runner.
+- Updated n8n, Grafana, and Ollama to current pinned releases; enabled n8n environment-access and settings-permission hardening.
 
 ### Fixed
 - Corrected Dispatcher field mappings and added strict runtime validation for Dispatcher, Analyst, and Reviewer outputs.
