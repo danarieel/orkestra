@@ -10,6 +10,8 @@
 
 The scanner covers common bearer/API tokens, GitHub and cloud keys, JWTs, private-key blocks, secret assignments, email addresses, phone numbers, and IPv4 addresses. This is a practical baseline, not a complete DLP system.
 
+One historical warning remains: a removed personal-notes file (`docs/deferred-questions.md`) contains an ambiguous 11-digit numeric identifier in an older commit. The scanner reports this warning without printing the value. The file is now ignored and absent from the current tree. This branch does not rewrite shared Git history; verify the identifier privately and coordinate a history rewrite if it is personal data.
+
 ## Application audit data
 
 The pipeline validates form input as non-empty text of at most 4000 characters and applies the shared `prompts/audit-mask.js` sanitizer before writing user input, agent outputs, and error details to the Orkestra PostgreSQL audit tables. The same sanitizer is used by the global n8n error workflow. The snapshot script masks common identifiers and credentials before printing diagnostics.
