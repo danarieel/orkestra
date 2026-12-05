@@ -20,7 +20,7 @@ Masking is best-effort. It does not reliably identify personal names, free-form 
 
 ## n8n execution history
 
-The original form input is still passed to local Ollama and can be present in n8n execution data for debugging. Compose currently prunes execution data after 336 hours (14 days). The application database sanitizer does not rewrite n8n's own execution records.
+The original form input is passed to local Ollama for processing, but Compose disables saving execution payloads on success, error, progress, and manual runs. n8n retains execution metadata for operational status, while sanitized application records in PostgreSQL remain the source for audit details. Execution metadata and error summaries may still contain operational text, so inspect them before sharing. The 336-hour pruning setting remains as a secondary retention limit. Disabling payload persistence also means failed executions cannot be replayed from the n8n UI; use the sanitized Orkestra records to diagnose failures.
 
 Do not share raw n8n execution exports, screenshots, or database backups. Review screenshots manually because text embedded in images is outside the automated scanner's coverage.
 
