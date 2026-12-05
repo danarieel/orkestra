@@ -1,20 +1,20 @@
 # Orkestra
 
-[EN](#english) | [RU](#русский)
+[EN](#english) | [RU](#russian)
 
-## English
+<a id="english"></a>
 
 Orkestra is an experimental, self-hosted, single-machine LLM workflow built with n8n, Ollama, PostgreSQL, and Grafana. It turns a submitted idea, improvement, bug report, or question into a structured response reviewed by three sequential LLM stages.
 
 > **Status:** local experimental environment, not production-ready infrastructure. The project has no application-level authentication for its public n8n forms, no multi-host orchestration, and no high-availability design.
 
-### Description
+## Description
 
 The active pipeline accepts a text submission, classifies it, generates an answer or implementation plan, and asks a reviewer model to check the result. PostgreSQL stores a masked application audit trail. Grafana provides a dashboard over that history.
 
 The agents are prompt-and-schema stages inside n8n workflows, not independent services or autonomous processes. Ollama provides local inference; no paid or cloud LLM provider is required.
 
-### Stack
+## Stack
 
 | Component | Purpose | Pinned image / runtime |
 |---|---|---|
@@ -26,7 +26,7 @@ The agents are prompt-and-schema stages inside n8n workflows, not independent se
 | Runtime | Local containers and persistent volumes | Docker Compose |
 | Checks | Tests, workflow validation, security scanning | Python 3.12, Bash, jq, GitHub Actions |
 
-### Architecture
+## Architecture
 
 All services run on one Docker host. Container-to-container traffic uses the Compose project network. Published service ports bind to loopback only.
 
@@ -57,7 +57,7 @@ The Compose stack contains four services: `postgres`, `ollama`, `n8n`, and `graf
 
 ![Grafana dashboard](docs/img/grafana-dashboard.png)
 
-#### Historical run examples
+### Historical run examples
 
 | Successful run (127) | Failed run (130) | Successful run (133) |
 |---|---|---|
@@ -65,7 +65,7 @@ The Compose stack contains four services: `postgres`, `ollama`, `n8n`, and `graf
 
 These screenshots show historical Grafana records, not guaranteed outcomes for every execution.
 
-### Agent Roles
+## Agent Roles
 
 | Stage | Responsibility | Output |
 |---|---|---|
@@ -75,7 +75,7 @@ These screenshots show historical Grafana records, not guaranteed outcomes for e
 
 Stages execute sequentially against the configured local model. Ollama `think` is enabled for Analyst requests classified as `question` and `idea`. The Reviewer does not automatically send a rejected plan back to the Analyst. A `revise` verdict is presented to the user; it is not an automated revision loop.
 
-### Workflow Lifecycle
+## Workflow Lifecycle
 
 1. The n8n form accepts a submission. The input Code node validates type, non-empty content, and the 4,000-character limit, then prepares a masked audit representation.
 2. The workflow creates a `pipeline_runs` row with status `running` and the n8n execution ID.
@@ -87,7 +87,7 @@ Stages execute sequentially against the configured local model. Ollama `think` i
 
 Retries are configured on the Dispatcher, Analyst, and Reviewer HTTP calls. These retries repeat inference requests; they do not provide exactly-once execution or deduplicate repeated form submissions. A user submitting the same form twice creates two runs.
 
-### Database
+## Database
 
 The application database is initialized by scripts in `db/` on first creation of the PostgreSQL data volume. Existing installations use versioned SQL migrations from `db/migrations/`; run them with `bash scripts/migrate-db.sh` after reviewing the SQL and taking a backup.
 
@@ -102,7 +102,7 @@ Run states include `pending`, `running`, `succeeded`, `failed`, `cancelled`, `ne
 
 The application schema uses foreign keys, check constraints, and a unique key on `(run_id, stage, attempt)`. This prevents duplicate attempt numbers within a run, but does not make an entire form submission idempotent.
 
-### Configuration
+## Configuration
 
 1. Copy `.env.example` to `.env`.
 2. Replace every `CHANGE_ME` value with a unique local secret.
@@ -112,7 +112,7 @@ The application schema uses foreign keys, check constraints, and a unique key on
 
 The PostgreSQL passwords are applied when the data volume is initialized. Changing environment values later does not rotate existing database roles automatically. Rotate credentials using an explicit database procedure and update dependent services together.
 
-### Quick Start
+## Quick Start
 
 Requirements:
 - Docker Engine or Docker Desktop with Docker Compose v2.
@@ -137,7 +137,7 @@ The standalone Dispatcher workflow and the Analyst, Reviewer, and smoke-test exp
 
 Open Grafana at [http://localhost:3000](http://localhost:3000). Use the admin password configured in `.env`.
 
-### Operations
+## Operations
 
 Useful commands:
 
@@ -160,13 +160,13 @@ bash scripts/restore-check.sh
 
 See [docs/operations.md](docs/operations.md) and [docs/scripts.md](docs/scripts.md) for the full runbook.
 
-### Backup and Restore
+## Backup and Restore
 
 `bash scripts/backup-db.sh` creates compressed logical dumps of both `orkestra` and `n8n`, validates gzip integrity, and stores them under `backups/` with restrictive local permissions. Retention pruning is disabled by default.
 
 `bash scripts/restore-check.sh` restores the latest dumps into uniquely named temporary databases and compares selected table row counts. This is a useful smoke check, not a complete restore certification: it does not compare every row or prove that encrypted n8n credentials can be decrypted. Preserve the matching `N8N_ENCRYPTION_KEY` with protected recovery material. Never test restore by overwriting the live databases or deleting existing volumes.
 
-### Testing
+## Testing
 
 Run the repository checks locally:
 
@@ -184,7 +184,7 @@ docker compose config --quiet
 
 Remove the temporary `.env` file after Compose validation if it was created solely for the check. GitHub Actions runs lint, JSON/YAML validation, Compose configuration, prompt parity, full-history Gitleaks/PII scans, isolated pre-commit regression tests, and PostgreSQL backup/restore smoke checks. Grafana provisioning/API checks run when the pinned Grafana image is available from its registry; otherwise CI records NOT-RUN. CI intentionally does not start n8n or Ollama and does not validate GPU inference or live n8n workflow execution.
 
-### Security
+## Security
 
 - Compose publishes service ports only on `127.0.0.1`. The Compose network is shared by default and is not an isolated `internal: true` network.
 - `no-new-privileges:true` is enabled. Containers retain image-defined users and capabilities; this is not a complete least-privilege profile.
@@ -196,7 +196,7 @@ Remove the temporary `.env` file after Compose validation if it was created sole
 
 See [docs/security.md](docs/security.md) for threat boundaries and incident handling.
 
-### Limitations
+## Limitations
 
 - Experimental single-host deployment; no HA, horizontal scaling, or production SLOs.
 - No application-level authentication or authorization for the pipeline form.
@@ -209,7 +209,7 @@ See [docs/security.md](docs/security.md) for threat boundaries and incident hand
 - Grafana exposes history-derived views; dedicated queue depth, provider error-rate, and resource metrics are not currently implemented.
 - CI does not start n8n or Ollama, exercise GPU inference, or execute the live n8n workflow. Local model and UI validation remain manual.
 
-### Troubleshooting
+## Troubleshooting
 
 | Symptom | Check |
 |---|---|
@@ -220,25 +220,27 @@ See [docs/security.md](docs/security.md) for threat boundaries and incident hand
 | Workflow changes do not appear | Re-import the export, re-bind credentials, confirm Error Workflow, and publish |
 | Database schema is outdated | Take a backup, inspect pending SQL, then run `bash scripts/migrate-db.sh` |
 
-### License
+## License
 
 MIT. See [LICENSE](LICENSE).
 
 ---
 
-## Русский
+---
+
+<a id="russian"></a>
 
 Orkestra — экспериментальный self-hosted LLM-конвейер для одной машины на базе n8n, Ollama, PostgreSQL и Grafana. Он превращает идею, предложение улучшения, баг-репорт или вопрос в структурированный результат, который последовательно проверяют три LLM-этапа.
 
 > **Статус:** локальная экспериментальная среда, не production-ready. У публичных n8n-форм нет application-level authentication, нет multi-host orchestration и высокой доступности.
 
-### Описание
+## Описание
 
 Конвейер принимает текст, классифицирует его, формирует ответ или план реализации и передаёт результат модели Reviewer. PostgreSQL хранит замаскированный audit trail приложения, Grafana показывает историю.
 
 Агенты — это prompt-and-schema этапы внутри n8n workflow, а не отдельные сервисы или автономные процессы. Ollama обеспечивает локальный inference; платный или облачный LLM-провайдер не требуется.
 
-### Стек
+## Стек
 
 | Компонент | Назначение |
 |---|---|
@@ -252,7 +254,7 @@ Orkestra — экспериментальный self-hosted LLM-конвейер
 
 Версии образов и runtime указаны в таблице Stack выше; модель скачивается отдельно.
 
-### Архитектура
+## Архитектура
 
 Все сервисы работают на одном Docker-хосте. Внутренний трафик проходит через Compose network, опубликованные порты привязаны к loopback.
 
@@ -270,7 +272,7 @@ Orkestra — экспериментальный self-hosted LLM-конвейер
 
 Изображения workflow и dashboard в английском разделе показывают текущую структуру интерфейса. Примеры запусков — исторические записи Grafana, а не обещание одинакового результата для каждого запуска.
 
-### Роли этапов
+## Роли этапов
 
 | Этап | Ответственность | Результат |
 |---|---|---|
@@ -280,7 +282,7 @@ Orkestra — экспериментальный self-hosted LLM-конвейер
 
 Этапы выполняются последовательно на локальной модели. Ollama `think` включается для запросов Analyst, классифицированных как `question` и `idea`. Reviewer не отправляет отклонённый план Analyst автоматически. Вердикт `revise` показывается пользователю и не запускает цикл автоматической переработки.
 
-### Жизненный цикл workflow
+## Жизненный цикл workflow
 
 1. Форма n8n принимает текст. Code node проверяет тип, непустое содержимое и лимит 4 000 символов, затем готовит маскированную audit-версию.
 2. В `pipeline_runs` создаётся запись со статусом `running` и ID выполнения n8n.
@@ -290,7 +292,7 @@ Orkestra — экспериментальный self-hosted LLM-конвейер
 6. Итог сохраняется, а запуск получает статус `succeeded`. Обработанные ошибки агентов записываются как failed attempts.
 7. Отдельный Error Workflow сохраняет очищенные сведения об ошибке. Watchdog очищает старые orphan-записи по безопасным правилам.
 
-### Конфигурация и запуск
+## Конфигурация и запуск
 
 Перед запуском проверьте актуальные переменные в `.env.example` и инструкции в [docs/operations.md](docs/operations.md). Не коммитьте настоящий `.env`, credentials, дампы или персональные данные.
 
@@ -305,7 +307,7 @@ docker compose ps
 
 Ollama требует доступной модели; скачайте её отдельно в соответствии с инструкцией проекта. Состояние сервисов и подробные команды обслуживания описаны в [docs/operations.md](docs/operations.md), описание внутренней логики — в [docs/how-it-works.md](docs/how-it-works.md), термины — в [docs/glossary.md](docs/glossary.md), SQL-скрипты — в [docs/scripts.md](docs/scripts.md).
 
-### Операции, backup и restore
+## Операции, backup и restore
 
 Перед миграцией или обновлением базы сделайте резервную копию. Скрипты обслуживания находятся в `scripts/`; миграции БД выполняются через:
 
@@ -317,11 +319,11 @@ Restore проверяйте на отдельном экземпляре/коп
 
 Не используйте `docker compose down -v` при обычном обслуживании: volumes содержат состояние PostgreSQL, n8n и Ollama.
 
-### Тестирование
+## Тестирование
 
 Запустите локальные проверки из README и workflow CI. CI проверяет код, экспорт workflow, SQL и скрипты, а также выполняет security checks. Он не запускает n8n или Ollama, не выполняет GPU inference и не исполняет живой workflow. Проверка модели и UI остаётся ручной.
 
-### Безопасность
+## Безопасность
 
 - Публичные n8n-формы не имеют application-level authentication: не публикуйте их в недоверенной сети.
 - Порты сервисов должны оставаться на loopback, если отдельно не настроена защищённая точка входа.
@@ -331,7 +333,7 @@ Restore проверяйте на отдельном экземпляре/коп
 - Перед публикацией изменений проверяйте workflow exports и скриншоты.
 - Threat boundaries и порядок реагирования описаны в [docs/security.md](docs/security.md).
 
-### Ограничения
+## Ограничения
 
 - Экспериментальная однохостовая установка без HA, горизонтального масштабирования и production SLO.
 - Нет application-level authentication/authorization для формы pipeline.
@@ -344,7 +346,7 @@ Restore проверяйте на отдельном экземпляре/коп
 - Grafana показывает историю; отдельные метрики глубины очереди, ошибок провайдера и ресурсов пока не реализованы.
 - CI не запускает живые n8n/Ollama workflow и GPU inference.
 
-### Диагностика
+## Диагностика
 
 | Симптом | Проверка |
 |---|---|
@@ -355,6 +357,6 @@ Restore проверяйте на отдельном экземпляре/коп
 | Изменения workflow не появились | Повторный импорт export, привязка credentials, Error Workflow и публикация |
 | Схема БД устарела | Сначала backup, затем проверка SQL и `bash scripts/migrate-db.sh` |
 
-### Лицензия
+## Лицензия
 
 MIT. См. [LICENSE](LICENSE).
