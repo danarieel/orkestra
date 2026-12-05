@@ -36,9 +36,15 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v
 for file in scripts/*.sh .githooks/pre-commit db/*.sh; do bash -n "$file"; done
 bash scripts/check-prompts.sh
 python3 -m src.pii_mask --check-files workflows/*.json .env.example
-cp .env.example .env
+created_env=0
+if [ ! -f .env ]; then
+  cp .env.example .env
+  created_env=1
+fi
+if [ "$created_env" -eq 1 ]; then
+  trap 'rm -f .env' EXIT
+fi
 docker compose config --quiet
-rm -f .env
 ```
 
 Add synthetic fixtures for parser and masking tests. Never use real customer records, tokens, credentials, or database dumps as fixtures.
