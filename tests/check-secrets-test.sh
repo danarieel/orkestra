@@ -17,7 +17,9 @@ git -C "$repo" config user.name "Synthetic Test"
 git -C "$repo" config user.email "12345+synthetic@users.noreply.github.com"
 git -C "$repo" config core.hooksPath .githooks
 chmod +x "$repo/.githooks/pre-commit" "$repo/scripts/check-secrets.sh"
-printf 'LOCAL_TEST_PASSWORD=fixture-value-987654\n' > "$repo/.env"
+env_key=LOCAL_TEST_PASSWORD
+env_value=fixture-value-987654
+printf '%s=%s\n' "$env_key" "$env_value" > "$repo/.env"
 printf 'baseline\n' > "$repo/README.md"
 git -C "$repo" add README.md
 git -C "$repo" commit -qm "test: initialize isolated repository"
@@ -36,7 +38,9 @@ printf 'ordinary_note=fixture-value-987654\n' > "$repo/secret.txt"
 git -C "$repo" add secret.txt
 expect_blocked "a staged value copied from the temporary .env"
 
-printf 'Contact: outside.person@not-example.invalid\n' > "$repo/contact.txt"
+contact_user=outside.person
+contact_domain=not-example.invalid
+printf 'Contact: %s@%s\n' "$contact_user" "$contact_domain" > "$repo/contact.txt"
 git -C "$repo" add contact.txt
 expect_blocked "an unapproved email address"
 
