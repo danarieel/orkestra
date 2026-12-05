@@ -350,8 +350,6 @@ def _check_diff(
                     "current-tree checks remain enforced"
                 )
                 continue
-            if finding.category == "email address" and "A-Z0-9._%+-]+@" in content:
-                continue
             print(f"FAIL: {finding.category} detected in {scope} {path}:{line_number}")
             failures += 1
         for secret in environment_secrets:
