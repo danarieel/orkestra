@@ -163,10 +163,10 @@ def scan_text(
                 digits = re.sub(r"\D", "", match.group(0))
                 if not 9 <= len(digits) <= 15:
                     continue
-                    if not re.search(r"[+() \\t.-]", match.group(0)):
-                        context = value[max(0, match.start() - 24):match.start()]
-                        if not re.search(r"\\b(?:phone|mobile|tel|telephone)\\s*[:=]\\s*$", context, re.IGNORECASE):
-                            continue
+                if not re.search(r"[+() \t.-]", match.group(0)):
+                    context = value[max(0, match.start() - 24):match.start()]
+                    if not re.search(r"\b(?:phone|mobile|tel|telephone)\s*[:=]\s*$", context, re.IGNORECASE):
+                        continue
             line_number = value.count("\n", 0, match.start()) + 1
             findings.append(Finding(category, line_number))
 
