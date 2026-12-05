@@ -53,6 +53,14 @@ The Compose stack contains four services: `postgres`, `ollama`, `n8n`, and `graf
 
 ![Grafana dashboard](docs/img/grafana-dashboard.png)
 
+### Historical run examples
+
+| Successful run (127) | Failed run (130) | Successful run (133) |
+|---|---|---|
+| ![Successful run 127](docs/img/run-127-ok.png) | ![Failed run 130](docs/img/run-130_failed.png) | ![Successful run 133](docs/img/run-133_ok.png) |
+
+These screenshots show historical Grafana records, not guaranteed outcomes for every execution.
+
 ## Agent Roles
 
 | Stage | Responsibility | Output |
