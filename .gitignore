@@ -28,8 +28,15 @@ backups/
 *.sqlite3
 *.db
 *.pem
+*.key
 *.p12
 *.pfx
+*.ppk
+*.tar
+*.tar.gz
+*.zip
+.envrc
+.secrets
 
 # Python (for future helper scripts)
 __pycache__/
