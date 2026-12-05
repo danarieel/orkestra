@@ -183,6 +183,16 @@ class RepositoryIntegrityTests(unittest.TestCase):
         nodes = {node["name"]: node for node in workflow["nodes"]}
         self.assertEqual(nodes["Log dispatcher failed"]["parameters"]["columns"]["value"]["stage"], 1)
 
+    def test_pipeline_failure_summary_uses_only_sanitized_agent_task_error(self) -> None:
+        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        error_value = nodes["Finish run failed"]["parameters"]["columns"]["value"]["error"]
+        self.assertEqual(
+            error_value,
+            "Agent execution failed. See the sanitized agent task record for details.",
+        )
+        self.assertNotIn("$json.error", error_value)
+
     def test_watchdog_timeout_covers_configured_pipeline_request_budget(self) -> None:
         workflow = json.loads((WORKFLOWS / "watchdog.json").read_text(encoding="utf-8"))
         query = next(
