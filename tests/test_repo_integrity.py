@@ -99,6 +99,32 @@ class RepositoryIntegrityTests(unittest.TestCase):
             self.assertIn("дашборд проекта", prompt)
             self.assertNotIn("дашбордов пока нет", prompt)
 
+    def test_dispatcher_failure_uses_the_same_stage_as_dispatcher_success(self) -> None:
+        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        success_stage = nodes["Log dispatcher"]["parameters"]["columns"]["value"]["stage"]
+        failed_stage = nodes["Log dispatcher failed"]["parameters"]["columns"]["value"]["stage"]
+        self.assertEqual(success_stage, 1)
+        self.assertEqual(failed_stage, success_stage)
+
+    def test_watchdog_timeout_exceeds_the_pipeline_request_budget(self) -> None:
+        workflow = json.loads((WORKFLOWS / "watchdog.json").read_text(encoding="utf-8"))
+        query = next(
+            node["parameters"]["query"]
+            for node in workflow["nodes"]
+            if node.get("name") == "Close stale runs"
+        )
+        self.assertIn("interval '35 minutes'", query)
+        self.assertIn("within 35 minutes", query)
+
+    def test_workflow_export_is_staged_and_does_not_prune_by_default(self) -> None:
+        script = (ROOT / "scripts" / "export-workflows.sh").read_text(encoding="utf-8")
+        self.assertIn("PRUNE_STALE", script)
+        self.assertIn("workflow filename collision", script)
+        self.assertIn("mktemp -d workflows/.export.", script)
+        self.assertNotIn("rm -f workflows/*.json", script)
+        self.assertIn("remote_file=", script)
+
     def test_example_environment_contains_only_placeholders_for_secrets(self) -> None:
         env_example = (ROOT / ".env.example").read_text(encoding="utf-8")
         for line in env_example.splitlines():
