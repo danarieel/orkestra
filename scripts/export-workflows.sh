@@ -13,7 +13,7 @@ for command in docker jq; do
 done
 
 tmp=$(mktemp -d)
-remote_file="/tmp/orkestra-workflows-$(date +%s)-$.json"
+remote_file="/tmp/orkestra-workflows-$(date +%s)-${BASHPID}.json"
 stage=""
 cleanup() {
   docker compose exec -T n8n rm -f "$remote_file" >/dev/null 2>&1 || true
