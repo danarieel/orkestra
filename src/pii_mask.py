@@ -109,7 +109,7 @@ HISTORICAL_PII_WARNINGS = {
 FORBIDDEN_PATH_PARTS = ("backups/", "data/", "private/")
 FORBIDDEN_SUFFIXES = (
     ".dump", ".sql.gz", ".sqlite", ".sqlite3", ".db", ".pem", ".key",
-    ".p12", ".pfx", ".ppk", ".tar", ".tar.gz", ".zip",
+    ".p12", ".pfx", ".ppk", ".tar", ".tar.gz", ".zip", ".bak", ".backup",
 )
 
 
@@ -252,17 +252,54 @@ def _environment_secrets() -> list[str]:
 def _is_forbidden_path(path: str) -> bool:
     """Identify local secret and data artifacts by path."""
     normalized = path.replace("\\", "/")
+    path_parts = normalized.split("/")
+    contains_environment_file = any(
+        part in {".env", ".envrc", ".secrets"}
+        or (part.startswith(".env.") and part != ".env.example")
+        for part in path_parts
+    )
+    filename = path_parts[-1].lower()
+    contains_log_file = filename.endswith(".log") or bool(
+        re.search(r"\.log\.\d+(?:\.gz)?$", filename)
+    )
     return (
-        normalized in {".env", ".envrc", ".secrets"}
-        or (normalized.startswith(".env.") and normalized != ".env.example")
+        contains_environment_file
+        or contains_log_file
         or any(part in normalized for part in FORBIDDEN_PATH_PARTS)
         or normalized.endswith(FORBIDDEN_SUFFIXES)
         or (
             normalized.endswith(".sql")
             and not normalized.startswith("db/")
-            and normalized.rsplit("/", 1)[-1] != "01-schema.sql"
+            and filename != "01-schema.sql"
         )
     )
+
+
+def _forbidden_paths(
+    diff: str, changed_paths: Iterable[str] = ()
+) -> set[str]:
+    """Find forbidden paths, including binary files without unified diff headers."""
+    paths = set(changed_paths)
+    for line in diff.splitlines():
+        if line.startswith("+++ b/"):
+            paths.add(line[6:])
+    return {path for path in paths if _is_forbidden_path(path)}
+
+
+def _git_changed_paths(command: list[str]) -> list[str]:
+    """Read changed Git paths as NUL-delimited names, including binary files."""
+    result = subprocess.run(
+        command,
+        check=False,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError("Unable to read changed Git paths")
+    return [
+        path.decode("utf-8", errors="surrogateescape")
+        for path in result.stdout.split(b"\0")
+        if path
+    ]
 
 
 def _is_historical_warning(path: str, category: str, line_number: int) -> bool:
@@ -271,19 +308,19 @@ def _is_historical_warning(path: str, category: str, line_number: int) -> bool:
     return line_number in allowed_lines
 
 
-def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
+def _check_diff(
+    diff: str,
+    scope: str,
+    include_environment: bool,
+    changed_paths: Iterable[str] = (),
+) -> int:
     """Scan a Git patch while emitting only redacted finding metadata."""
     if not diff:
         print(f"No {scope} changes.")
         return 0
 
     failures = 0
-    forbidden_paths: set[str] = set()
-    for line in diff.splitlines():
-        if line.startswith("+++ b/"):
-            path = line[6:]
-            if _is_forbidden_path(path):
-                forbidden_paths.add(path)
+    forbidden_paths = _forbidden_paths(diff, changed_paths)
 
     for path in sorted(forbidden_paths):
         print(f"FAIL: prohibited local-data file in {scope}: {path}")
@@ -330,7 +367,12 @@ def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
 
 def check_staged_changes() -> int:
     """Reject secrets, PII, and local-data files in staged additions."""
-    return _check_diff(_staged_diff(), "staged", include_environment=True)
+    paths = _git_changed_paths(
+        ["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMRT"]
+    )
+    return _check_diff(
+        _staged_diff(), "staged", include_environment=True, changed_paths=paths
+    )
 
 
 def check_git_history() -> int:
@@ -353,7 +395,12 @@ def check_git_history() -> int:
     )
     if result.returncode != 0:
         raise RuntimeError("Unable to read Git history")
-    return _check_diff(result.stdout, "Git history", include_environment=False)
+    paths = _git_changed_paths(
+        ["git", "log", "--all", "--name-only", "--format=", "-z"]
+    )
+    return _check_diff(
+        result.stdout, "Git history", include_environment=False, changed_paths=paths
+    )
 
 
 def check_files(paths: list[str]) -> int:

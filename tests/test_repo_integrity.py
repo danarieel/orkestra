@@ -10,6 +10,7 @@ from src.pii_mask import (
     _added_lines,
     _is_forbidden_path,
     _is_historical_warning,
+    _forbidden_paths,
     mask_sensitive_text,
     scan_text,
 )
@@ -296,6 +297,14 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn("-d n8n", postgres)
         self.assertIn("start_period: 30s", postgres)
 
+    def test_compose_services_disable_privilege_escalation(self) -> None:
+        compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        for service in ("postgres", "ollama", "n8n", "grafana"):
+            block = compose.split(f"  {service}:\n", 1)[1]
+            block = block.split("\n\n  ", 1)[0]
+            with self.subTest(service=service):
+                self.assertIn('security_opt: ["no-new-privileges:true"]', block)
+
     def test_compose_images_are_pinned_and_ports_are_loopback_only(self) -> None:
         compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
         images = re.findall(r"^\s*image:\s*([^\s#]+)", compose, flags=re.MULTILINE)
@@ -474,17 +483,41 @@ class RepositoryIntegrityTests(unittest.TestCase):
             _is_historical_warning("tests/test_pii_mask.py", "email address", 84)
         )
 
+    def test_binary_diff_paths_are_checked_without_unified_headers(self) -> None:
+        binary_diff = (
+            "diff --git a/backups/private.sql.gz b/backups/private.sql.gz\n"
+            "new file mode 100644\n"
+            "Binary files /dev/null and b/backups/private.sql.gz differ\n"
+        )
+        self.assertEqual(
+            _forbidden_paths(binary_diff, ["backups/private.sql.gz"]),
+            {"backups/private.sql.gz"},
+        )
+        self.assertEqual(
+            _forbidden_paths(binary_diff, ["nested/.env.production"]),
+            {"nested/.env.production"},
+        )
+
     def test_local_secret_and_dump_paths_are_forbidden(self) -> None:
         for path in (
             ".env",
             ".env.production",
+            "nested/.env",
+            "nested/.env.production",
+            "nested/.envrc",
+            "nested/.secrets",
             "backups/db.sql.gz",
+            "backups/database.backup",
+            "data/old.bak",
+            "logs/app.log",
+            "logs/app.log.1",
             "private/notes.md",
             "data/state.db",
         ):
             with self.subTest(path=path):
                 self.assertTrue(_is_forbidden_path(path))
         self.assertFalse(_is_forbidden_path(".env.example"))
+        self.assertFalse(_is_forbidden_path("nested/.env.example"))
         self.assertFalse(_is_forbidden_path("db/01-schema.sql"))
 
 

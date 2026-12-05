@@ -2,6 +2,7 @@ name: orkestra
 
 services:
   postgres:
+    security_opt: ["no-new-privileges:true"]
     image: postgres:17.11-alpine
     restart: unless-stopped
     environment:
@@ -22,6 +23,7 @@ services:
       start_period: 30s
 
   ollama:
+    security_opt: ["no-new-privileges:true"]
     image: ollama/ollama:0.40.21
     restart: unless-stopped
     environment:
@@ -53,6 +55,7 @@ services:
       start_period: 60s
 
   n8n:
+    security_opt: ["no-new-privileges:true"]
     image: n8nio/n8n:2.50.7
     restart: unless-stopped
     depends_on:
@@ -100,6 +103,7 @@ services:
       - "127.0.0.1:5678:5678"
 
   grafana:
+    security_opt: ["no-new-privileges:true"]
     image: grafana/grafana-oss:13.3.2
     restart: unless-stopped
     depends_on:
