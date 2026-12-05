@@ -283,7 +283,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
 
         for markdown_file in markdown_files:
             content = markdown_file.read_text(encoding="utf-8")
-            for match in re.finditer(r"!?\\[[^\\]]*\\]\\(([^)]+)\\)", content):
+            for match in re.finditer(r"!?\[[^\]]*\]\(([^)]+)\)", content):
                 target = match.group(1).strip().split(maxsplit=1)[0].strip("<>")
                 parsed = urlsplit(target)
                 if parsed.scheme or parsed.netloc or not parsed.path:
