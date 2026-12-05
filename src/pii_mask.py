@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import re
 import subprocess
 import sys
@@ -79,6 +80,12 @@ SENSITIVE_ASSIGNMENT = re.compile(
     """
 )
 
+DOCUMENTATION_NETWORKS = (
+    ipaddress.ip_network("192.0.2.0/24"),
+    ipaddress.ip_network("198.51.100.0/24"),
+    ipaddress.ip_network("203.0.113.0/24"),
+)
+
 FORBIDDEN_PATH_PARTS = ("backups/", "data/", "private/")
 FORBIDDEN_SUFFIXES = (
     ".dump", ".sql.gz", ".sqlite", ".sqlite3", ".db", ".pem", ".key",
@@ -91,7 +98,7 @@ def mask_sensitive_text(value: str) -> str:
     masked = SENSITIVE_ASSIGNMENT.sub(
         lambda match: (
             match.group(0)
-            if match.group(3).startswith("CHANGE_ME")
+            if match.group(3).startswith(("CHANGE_ME", "$"))
             else f"{match.group(1)}{match.group(2)}[REDACTED_SECRET]"
         ),
         value,
@@ -116,8 +123,10 @@ def scan_text(value: str, ignored_categories: frozenset[str] = frozenset()) -> l
         if category in ignored_categories:
             continue
         for match in pattern.finditer(value):
-            if category == "IPv4 address" and match.group(0) in {"127.0.0.1", "0.0.0.0"}:
-                continue
+            if category == "IPv4 address":
+                address = ipaddress.ip_address(match.group(0))
+                if address.is_loopback or address.is_unspecified or any(address in network for network in DOCUMENTATION_NETWORKS):
+                    continue
             if category == "phone number":
                 digits = re.sub(r"\D", "", match.group(0))
                 if not 9 <= len(digits) <= 15:
@@ -126,7 +135,8 @@ def scan_text(value: str, ignored_categories: frozenset[str] = frozenset()) -> l
             findings.append(Finding(category, line_number))
 
     for match in SENSITIVE_ASSIGNMENT.finditer(value):
-        if match.group(3).startswith("CHANGE_ME"):
+        secret_value = match.group(3).strip()
+        if secret_value.startswith(("CHANGE_ME", "synthetic-", "SYNTHETIC", "$")):
             continue
         line_number = value.count("\n", 0, match.start()) + 1
         findings.append(Finding("secret assignment", line_number))
