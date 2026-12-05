@@ -136,7 +136,7 @@ jobs:
         run: |
           set -euo pipefail
           report="$RUNNER_TEMP/gitleaks-report.json"
-          "$RUNNER_TEMP/gitleaks" detect --source . --log-opts=--all \
+          "$RUNNER_TEMP/gitleaks" detect --source . --config .gitleaks.toml --log-opts=--all \
             --redact --report-format json --report-path "$report" --exit-code 0
           findings=$(jq 'length' "$report")
           echo "findings=$findings" >> "$GITHUB_OUTPUT"
