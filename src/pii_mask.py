@@ -103,6 +103,7 @@ HISTORICAL_PII_WARNINGS = {
     "workflows/dispatcher-v0.json": {"email address": frozenset({272})},
     "workflows/pipeline-v0.json": {"email address": frozenset({1527})},
     "workflows/smoke-test.json": {"email address": frozenset({231})},
+    "tests/test_pii_mask.py": {"email address": frozenset({83})},
 }
 
 FORBIDDEN_PATH_PARTS = ("backups/", "data/", "private/")
