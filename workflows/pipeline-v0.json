@@ -17,21 +17,16 @@
       "main": [
         [
           {
-            "index": 0,
-            "node": "Reviewer fields",
-            "type": "main"
-          },
-          {
-            "index": 0,
-            "node": "Log analyst",
-            "type": "main"
+            "node": "Mask analyst audit",
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
-            "index": 0,
-            "node": "Log analyst failed",
-            "type": "main"
+            "node": "Mask analyst failure",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -40,21 +35,16 @@
       "main": [
         [
           {
-            "index": 0,
-            "node": "Log reviewer",
-            "type": "main"
-          },
-          {
-            "index": 0,
-            "node": "Compose result",
-            "type": "main"
+            "node": "Mask reviewer audit",
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
-            "index": 0,
-            "node": "Log reviewer failed",
-            "type": "main"
+            "node": "Mask reviewer failure",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -129,16 +119,16 @@
       "main": [
         [
           {
-            "index": 0,
             "node": "Check Analyst",
-            "type": "main"
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
-            "index": 0,
-            "node": "Log analyst failed",
-            "type": "main"
+            "node": "Mask analyst failure",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -154,7 +144,7 @@
         ],
         [
           {
-            "node": "Log dispatcher failed",
+            "node": "Mask dispatcher failure",
             "type": "main",
             "index": 0
           }
@@ -165,16 +155,16 @@
       "main": [
         [
           {
-            "index": 0,
             "node": "Check Reviewer",
-            "type": "main"
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
-            "index": 0,
-            "node": "Log reviewer failed",
-            "type": "main"
+            "node": "Mask reviewer failure",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -234,9 +224,9 @@
       "main": [
         [
           {
-            "index": 0,
-            "node": "Create run",
-            "type": "main"
+            "node": "Mask input",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -272,6 +262,35 @@
       "main": [
         [
           {
+            "node": "Mask dispatcher audit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mask dispatcher failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask input": {
+      "main": [
+        [
+          {
+            "node": "Create run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask dispatcher audit": {
+      "main": [
+        [
+          {
             "node": "Edit Fields",
             "type": "main",
             "index": 0
@@ -281,10 +300,68 @@
             "type": "main",
             "index": 0
           }
-        ],
+        ]
+      ]
+    },
+    "Mask analyst audit": {
+      "main": [
+        [
+          {
+            "node": "Reviewer fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask reviewer audit": {
+      "main": [
+        [
+          {
+            "node": "Log reviewer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Compose result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask dispatcher failure": {
+      "main": [
         [
           {
             "node": "Log dispatcher failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask analyst failure": {
+      "main": [
+        [
+          {
+            "node": "Log analyst failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask reviewer failure": {
+      "main": [
+        [
+          {
+            "node": "Log reviewer failed",
             "type": "main",
             "index": 0
           }
@@ -564,8 +641,8 @@
             "attempt": 1,
             "completion_tokens": "={{ $('HTTP to Dispatcher').item.json.eval_count }}",
             "duration_ms": "={{ Math.round($('HTTP to Dispatcher').item.json.total_duration / 1000000) }}",
-            "input": "={{ { thought: $('On form submission').item.json.thought } }}",
-            "output": "={{ JSON.parse($('HTTP to Dispatcher').item.json.message.content) }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought } }}",
+            "output": "={{ $('Mask dispatcher audit').item.json.audit_payload.dispatcher }}",
             "prompt_tokens": "={{ $('HTTP to Dispatcher').item.json.prompt_eval_count }}",
             "run_id": "={{ $('Create run').item.json.id }}",
             "stage": 1,
@@ -709,7 +786,7 @@
             }
           ],
           "value": {
-            "input": "={{ { thought: $('On form submission').item.json.thought, source: 'manual' } }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought, source: 'manual' } }}",
             "n8n_execution_id": "={{ $execution.id }}",
             "pipeline_name": "pipeline",
             "started_at": "={{ $now }}",
@@ -902,8 +979,8 @@
             "attempt": 1,
             "completion_tokens": "={{ $('HTTP to Analyst').item.json.eval_count }}",
             "duration_ms": "={{ Math.round($('HTTP to Analyst').item.json.total_duration / 1000000) }}",
-            "input": "={{ $('Edit Fields').item.json }}",
-            "output": "={{ JSON.parse($('HTTP to Analyst').item.json.message.content) }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought, type: $('Edit Fields').item.json.type, summary: $('Mask dispatcher audit').item.json.audit_payload.dispatcher.summary } }}",
+            "output": "={{ $('Mask analyst audit').item.json.audit_payload.analyst }}",
             "prompt_tokens": "={{ $('HTTP to Analyst').item.json.prompt_eval_count }}",
             "run_id": "={{ $('Create run').item.json.id }}",
             "stage": 2,
@@ -1049,7 +1126,7 @@
           "value": {
             "finished_at": "={{ $now }}",
             "id": "={{ $('Create run').item.json.id }}",
-            "result": "={{ { plan: $('Check Analyst').item.json.analyst, review: $('Check Reviewer').item.json.reviewer } }}",
+            "result": "={{ { plan: $('Mask analyst audit').item.json.audit_payload.analyst, review: $('Mask reviewer audit').item.json.audit_payload.reviewer } }}",
             "status": "succeeded"
           }
         },
@@ -1193,7 +1270,7 @@
           "value": {
             "finished_at": "={{ $now }}",
             "id": "={{ $('Create run').item.json.id }}",
-            "result": "={{ $('Check Dispatcher').item.json.dispatcher }}",
+            "result": "={{ $('Mask dispatcher audit').item.json.audit_payload.dispatcher }}",
             "status": "={{ $('Edit Fields').item.json.needs_clarification === true ? 'needs_input' : 'skipped' }}"
           }
         },
@@ -1555,8 +1632,8 @@
             "attempt": 1,
             "completion_tokens": "={{ $('HTTP to Reviewer').item.json.eval_count }}",
             "duration_ms": "={{ Math.round($('HTTP to Reviewer').item.json.total_duration / 1000000) }}",
-            "input": "={{ $('Reviewer fields').item.json }}",
-            "output": "={{ JSON.parse($('HTTP to Reviewer').item.json.message.content) }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought, type: $('Edit Fields').item.json.type, summary: $('Mask dispatcher audit').item.json.audit_payload.dispatcher.summary, needs_clarification: $('Edit Fields').item.json.needs_clarification, plan: $('Mask analyst audit').item.json.audit_payload.analyst } }}",
+            "output": "={{ $('Mask reviewer audit').item.json.audit_payload.reviewer }}",
             "prompt_tokens": "={{ $('HTTP to Reviewer').item.json.prompt_eval_count }}",
             "run_id": "={{ $('Create run').item.json.id }}",
             "stage": 3,
@@ -1939,9 +2016,9 @@
           "value": {
             "agent_id": 3,
             "attempt": 1,
-            "error": "={{ typeof $json.error === 'string' ? $json.error : ($json.error?.message ?? JSON.stringify($json.error ?? 'unknown')) }}",
+            "error": "={{ typeof $('Mask reviewer failure').item.json.audit_payload.error === 'string' ? $('Mask reviewer failure').item.json.audit_payload.error : ($('Mask reviewer failure').item.json.audit_payload.error?.message ?? JSON.stringify($('Mask reviewer failure').item.json.audit_payload.error ?? 'unknown')) }}",
             "finished_at": "={{ $now }}",
-            "input": "={{ $('Reviewer fields').item.json }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought, type: $('Edit Fields').item.json.type, summary: $('Mask dispatcher audit').item.json.audit_payload.dispatcher.summary, plan: $('Mask analyst audit').item.json.audit_payload.analyst } }}",
             "run_id": "={{ $('Create run').item.json.id }}",
             "stage": 3,
             "status": "failed"
@@ -2131,9 +2208,9 @@
           "value": {
             "agent_id": 2,
             "attempt": 1,
-            "error": "={{ typeof $json.error === 'string' ? $json.error : ($json.error?.message ?? JSON.stringify($json.error ?? 'unknown')) }}",
+            "error": "={{ typeof $('Mask analyst failure').item.json.audit_payload.error === 'string' ? $('Mask analyst failure').item.json.audit_payload.error : ($('Mask analyst failure').item.json.audit_payload.error?.message ?? JSON.stringify($('Mask analyst failure').item.json.audit_payload.error ?? 'unknown')) }}",
             "finished_at": "={{ $now }}",
-            "input": "={{ { thought: $('Edit Fields').item.json.thought, type: $('Edit Fields').item.json.type } }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought, type: $('Edit Fields').item.json.type } }}",
             "run_id": "={{ $('Create run').item.json.id }}",
             "stage": 2,
             "status": "failed"
@@ -2323,9 +2400,9 @@
           "value": {
             "agent_id": 1,
             "attempt": 1,
-            "error": "={{ typeof $json.error === 'string' ? $json.error : ($json.error?.message ?? JSON.stringify($json.error ?? 'unknown')) }}",
+            "error": "={{ typeof $('Mask dispatcher failure').item.json.audit_payload.error === 'string' ? $('Mask dispatcher failure').item.json.audit_payload.error : ($('Mask dispatcher failure').item.json.audit_payload.error?.message ?? JSON.stringify($('Mask dispatcher failure').item.json.audit_payload.error ?? 'unknown')) }}",
             "finished_at": "={{ $now }}",
-            "input": "={{ { thought: $('On form submission').item.json.thought } }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought } }}",
             "run_id": "={{ $('Create run').item.json.id }}",
             "stage": 1,
             "status": "failed"
@@ -2394,6 +2471,104 @@
       "parameters": {
         "mode": "runOnceForEachItem",
         "jsCode": "const response = $json;\nif (response.done_reason !== 'stop' || !response.message || typeof response.message.content !== 'string') {\n  throw new Error('Incomplete Dispatcher response: done_reason=' + response.done_reason);\n}\n\nlet result;\ntry {\n  result = JSON.parse(response.message.content);\n} catch (error) {\n  throw new Error('Invalid Dispatcher JSON: ' + error.message);\n}\n\nconst invalid = (message) => { throw new Error('Invalid Dispatcher output: ' + message); };\nconst allowedTypes = ['idea', 'improvement', 'bug', 'question', 'other'];\n\nif (!result || !allowedTypes.includes(result.type)) invalid('unknown type');\nif (typeof result.summary !== 'string' || !result.summary.trim()) invalid('summary is empty');\nif (result.summary.length > 500) invalid('summary exceeds 500 characters');\nif (typeof result.needs_clarification !== 'boolean') invalid('needs_clarification must be boolean');\n\nresponse.dispatcher = result;\nreturn response;"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000001",
+      "name": "Mask input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1472,
+        -304
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?(?:\\(?\\d{2,4}\\)?[\\s.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000002",
+      "name": "Mask dispatcher audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1168,
+        -304
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?(?:\\(?\\d{2,4}\\)?[\\s.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000003",
+      "name": "Mask analyst audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        -304
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?(?:\\(?\\d{2,4}\\)?[\\s.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000004",
+      "name": "Mask reviewer audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        -304
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?(?:\\(?\\d{2,4}\\)?[\\s.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000005",
+      "name": "Mask dispatcher failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1392,
+        -96
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?(?:\\(?\\d{2,4}\\)?[\\s.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000006",
+      "name": "Mask analyst failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        -80
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?(?:\\(?\\d{2,4}\\)?[\\s.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000007",
+      "name": "Mask reviewer failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -64
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?(?:\\(?\\d{2,4}\\)?[\\s.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
       }
     }
   ],
