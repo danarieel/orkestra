@@ -6,10 +6,20 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from src.pii_mask import _added_lines, _is_forbidden_path, mask_sensitive_text, scan_text
+from src.pii_mask import (
+    _added_lines,
+    _is_forbidden_path,
+    mask_sensitive_text,
+    scan_text,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / "workflows"
+
+
+def load_json(path: Path) -> dict:
+    """Load a UTF-8 JSON file from the repository."""
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 class RepositoryIntegrityTests(unittest.TestCase):
@@ -28,17 +38,23 @@ class RepositoryIntegrityTests(unittest.TestCase):
                 ids = [node.get("id") for node in nodes]
                 self.assertTrue(all(names), f"{path.name}: node without a name")
                 self.assertTrue(all(ids), f"{path.name}: node without an id")
-                self.assertEqual(len(names), len(set(names)), f"{path.name}: duplicate names")
+                self.assertEqual(
+                    len(names), len(set(names)), f"{path.name}: duplicate names"
+                )
                 self.assertEqual(len(ids), len(set(ids)), f"{path.name}: duplicate ids")
 
                 known_names = set(names)
                 for node in nodes:
                     if node.get("type") == "n8n-nodes-base.code":
                         code = node.get("parameters", {}).get("jsCode", "")
-                        self.assertTrue(code.strip(), f"{path.name}: empty Code node {node['name']}")
+                        self.assertTrue(
+                            code.strip(), f"{path.name}: empty Code node {node['name']}"
+                        )
 
                 for source, outputs in workflow["connections"].items():
-                    self.assertIn(source, known_names, f"{path.name}: unknown source {source}")
+                    self.assertIn(
+                        source, known_names, f"{path.name}: unknown source {source}"
+                    )
                     for groups in outputs.values():
                         for group in groups:
                             for target in group:
@@ -55,25 +71,32 @@ class RepositoryIntegrityTests(unittest.TestCase):
                 self.assertIs(workflow.get("active"), True)
 
     def test_prompt_sources_match_embedded_code_nodes(self) -> None:
-        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        workflow = load_json(WORKFLOWS / "pipeline-v0.json")
         nodes = {node["name"]: node for node in workflow["nodes"]}
         analyst = (ROOT / "prompts" / "analyst-prompt.js").read_text(encoding="utf-8")
         reviewer = (ROOT / "prompts" / "reviewer-prompt.js").read_text(encoding="utf-8")
         self.assertEqual(nodes["Analyst prompt"]["parameters"]["jsCode"], analyst)
         self.assertEqual(nodes["Reviewer prompt"]["parameters"]["jsCode"], reviewer)
 
-        reviewer_workflow = json.loads((WORKFLOWS / "reviewer-v0.json").read_text(encoding="utf-8"))
-        reviewer_node = next(node for node in reviewer_workflow["nodes"] if node["name"] == "Reviewer input")
+        reviewer_workflow = load_json(WORKFLOWS / "reviewer-v0.json")
+        reviewer_node = next(
+            node
+            for node in reviewer_workflow["nodes"]
+            if node["name"] == "Reviewer input"
+        )
         self.assertEqual(reviewer_node["parameters"]["jsCode"], reviewer)
 
     def test_dispatcher_fields_are_mapped_without_invalid_leading_equals(self) -> None:
-        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        workflow = load_json(WORKFLOWS / "pipeline-v0.json")
         nodes = {node["name"]: node for node in workflow["nodes"]}
         assignments = nodes["Edit Fields"]["parameters"]["assignments"]["assignments"]
         names = {item["name"] for item in assignments}
         self.assertTrue({"thought", "type", "summary", "needs_clarification"} <= names)
         self.assertFalse(any(name.startswith("=") for name in names))
-        self.assertIn("Invalid Dispatcher output", nodes["Check Dispatcher"]["parameters"]["jsCode"])
+        self.assertIn(
+            "Invalid Dispatcher output",
+            nodes["Check Dispatcher"]["parameters"]["jsCode"],
+        )
         self.assertEqual(
             workflow["connections"]["HTTP to Dispatcher"]["main"][0][0]["node"],
             "Check Dispatcher",
@@ -84,16 +107,20 @@ class RepositoryIntegrityTests(unittest.TestCase):
         )
 
     def test_analyst_and_reviewer_outputs_have_runtime_validation(self) -> None:
-        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        workflow = load_json(WORKFLOWS / "pipeline-v0.json")
         nodes = {node["name"]: node for node in workflow["nodes"]}
-        self.assertIn("Invalid Analyst output", nodes["Check Analyst"]["parameters"]["jsCode"])
-        self.assertIn("Invalid Reviewer output", nodes["Check Reviewer"]["parameters"]["jsCode"])
+        self.assertIn(
+            "Invalid Analyst output", nodes["Check Analyst"]["parameters"]["jsCode"]
+        )
+        self.assertIn(
+            "Invalid Reviewer output", nodes["Check Reviewer"]["parameters"]["jsCode"]
+        )
         self.assertEqual(nodes["Check Analyst"].get("onError"), "continueErrorOutput")
         self.assertEqual(nodes["Check Reviewer"].get("onError"), "continueErrorOutput")
 
     def test_audit_masker_is_embedded_in_all_database_write_paths(self) -> None:
         helper = (ROOT / "prompts" / "audit-mask.js").read_text(encoding="utf-8")
-        pipeline = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        pipeline = load_json(WORKFLOWS / "pipeline-v0.json")
         pipeline_nodes = {node["name"]: node for node in pipeline["nodes"]}
         mask_nodes = (
             "Mask input",
@@ -117,7 +144,10 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn("4000", helper)
         self.assertIn("Form input is empty", helper)
         self.assertIn("Form input must be a string", helper)
-        self.assertIn("Mask input", pipeline_nodes["HTTP to Dispatcher"]["parameters"]["jsonBody"])
+        self.assertIn(
+            "Mask input",
+            pipeline_nodes["HTTP to Dispatcher"]["parameters"]["jsonBody"],
+        )
         thought_assignment = next(
             item
             for item in pipeline_nodes["Edit Fields"]["parameters"]["assignments"]["assignments"]
@@ -131,22 +161,26 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn("Mask input", values["Log analyst failed"]["input"])
         self.assertIn("Mask input", values["Log reviewer failed"]["input"])
 
-        error_workflow = json.loads((WORKFLOWS / "error-handler.json").read_text(encoding="utf-8"))
+        error_workflow = load_json(WORKFLOWS / "error-handler.json")
         error_nodes = {node["name"]: node for node in error_workflow["nodes"]}
         self.assertEqual(error_nodes["Mask error"]["parameters"]["jsCode"], helper)
-        self.assertIn("audit_payload", error_nodes["Mark run failed"]["parameters"]["columns"]["value"]["error"])
+        self.assertIn(
+            "audit_payload",
+            error_nodes["Mark run failed"]["parameters"]["columns"]["value"]["error"],
+        )
 
     def test_agent_schemas_and_runtime_validators_enforce_size_limits(self) -> None:
-        analyst_schema = json.loads((ROOT / "prompts" / "analyst.schema.json").read_text(encoding="utf-8"))
-        reviewer_schema = json.loads((ROOT / "prompts" / "reviewer.schema.json").read_text(encoding="utf-8"))
+        analyst_schema = load_json(ROOT / "prompts" / "analyst.schema.json")
+        reviewer_schema = load_json(ROOT / "prompts" / "reviewer.schema.json")
         self.assertIs(analyst_schema["additionalProperties"], False)
         self.assertEqual(analyst_schema["properties"]["rationale"]["maxLength"], 1500)
         self.assertEqual(analyst_schema["properties"]["answer"]["maxLength"], 3000)
         self.assertIs(reviewer_schema["additionalProperties"], False)
         self.assertEqual(reviewer_schema["properties"]["summary"]["maxLength"], 1000)
-        self.assertEqual(reviewer_schema["properties"]["issues"]["items"]["properties"]["detail"]["maxLength"], 1000)
+        detail_schema = reviewer_schema["properties"]["issues"]["items"]["properties"]["detail"]
+        self.assertEqual(detail_schema["maxLength"], 1000)
 
-        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        workflow = load_json(WORKFLOWS / "pipeline-v0.json")
         nodes = {node["name"]: node for node in workflow["nodes"]}
         self.assertIn("unexpected field", nodes["Check Dispatcher"]["parameters"]["jsCode"])
         self.assertIn("1500", nodes["Check Analyst"]["parameters"]["jsCode"])
@@ -156,7 +190,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
     def test_active_standalone_dispatcher_masks_and_validates_persisted_data(self) -> None:
         helper = (ROOT / "prompts" / "audit-mask.js").read_text(encoding="utf-8")
         validator = (ROOT / "prompts" / "dispatcher-validate.js").read_text(encoding="utf-8")
-        workflow = json.loads((WORKFLOWS / "dispatcher-v0.json").read_text(encoding="utf-8"))
+        workflow = load_json(WORKFLOWS / "dispatcher-v0.json")
         nodes = {node["name"]: node for node in workflow["nodes"]}
         self.assertEqual(nodes["Mask input"]["parameters"]["jsCode"], helper)
         self.assertEqual(nodes["Mask dispatcher audit"]["parameters"]["jsCode"], helper)
@@ -179,12 +213,13 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn("$execution.id", insert["value"]["n8n_execution_id"])
 
     def test_dispatcher_failure_uses_stage_one(self) -> None:
-        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        workflow = load_json(WORKFLOWS / "pipeline-v0.json")
         nodes = {node["name"]: node for node in workflow["nodes"]}
-        self.assertEqual(nodes["Log dispatcher failed"]["parameters"]["columns"]["value"]["stage"], 1)
+        failed_stage = nodes["Log dispatcher failed"]["parameters"]["columns"]["value"]["stage"]
+        self.assertEqual(failed_stage, 1)
 
     def test_pipeline_failure_summary_uses_only_sanitized_agent_task_error(self) -> None:
-        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        workflow = load_json(WORKFLOWS / "pipeline-v0.json")
         nodes = {node["name"]: node for node in workflow["nodes"]}
         error_value = nodes["Finish run failed"]["parameters"]["columns"]["value"]["error"]
         self.assertEqual(
@@ -273,14 +308,16 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertNotIn("-v pw=", script)
 
     def test_grafana_run_variable_is_not_custom_and_sql_is_parameterized(self) -> None:
-        dashboard = json.loads((ROOT / "grafana" / "dashboards" / "orkestra.json").read_text(encoding="utf-8"))
+        dashboard = load_json(ROOT / "grafana" / "dashboards" / "orkestra.json")
         variable = next(item for item in dashboard["spec"]["variables"] if item["spec"]["name"] == "run")
         self.assertIs(variable["spec"]["allowCustomValue"], False)
-        self.assertNotIn("input->>'thought'", variable["spec"]["query"]["spec"]["rawSql"])
+        variable_sql = variable["spec"]["query"]["spec"]["rawSql"]
+        self.assertNotIn("input->>'thought'", variable_sql)
         self.assertNotIn("Хочу добавить", variable["spec"]["current"]["text"])
 
         for panel_id in ("panel-11", "panel-12", "panel-9"):
-            query = dashboard["spec"]["elements"][panel_id]["spec"]["data"]["spec"]["queries"][0]["spec"]["query"]["spec"]["rawSql"]
+            element = dashboard["spec"]["elements"][panel_id]
+            query = element["spec"]["data"]["spec"]["queries"][0]["spec"]["query"]["spec"]["rawSql"]
             with self.subTest(panel=panel_id):
                 self.assertIn("${run:sqlstring}", query)
                 self.assertIn("^[0-9]+$", query)
@@ -319,8 +356,8 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn('if [ "${PRUNE_BACKUPS:-0}" = "1" ]', script)
 
     def test_thinking_fixtures_are_synthetic_and_cover_both_paths(self) -> None:
-        without_thinking = json.loads((ROOT / "tests" / "thinking" / "false.txt").read_text(encoding="utf-8"))
-        with_thinking = json.loads((ROOT / "tests" / "thinking" / "true.txt").read_text(encoding="utf-8"))
+        without_thinking = load_json(ROOT / "tests" / "thinking" / "false.txt")
+        with_thinking = load_json(ROOT / "tests" / "thinking" / "true.txt")
         self.assertNotIn("thinking", without_thinking["message"])
         self.assertEqual(
             with_thinking["message"]["thinking"],
