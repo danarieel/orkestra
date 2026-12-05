@@ -62,3 +62,6 @@ node_modules/
 
 # Historical personal notes; keep local and out of Git.
 docs/deferred-questions.md
+
+# Aggregate workflow export is redundant and may retain owner metadata.
+workflows/all.json
