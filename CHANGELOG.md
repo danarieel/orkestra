@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Python PII masking and redacted secret scanning for staged changes and reachable Git history.
+- n8n audit-payload sanitization before Orkestra database writes and global error logging.
+- GitHub Actions quality checks and repository integrity tests.
+
+### Fixed
+- Corrected Dispatcher field mappings and added strict runtime validation for Dispatcher, Analyst, and Reviewer outputs.
+- Increased the watchdog timeout to 35 minutes to cover the configured model request budget.
+- Made workflow export non-destructive by default and hardened backup/restore verification for both databases.
+
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
