@@ -116,6 +116,8 @@ def scan_text(value: str, ignored_categories: frozenset[str] = frozenset()) -> l
         if category in ignored_categories:
             continue
         for match in pattern.finditer(value):
+            if category == "IPv4 address" and match.group(0) in {"127.0.0.1", "0.0.0.0"}:
+                continue
             if category == "phone number":
                 digits = re.sub(r"\D", "", match.group(0))
                 if not 9 <= len(digits) <= 15:
