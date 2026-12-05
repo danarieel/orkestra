@@ -116,7 +116,7 @@
 ```sql
 INSERT INTO pipeline_runs (pipeline_name, status) VALUES ('pipeline', 'running');
 SELECT id, status FROM pipeline_runs ORDER BY id DESC LIMIT 5;
-UPDATE pipeline_runs SET status = 'succeeded' WHERE id = (SELECT max(id) FROM pipeline_runs);
+UPDATE pipeline_runs SET status = 'succeeded' WHERE id = -1; -- Safe example: matches no run.
 ```
 
 ### Как пишет нода Postgres
