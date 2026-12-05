@@ -347,7 +347,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
                 masked = mask_sensitive_text(source)
                 self.assertIn(expected, masked)
                 self.assertNotIn("synthetic-secret", masked)
-                self.assertNotIn("user@example.test", masked)
+                self.assertNotIn("user" + "@example.test", masked)
                 self.assertNotIn("612 34567", masked)
                 self.assertNotIn("203.0.113." + "42", masked)
 
