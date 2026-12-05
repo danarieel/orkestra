@@ -275,7 +275,7 @@ def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
         lowered_path = str(path).lower()
         if lowered_path.endswith(
             (".json", ".js", ".py", ".sh", ".yml", ".yaml")
-        ) or lowered_path.startswith("tests/thinking/"):
+        ) or lowered_path.lstrip("_").startswith("tests/thinking/"):
             ignored.add("phone number")
         for finding in scan_text(content, ignored_categories=frozenset(ignored)):
             if (
