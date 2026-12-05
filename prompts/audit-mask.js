@@ -1,3 +1,16 @@
+if (Object.prototype.hasOwnProperty.call($json, 'thought')) {
+  if (typeof $json.thought !== 'string') {
+    throw new Error('Form input must be a string');
+  }
+  $json.thought = $json.thought.trim();
+  if (!$json.thought) {
+    throw new Error('Form input is empty');
+  }
+  if ($json.thought.length > 4000) {
+    throw new Error('Form input exceeds 4000 characters');
+  }
+}
+
 const maskText = (value) => {
   let text = String(value ?? '');
 
