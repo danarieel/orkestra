@@ -22,9 +22,11 @@
 3. **HTTP to Dispatcher → Check Dispatcher.** Ollama классифицирует мысль. Проверка убеждается, что ответ завершён, содержит корректный JSON, допустимый тип, непустое краткое описание и boolean `needs_clarification`.
 4. **Mask dispatcher audit → Edit Fields → If.** Маскированный результат записывается в `agent_tasks`. Далее конвейер останавливается, если Диспетчер выбрал `other` или выставил `needs_clarification=true`.
 5. **Finish run stopped.** Запуск получает статус `needs_input`, если требуется уточнение, или `skipped`, если мысль не относится к поддерживаемой задаче.
-6. **Analyst prompt → HTTP to Analyst → Check Analyst.** Для типов `idea`, `improvement`, `bug` и `question` собирается отдельный промпт. Аналитик возвращает ответ по схеме; проверка контролирует поля, типы, длину и обязательные значения.
-7. **Reviewer fields → Reviewer prompt → HTTP to Reviewer → Check Reviewer.** Ревьюер получает исходную мысль, классификацию и план Аналитика. Он проверяет соответствие типа, конкретность плана и выдуманные или противоречивые сведения.
-8. **Compose result → Finish run OK → Reviewer Result Form.** Результат собирается из плана и вердикта. Запуск закрывается со статусом `succeeded`, затем n8n показывает страницу результата.
+6. **Analyst prompt → HTTP to Analyst → Check Analyst.** Для типов `idea`, `improvement`, `bug` и `question` собирается отдельный промпт. Аналитик возвращает ответ по схеме; `Check Analyst` контролирует поля, типы, длину и обязательные значения.
+7. **Reviewer fields → Reviewer prompt → HTTP to Reviewer → Check Reviewer.** После успешной проверки Аналитика формируются поля Ревьюера, собирается его промпт, выполняется HTTP-вызов Ollama и проверяется ответ. Ревьюер получает исходную мысль, классификацию и план Аналитика.
+8. **Compose result → Finish run OK → Reviewer Result Form.** После `Check Reviewer` результат собирается из плана и вердикта, запуск закрывается со статусом `succeeded`, затем n8n показывает страницу результата.
+
+Ветки ошибок направляются в `Mask dispatcher failure` / `Mask analyst failure` / `Mask reviewer failure`, затем в `Log dispatcher failed` / `Log analyst failed` / `Log reviewer failed` и `Finish run failed`. Ошибка Диспетчера не проходит через проверки Аналитика или Ревьюера.
 
 ### Вердикты Ревьюера
 
