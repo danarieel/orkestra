@@ -21,7 +21,7 @@ services:
       retries: 12
 
   ollama:
-    image: ollama/ollama:0.40.15
+    image: ollama/ollama:0.40.21
     restart: unless-stopped
     environment:
       # Строгая очередь: один запрос за раз, одна модель в VRAM
@@ -51,7 +51,7 @@ services:
       retries: 10
 
   n8n:
-    image: n8nio/n8n:2.46.6
+    image: n8nio/n8n:2.50.7
     restart: unless-stopped
     depends_on:
       postgres:
@@ -70,6 +70,8 @@ services:
       N8N_SECURE_COOKIE: "false"
       WEBHOOK_URL: http://localhost:5678/
       N8N_RUNNERS_ENABLED: "true"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
       GENERIC_TIMEZONE: ${TZ}
       TZ: ${TZ}
       EXECUTIONS_DATA_PRUNE: "true"
@@ -91,7 +93,7 @@ services:
       - "127.0.0.1:5678:5678"
 
   grafana:
-    image: grafana/grafana-oss:13.0.2
+    image: grafana/grafana-oss:13.3.2
     restart: unless-stopped
     depends_on:
       postgres:
