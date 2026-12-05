@@ -1,129 +1,337 @@
 # Orkestra
 
-[Русский](docs/readme-ru.md)
+Локальный конвейер из трёх LLM-агентов · Self-hosted pipeline powered by n8n, Ollama, PostgreSQL, and Grafana.
 
-Orkestra is a self-hosted pipeline of local LLM agents. The Dispatcher classifies a raw thought, the Analyst turns it into a plan, and the Reviewer checks the result. n8n runs the process, Ollama serves the model locally, and PostgreSQL stores the history of every run and agent attempts. Grafana shows the dashboard.
+[English](#english) | [Русский](#русский)
 
-**Status:** v0.1 Release. Working: form, Dispatcher, Analyst, Reviewer, run and agent-attempt logging to PostgreSQL, retries, error branch, Error Workflow, watchdog for stuck runs, Grafana dashboards, backups, pre-commit secret check.
+---
 
-![n8n canvas](docs/img/n8n-canvas.png)
-![Grafana dashboard](docs/img/grafana-dashboard.png)
+## Русский
 
-### Dashboards
+**Статус:** v0.1.0 · Локальный запуск на одной машине · MIT
 
-Run statuses, agent tokens and call timings — on the Grafana dashboard at `http://localhost:3000/dashboard/orkestra`. Dashboard export: `grafana/dashboards/orkestra.json`. The `grafana_ro` read-only role is created automatically when the Postgres volume is first initialized.
+![Воркфлоу n8n](docs/img/n8n-canvas.png)
 
-The `run` variable (top selector) filters all panels: "Run result", "What the agent saw and answered", tokens and timing — only for the selected `pipeline_runs.id`.
+## Содержание
 
-### Examples
+- [Возможности](#возможности)
+- [Архитектура](#архитектура)
+- [Стек](#стек)
+- [Требования](#требования)
+- [Быстрый старт](#быстрый-старт)
+- [Настройка n8n](#настройка-n8n)
+- [Эксплуатация](#эксплуатация)
+- [Безопасность и приватность](#безопасность-и-приватность)
+- [Ограничения](#ограничения)
+- [Документация](#документация)
+- [Лицензия](#лицензия)
 
-| Run result | Successful run (run=127) | Failed run (run=130) |
-|---|---|---|
-| ![Overview](docs/img/grafana-dashboard.png) | ![run-127-ok](docs/img/run-127-ok.png) | ![run-130-failed](docs/img/run-130_failed.png) |
+## Возможности
 
+- **Диспетчер:** классифицирует ввод как `idea`, `improvement`, `bug`, `question` или `other`.
+- **Аналитик:** отвечает на вопросы, диагностирует ошибки или составляет структурированный план реализации.
+- **Ревьюер:** проверяет классификацию Диспетчера и результат Аналитика; возвращает вердикт `approved`, `revise` или `reject`.
+- **История:** сохраняет каждый запуск и попытку агента, включая проверенный ответ, токены, время и ошибки.
+- **Обработка сбоев:** проверяет ответы модели, записывает явные ошибки, использует Error Workflow n8n и watchdog для поиска зависших запусков.
+- **Наблюдаемость:** дашборд Grafana фильтрует результат, ответы агентов, токены и время по `pipeline_runs.id`.
+- **Локальный инференс:** запросы обрабатываются Ollama на локальной машине; облачный LLM API не настроен.
 
-### Infrastructure decisions
+## Архитектура
 
-- **Docker Compose for isolation.** Four services on one internal network, ports published on `127.0.0.1` only, data on named volumes, healthchecks for all four services.
-- **Images pinned by version tags.** `postgres:17.11`, `ollama:0.40.21`, `n8n:2.50.7`, `grafana:13.3.2`.
-- **PostgreSQL for state and history.** Runs, agent attempts, tokens, timings and errors live in tables with database-level constraints (`CHECK`, `UNIQUE`, foreign keys); agent inputs and outputs are stored as `jsonb`.
-- **Local Ollama.** Data never leaves the machine, no cloud APIs. The queue is tuned for a single 12 GB GPU: `NUM_PARALLEL=1`, one model in memory.
-- **Structured outputs.** Every agent answers with JSON that follows a schema, and Ollama enforces the shape of the response.
+```text
+Форма n8n
+  -> маскирование ввода -> создание запуска
+  -> Диспетчер -> проверка и запись
+  -> маршрут: needs_input / skipped или продолжение
+  -> Аналитик -> проверка и запись
+  -> Ревьюер -> проверка и запись
+  -> сборка результата -> закрытие запуска -> форма результата
 
-### Stack
+Сбой агента/API -> маскированная ошибка -> запись попытки -> failed-запуск
+Неожиданный сбой выполнения -> Error Workflow
+Зависшие выполнения -> watchdog
+```
 
-| Layer | Technology |
+Ревьюер возвращает вердикт, но не запускает автоматический цикл исправления плана Аналитиком. Четыре сервиса Docker Compose работают в одной внутренней сети. Опубликованные порты привязаны к `127.0.0.1`.
+
+![Дашборд Grafana](docs/img/grafana-dashboard.png)
+
+## Стек
+
+| Слой | Технология |
 |---|---|
-| Containerization | Docker Compose |
-| Orchestration | n8n (forms, workflows; JavaScript only inside the Code node) |
-| Inference | Ollama, model `qwen3.5:9b` |
-| State | PostgreSQL 17 |
-| Observability | Grafana (PostgreSQL via `grafana_ro` role) |
-| Automation | Bash (`scripts/`), pre-commit secret-leak hook |
+| Оркестрация и формы | n8n `2.50.7` |
+| Локальный инференс | Ollama `0.40.21`, `qwen3.5:9b` |
+| Состояние и история | PostgreSQL `17.11` |
+| Дашборды | Grafana OSS `13.3.2` |
+| Среда выполнения | Docker Compose |
+| Автоматизация и проверки | Bash, Python, GitHub Actions |
 
-### Architecture
+## Требования
 
-```
-n8n form -> Create run (PostgreSQL) -> Dispatcher (Ollama, no reasoning)
-         -> If (should it continue?) -> Analyst (Ollama, thinking on)
-         -> Check Analyst -> Reviewer (Ollama, no reasoning) -> Check Reviewer
-         -> Finish run -> result page
+- Docker Desktop с WSL2 или Docker Engine с Docker Compose v2.
+- NVIDIA GPU с 12 ГБ видеопамяти и драйвером с поддержкой контейнеров.
+- Около 10 ГБ свободного места для образов, модели и постоянных данных.
+- Git и Bash. Для проверок репозитория нужны Python 3.11+ и `jq`.
 
-Model call error -> retry (Dispatcher only) -> error branch -> status "failed" + error text
-Unfinished runs -> Error Workflow (by n8n_execution_id) and watchdog (older than 35 minutes)
-```
+Модель скачивается отдельно после запуска контейнеров.
 
-Tables: `agents` (registry), `pipeline_runs` (one run), `agent_tasks` (one agent attempt: input, output, tokens, timings). A detailed walkthrough of data and nodes (in Russian): [docs/how-it-works.md](docs/how-it-works.md).
-
-### Getting started
-
-Requirements: Docker Desktop (WSL2) or Docker Engine with Compose v2, an NVIDIA GPU with 12 GB of memory and a container-capable driver, about 10 GB of disk space.
+## Быстрый старт
 
 ```bash
 git clone https://github.com/danarieel/orkestra.git
 cd orkestra
+
 git config core.hooksPath .githooks
-cp -n .env.example .env        # replace every CHANGE_ME value (letters and digits only)
+cp -n .env.example .env
+```
+
+Открой `.env` и замени все значения `CHANGE_ME`. Для паролей используй только буквы и цифры: Compose воспринимает знак доллара как начало подстановки переменной. Не добавляй `.env` в Git.
+
+Запусти стек и скачай модель:
+
+```bash
 docker compose up -d
 docker compose exec ollama ollama pull qwen3.5:9b
 ```
 
-Then in n8n (`http://localhost:5678`):
+Открой n8n: [http://localhost:5678](http://localhost:5678), затем выполни настройку ниже.
 
-1. Create the owner account.
-2. Create a Postgres credential: host `postgres`, port `5432`, database `orkestra`, user and password from `.env`, SSL off.
-3. Import the workflows in this exact order (error-handler first, referenced by pipeline-v0):
-```bash
-docker compose cp workflows/error-handler.json n8n:/tmp/error-handler.json
-docker compose exec -T n8n n8n import:workflow --input=/tmp/error-handler.json
-docker compose cp workflows/pipeline-v0.json n8n:/tmp/pipeline-v0.json
-docker compose exec -T n8n n8n import:workflow --input=/tmp/pipeline-v0.json
-docker compose cp workflows/dispatcher-v0.json n8n:/tmp/dispatcher-v0.json
-docker compose exec -T n8n n8n import:workflow --input=/tmp/dispatcher-v0.json
-docker compose cp workflows/watchdog.json n8n:/tmp/watchdog.json
-docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
+## Настройка n8n
+
+1. Создай аккаунт владельца n8n.
+2. Создай credential PostgreSQL:
+   - Host: `postgres`
+   - Port: `5432`
+   - Database: `orkestra`
+   - Имя пользователя и пароль: значения из `.env`
+   - SSL: выключен
+3. Импортируй workflow в указанном порядке. Сначала Error Workflow, поскольку на него ссылается основной конвейер.
+
+   ```bash
+   docker compose cp workflows/error-handler.json n8n:/tmp/error-handler.json
+   docker compose exec -T n8n n8n import:workflow --input=/tmp/error-handler.json
+
+   docker compose cp workflows/pipeline-v0.json n8n:/tmp/pipeline-v0.json
+   docker compose exec -T n8n n8n import:workflow --input=/tmp/pipeline-v0.json
+
+   docker compose cp workflows/dispatcher-v0.json n8n:/tmp/dispatcher-v0.json
+   docker compose exec -T n8n n8n import:workflow --input=/tmp/dispatcher-v0.json
+
+   docker compose cp workflows/watchdog.json n8n:/tmp/watchdog.json
+   docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
+   ```
+
+   `dispatcher-v0` — отдельная тестовая форма Диспетчера. Отдельные `analyst-v0`, `reviewer-v0` и `smoke-test` — необязательные тестовые стенды, они не нужны основному конвейеру.
+4. В `pipeline-v0` выбери импортированный Error Workflow в **Settings → Error workflow**, если n8n не связал его автоматически.
+5. Выбери созданный PostgreSQL credential во всех Postgres-нодах.
+6. Опубликуй `pipeline-v0`, открой его **Production URL** и отправь тестовую мысль.
+
+Создание владельца, credential, привязка Error Workflow и публикация выполняются вручную в интерфейсе n8n. Эти настройки не входят в экспорт workflow.
+
+## Эксплуатация
+
+- **Дашборд:** [http://localhost:3000/dashboard/orkestra](http://localhost:3000/dashboard/orkestra). Переменная `run` фильтрует панели по `pipeline_runs.id`.
+- **Снимок состояния стека:** `./scripts/snapshot.sh`.
+- **Бэкап баз:** `bash scripts/backup-db.sh`. Архивы по умолчанию сохраняются. Чтобы оставить последние семь архивов на каждую базу, запусти `PRUNE_BACKUPS=1 KEEP=7 bash scripts/backup-db.sh`; старые архивы будут удалены.
+- **Проверка восстановления:** `bash scripts/restore-check.sh`. Запускай при отсутствии активных выполнений: скрипт восстанавливает дампы во временные базы, сравнивает ключевые таблицы и удаляет только эти временные базы.
+- **Обновление workflow:** импорт файлов не выполняется автоматически. После получения изменений репозитория повторно импортируй актуальные workflow, проверь Error Workflow и credentials, опубликуй workflow и выполни smoke-тест.
+
+Полная процедура: [docs/operations.md](docs/operations.md).
+
+## Безопасность и приватность
+
+- Все порты сервисов опубликованы только на loopback (`127.0.0.1`), а не на внешние интерфейсы.
+- Форма принимает до 4000 символов. Перед записью в таблицы аудита входы, ответы агентов и ошибки проходят best-effort маскирование.
+- Сохранение execution payloads в n8n отключено для успешных, неуспешных, промежуточных и ручных запусков. Операционные метаданные n8n сохраняются; в них и сводках ошибок может оставаться служебный текст.
+- Сканеры PII и секретов используют эвристики и не являются полноценной DLP-системой. Перед публикацией вручную проверяй скриншоты, логи, экспорты и бэкапы.
+- Бэкапы содержат данные приложения и зашифрованные credentials n8n. Храни их в защищённом месте с ограниченным доступом.
+
+Перед передачей данных или изменением сроков хранения прочитай [docs/security.md](docs/security.md).
+
+## Ограничения
+
+- Запросы к модели выполняются последовательно: один запрос за раз, одна модель остаётся в видеопамяти.
+- Модель на 9 млрд параметров может ошибаться и выдумывать детали. Считай ответ черновиком и проверяй его перед использованием.
+- Ревьюер отмечает проблемы, но не запускает автоматический цикл исправления.
+- Credentials n8n не входят в экспорт и настраиваются вручную.
+- Формы n8n не обеспечивают аутентификацию на уровне приложения. Текущая конфигурация рассчитана только на локальное использование.
+- Healthcheck проверяет готовность сервиса, но не корректность всех учётных данных приложения.
+
+## Документация
+
+- [Как это работает](docs/how-it-works.md) — жизненный цикл workflow, данные n8n, вызовы модели и схема БД.
+- [Эксплуатация](docs/operations.md) — обновления, бэкапы, проверка восстановления и диагностика.
+- [Безопасность и приватность](docs/security.md) — маскирование, история выполнений, Git и реагирование на утечки.
+- [Руководство по участию](CONTRIBUTING.md) — процесс разработки и проверки.
+- [История изменений](CHANGELOG.md) — изменения релизов.
+
+## Лицензия
+
+MIT. См. [LICENSE](LICENSE).
+
+---
+
+## English
+
+**Status:** v0.1.0 · Local single-machine deployment · MIT
+
+![n8n workflow](docs/img/n8n-canvas.png)
+
+## Contents
+
+- [Features](#features)
+- [Architecture](#architecture)
+- [Stack](#stack)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [n8n setup](#n8n-setup)
+- [Operations](#operations)
+- [Security and privacy](#security-and-privacy)
+- [Limitations](#limitations)
+- [Documentation](#documentation)
+- [License](#license)
+
+## Features
+
+- **Dispatcher:** classifies input as `idea`, `improvement`, `bug`, `question`, or `other`.
+- **Analyst:** answers questions, diagnoses bugs, or prepares a structured implementation plan.
+- **Reviewer:** checks the Dispatcher classification and Analyst output; returns `approved`, `revise`, or `reject`.
+- **Audit trail:** stores each run and agent attempt, including validated output, token counts, timings, and errors.
+- **Failure handling:** validates model responses, records explicit failures, uses an n8n Error Workflow, and detects stale runs with a watchdog.
+- **Observability:** Grafana dashboard filters run results, agent output, token usage, and timings by `pipeline_runs.id`.
+- **Local inference:** prompts are processed by Ollama on the host machine; no cloud LLM API is configured.
+
+## Architecture
+
+```text
+n8n form
+  -> mask input -> create run
+  -> Dispatcher -> validate and log
+  -> route: needs_input / skipped, or continue
+  -> Analyst -> validate and log
+  -> Reviewer -> validate and log
+  -> compose result -> close run -> result form
+
+Agent/API failures -> masked error -> failed attempt -> failed run
+Unexpected execution failures -> Error Workflow
+Stale executions -> watchdog
 ```
-`workflows/` also contains standalone test benches (`analyst-v0`, `reviewer-v0`, `smoke-test`): they are not needed to run the pipeline and are used to check prompts (`tests/`).
 
-4. If the error-handler workflow ID in your n8n differs, select it manually in pipeline-v0 Settings → Error workflow.
-5. Select the new credential in the Postgres nodes, click Publish, open the form's Production URL and submit a thought.
+The Reviewer returns a verdict but does not automatically trigger another Analyst revision cycle. The pipeline has four Docker Compose services on one internal network. Published ports are bound to `127.0.0.1`.
 
-The clean-install baseline was verified on 2026-12-03. Importing workflow JSON is a separate step from pulling repository changes: existing n8n instances do not automatically receive workflow updates. After updating this repository, import the current workflow exports, verify the Error Workflow reference, and run a smoke test before relying on the updated pipeline. Owner setup, credential creation, and publishing remain manual n8n UI steps.
+![Grafana dashboard](docs/img/grafana-dashboard.png)
 
-Stack state in one block: `./scripts/snapshot.sh`.
+## Stack
 
-### Backups
+| Layer | Technology |
+|---|---|
+| Orchestration and forms | n8n `2.50.7` |
+| Local inference | Ollama `0.40.21`, `qwen3.5:9b` |
+| State and audit history | PostgreSQL `17.11` |
+| Dashboards | Grafana OSS `13.3.2` |
+| Runtime | Docker Compose |
+| Automation and checks | Bash, Python, GitHub Actions |
 
-- **Database backup:** `bash scripts/backup-db.sh` — after data changes or before a release. Archives in `backups/*.sql.gz` are not pruned by default; to keep only the latest seven per database, explicitly run `PRUNE_BACKUPS=1 KEEP=7 bash scripts/backup-db.sh` (older archives will be deleted).
-- **Restore check:** `bash scripts/restore-check.sh` — before a release or after a backup. Restores both dumps into temporary databases, compares key Orkestra and n8n tables, then removes only those temporary databases. Run when no active runs are in progress.
+## Requirements
 
-### What broke and how I fixed it
+- Docker Desktop with WSL2 or Docker Engine with Docker Compose v2.
+- NVIDIA GPU with 12 GB VRAM and a container-capable driver.
+- About 10 GB of free disk space for images, model files, and persistent data.
+- Git and Bash. Python 3.11+ and `jq` are required for the repository checks.
 
-1. **Passwords with `$` in `.env`.** Compose treated `$` as variable substitution, the passwords were truncated, and PostgreSQL initialized with the wrong password while reporting `healthy`. The password is set only when the volume is first created. Fix: letters and digits only, recreate the volume. Takeaway: a healthcheck does not prove the credentials are right.
-2. **Port 11434 already in use.** The Ollama container would not start because the native Windows Ollama kept listening after being closed from the tray. I found the process with `Get-NetTCPConnection`, killed it and disabled autostart.
-3. **The model thinks too long.** A trivial request took 393 tokens and 5.8 s, versus 6 tokens and 0.3 s with `think: false`. The Dispatcher runs without reasoning. The Analyst runs with reasoning (about 11x slower) because on factual questions the model answered wrongly without it and correctly with it.
-4. **Misleading timings.** The HTTP Request node sent five requests at once, Ollama queued them (`NUM_PARALLEL=1`), and `total_duration` included the wait. Each wait matched the previous request's duration exactly, and the real speed was about 58 tokens per second. Takeaway: measure `eval_duration`, not `total_duration`.
-5. **Runs stuck in `running`.** A failure or a manual cancel left the record open. I added run-closing nodes, retries (Retry On Fail) and an error branch, and verified it by stopping the Ollama container: the run closed as `failed` in 14 s with `getaddrinfo ENOTFOUND ollama`. Error Workflow and watchdog for manually cancelled runs are in place.
-6. **Structured output does not guarantee truth.** A JSON schema fixes the shape, but the Analyst returned empty steps for a bug and invented facts. Fix: a prompt per thought type, project facts in the context, and a set of reference cases in `tests/`.
-7. **Secrets in Git.** I added a pre-commit hook that scans the staged changes for values from `.env`, and verified it with a deliberate leak.
-8. **Silent fallback to CPU.** While a background game held the VRAM, the model loaded with 0 of 33 layers on the GPU and stayed on the CPU until `keep_alive` expired, even after the memory was freed. Speed dropped from 58 to 3.5 tokens per second and one run took 15 minutes. I found it via `ollama ps` (98% CPU) and the `offloaded 0/33 layers` log line. Fix: free the VRAM and restart Ollama; I added `scripts/check-gpu.sh`.
+The model is downloaded separately after the containers start.
 
-### Security and privacy
+## Quick start
 
-- Inputs, agent outputs, and errors are best-effort masked before being written to `pipeline_runs`, `agent_tasks`, and the global Error Workflow; form input is limited to 4000 characters.
-- n8n execution payload persistence is disabled for successful, failed, progress, and manual executions. n8n keeps execution metadata for operations; metadata and error summaries may still contain operational text. The 336-hour setting is a secondary pruning limit, not a promise that payloads are retained. See [docs/security.md](docs/security.md).
-- Automated scanning cannot identify every name, postal address, or identifier. Review screenshots, dumps, and diagnostic output manually before sharing. See [docs/security.md](docs/security.md).
+```bash
+git clone https://github.com/danarieel/orkestra.git
+cd orkestra
 
-### Limitations
+git config core.hooksPath .githooks
+cp -n .env.example .env
+```
 
-- One GPU: model requests are processed strictly one at a time.
-- Answer quality depends on a 9B-parameter model: details may be invented, so a human does the final check.
-- n8n credentials are not exported and must be created by hand after importing the workflows.
-- n8n forms have no authentication; ports listen on `127.0.0.1` only.
-- Healthchecks in compose are based on service readiness, not on credential validity.
-- GitHub Actions CI validates workflow JSON and graphs, Python tests, Bash syntax, prompt synchronization, secrets and PII in Git history, and Docker Compose configuration.
-- Tested on Windows 11 with Docker Desktop and WSL2.
+Edit `.env` and replace every `CHANGE_ME` value. Use letters and digits only for passwords because Compose treats dollar signs as variable interpolation. Keep `.env` private.
 
-### License
+Start the stack and download the model:
 
-MIT, see [LICENSE](LICENSE).
+```bash
+docker compose up -d
+docker compose exec ollama ollama pull qwen3.5:9b
+```
+
+Open n8n at [http://localhost:5678](http://localhost:5678) and complete the setup below.
+
+## n8n setup
+
+1. Create the n8n owner account.
+2. Create a PostgreSQL credential:
+   - Host: `postgres`
+   - Port: `5432`
+   - Database: `orkestra`
+   - Username and password: values from `.env`
+   - SSL: disabled
+3. Import the workflow exports in this order. Import the Error Workflow first because the main pipeline references it.
+
+   ```bash
+   docker compose cp workflows/error-handler.json n8n:/tmp/error-handler.json
+   docker compose exec -T n8n n8n import:workflow --input=/tmp/error-handler.json
+
+   docker compose cp workflows/pipeline-v0.json n8n:/tmp/pipeline-v0.json
+   docker compose exec -T n8n n8n import:workflow --input=/tmp/pipeline-v0.json
+
+   docker compose cp workflows/dispatcher-v0.json n8n:/tmp/dispatcher-v0.json
+   docker compose exec -T n8n n8n import:workflow --input=/tmp/dispatcher-v0.json
+
+   docker compose cp workflows/watchdog.json n8n:/tmp/watchdog.json
+   docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
+   ```
+
+   `dispatcher-v0` is a standalone Dispatcher test form. The standalone `analyst-v0`, `reviewer-v0`, and `smoke-test` workflows are optional test benches, not dependencies of the main pipeline.
+4. In `pipeline-v0`, select the imported Error Workflow under **Settings → Error workflow** if n8n did not link it automatically.
+5. Select the PostgreSQL credential in every PostgreSQL node.
+6. Publish `pipeline-v0` and open its **Production URL**. Submit a test thought.
+
+The n8n owner account, credentials, Error Workflow reference, and publishing are UI setup steps. They are not stored in the workflow exports.
+
+## Operations
+
+- **Dashboard:** [http://localhost:3000/dashboard/orkestra](http://localhost:3000/dashboard/orkestra). The `run` variable filters panels by `pipeline_runs.id`.
+- **Stack snapshot:** `./scripts/snapshot.sh`.
+- **Database backup:** `bash scripts/backup-db.sh`. Archives are kept by default. To retain only the latest seven per database, run `PRUNE_BACKUPS=1 KEEP=7 bash scripts/backup-db.sh`; this deletes older archives.
+- **Restore verification:** `bash scripts/restore-check.sh`. Run with no active pipeline executions; it restores dumps into temporary databases, compares key tables, and removes only those temporary databases.
+- **Workflow updates:** importing files is not automatic. After pulling repository changes, re-import the updated workflow exports, re-check the Error Workflow reference and credentials, publish the workflow, and run a smoke test.
+
+See [docs/operations.md](docs/operations.md) for the full maintenance procedure.
+
+## Security and privacy
+
+- All service ports are published on loopback (`127.0.0.1`), not on external interfaces.
+- The input form accepts up to 4,000 characters. Inputs, agent outputs, and errors are best-effort masked before being written to application audit tables.
+- n8n execution payload persistence is disabled for successful, failed, progress, and manual executions. n8n still stores operational metadata; metadata and error summaries may contain operational text.
+- The PII and secret scanners are heuristic controls, not a complete DLP system. Review screenshots, logs, exports, and backups manually before sharing.
+- Backups contain application data and encrypted n8n credentials. Keep them in access-controlled storage.
+
+Read [docs/security.md](docs/security.md) before sharing data or changing retention settings.
+
+## Limitations
+
+- Model requests are serialized: one request at a time and one model kept in GPU memory.
+- A 9B model can produce incorrect or invented details. Treat the output as a draft and review it before acting.
+- The Reviewer flags issues but does not run an automatic revision loop.
+- n8n credentials are not included in exports and must be configured manually.
+- n8n forms do not provide application-level authentication. The current deployment is intended for local use only.
+- Healthchecks verify service readiness, not that every application credential is valid.
+
+## Documentation
+
+- [How it works](docs/how-it-works.md) — workflow lifecycle, n8n data, model calls, and database schema.
+- [Operations](docs/operations.md) — updates, backups, restore checks, and diagnostics.
+- [Security and privacy](docs/security.md) — masking, execution history, Git hygiene, and incident response.
+- [Contribution guide](CONTRIBUTING.md) — development workflow and checks.
+- [Changelog](CHANGELOG.md) — release history.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

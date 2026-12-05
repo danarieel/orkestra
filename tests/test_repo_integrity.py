@@ -502,6 +502,14 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertTrue(
             _is_historical_warning("tests/test_pii_mask.py", "email address", 83)
         )
+        self.assertTrue(_is_historical_warning("README.md", "secret assignment", 103))
+        self.assertTrue(_is_historical_warning("README.md", "secret assignment", 109))
+        self.assertTrue(
+            _is_historical_warning("docs/readme-ru.md", "secret assignment", 103)
+        )
+        self.assertFalse(
+            _is_historical_warning("README.md", "secret assignment", 110)
+        )
         self.assertFalse(
             _is_historical_warning("tests/test_pii_mask.py", "email address", 84)
         )
