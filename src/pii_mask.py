@@ -297,7 +297,7 @@ def _git_changed_paths(command: list[str]) -> list[str]:
         raise RuntimeError("Unable to read changed Git paths")
     return [
         path.decode("utf-8", errors="surrogateescape")
-        for path in result.stdout.split(b"\\0")
+        for path in result.stdout.split(b"\0")
         if path
     ]
 
