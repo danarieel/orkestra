@@ -13,7 +13,7 @@ const maskText = (value) => {
   text = text.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, '[REDACTED_JWT]');
   text = text.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[REDACTED_EMAIL]');
   text = text.replace(
-    /(?<!\w)(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,4}\d{2,4}(?!\w)/g,
+    /(?<!\w)(?:\+\d{1,3}[ \t.-]?)?(?:\(?\d{2,4}\)?[ \t.-]?){2,4}\d{2,4}(?!\w)/g,
     (match) => {
       const digits = match.replace(/\D/g, '');
       return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;
