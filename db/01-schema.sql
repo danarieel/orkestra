@@ -53,3 +53,10 @@ CREATE TABLE agent_tasks (
 CREATE INDEX idx_runs_status  ON pipeline_runs (status, created_at DESC);
 CREATE INDEX idx_tasks_run    ON agent_tasks (run_id, stage);
 CREATE INDEX idx_tasks_status ON agent_tasks (status, created_at DESC);
+CREATE INDEX idx_runs_execution_id ON pipeline_runs (n8n_execution_id) WHERE n8n_execution_id IS NOT NULL;
+CREATE INDEX idx_runs_created ON pipeline_runs (created_at DESC);
+
+CREATE TABLE schema_migrations (
+    version    text PRIMARY KEY,
+    applied_at timestamptz NOT NULL DEFAULT now()
+);
