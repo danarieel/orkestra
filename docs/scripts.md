@@ -34,6 +34,16 @@ docker compose down
 
 Never use `docker compose down -v` for routine maintenance. The `-v` option removes named volumes and destroys persistent data.
 
+## Database migrations
+
+PostgreSQL init scripts run only when the data volume is first created. For existing installations, apply versioned migrations explicitly:
+
+```bash
+bash scripts/migrate-db.sh
+```
+
+Migrations are transactional and tracked in `schema_migrations`. The runner does not recreate or delete volumes. Review each SQL migration before applying it to a production database.
+
 ## Database inspection
 
 Use read-only queries and avoid copying raw user input into tickets or public chats.
