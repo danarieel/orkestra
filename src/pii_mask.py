@@ -260,7 +260,7 @@ def _is_forbidden_path(path: str) -> bool:
     )
     filename = path_parts[-1].lower()
     contains_log_file = filename.endswith(".log") or bool(
-        re.search(r"\\.log\\.\\d+(?:\\.gz)?$", filename)
+        re.search(r"\.log\.\d+(?:\.gz)?$", filename)
     )
     return (
         contains_environment_file
