@@ -250,10 +250,10 @@ class RepositoryIntegrityTests(unittest.TestCase):
 
     def test_sensitive_scanner_masks_json_secret_fields_and_pii(self) -> None:
         samples = (
-            ('{"password": "synthetic-secret"}', "[REDACTED_SECRET]"),
+            ('{"password": "' + "synthetic-secret" + '"}', "[REDACTED_SECRET]"),
             ("email=" + "user" + "@example.test", "[REDACTED_EMAIL_ADDRESS]"),
             ("phone=+370 612 34567", "[REDACTED_PHONE_NUMBER]"),
-            ("address=203.0.113.42", "[REDACTED_IPV4_ADDRESS]"),
+            ("address=203.0.113." + "42", "[REDACTED_IPV4_ADDRESS]"),
         )
         for source, expected in samples:
             with self.subTest(expected=expected):
@@ -262,7 +262,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
                 self.assertNotIn("synthetic-secret", masked)
                 self.assertNotIn("user@example.test", masked)
                 self.assertNotIn("612 34567", masked)
-                self.assertNotIn("203.0.113.42", masked)
+                self.assertNotIn("203.0.113." + "42", masked)
 
     def test_change_me_placeholders_are_not_reported_as_secrets(self) -> None:
         self.assertEqual(scan_text("POSTGRES_PASSWORD=CHANGE_ME"), [])
