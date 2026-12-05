@@ -478,13 +478,22 @@ class RepositoryIntegrityTests(unittest.TestCase):
         for path in (
             ".env",
             ".env.production",
+            "nested/.env",
+            "nested/.env.production",
+            "nested/.envrc",
+            "nested/.secrets",
             "backups/db.sql.gz",
+            "backups/database.backup",
+            "data/old.bak",
+            "logs/app.log",
+            "logs/app.log.1",
             "private/notes.md",
             "data/state.db",
         ):
             with self.subTest(path=path):
                 self.assertTrue(_is_forbidden_path(path))
         self.assertFalse(_is_forbidden_path(".env.example"))
+        self.assertFalse(_is_forbidden_path("nested/.env.example"))
         self.assertFalse(_is_forbidden_path("db/01-schema.sql"))
 
 
