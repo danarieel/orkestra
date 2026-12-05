@@ -5,8 +5,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-app_dump=$(ls -1t backups/orkestra-*.sql.gz 2>/dev/null | head -n1 || true)
-n8n_dump=$(ls -1t backups/n8n-*.sql.gz 2>/dev/null | head -n1 || true)
+app_dump=$(find backups -maxdepth 1 -type f -name 'orkestra-*.sql.gz' -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -n1 | cut -d' ' -f2- || true)
+n8n_dump=$(find backups -maxdepth 1 -type f -name 'n8n-*.sql.gz' -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -n1 | cut -d' ' -f2- || true)
 [ -n "$app_dump" ] || {
   echo "FAIL: no Orkestra backup found; run scripts/backup-db.sh first" >&2
   exit 1
