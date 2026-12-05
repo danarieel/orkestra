@@ -90,7 +90,11 @@ DOCUMENTATION_NETWORKS = (
 )
 PUBLIC_DNS_ADDRESSES = {"8.8.8.8", "1.1.1.1", "9.9.9.9"}
 HISTORICAL_PII_WARNINGS = {
-    "workflows/all.json": {"email address": frozenset({236, 527, 530, 824, 1511, 1805, 1980, 2053, 2102})},
+    "workflows/all.json": {
+        "email address": frozenset(
+            {236, 527, 530, 824, 1511, 1805, 1980, 2053, 2102}
+        )
+    },
     "workflows/create-run.json": {"email address": frozenset({27})},
     "workflows/error-handler.json": {"email address": frozenset({197})},
     "workflows/watchdog.json": {"email address": frozenset({82})},
@@ -165,7 +169,11 @@ def scan_text(
                     continue
                 if not re.search(r"[+() \t.-]", match.group(0)):
                     context = value[max(0, match.start() - 24):match.start()]
-                    if not re.search(r"\b(?:phone|mobile|tel|telephone)\s*[:=]\s*$", context, re.IGNORECASE):
+                    if not re.search(
+                        r"\b(?:phone|mobile|tel|telephone)\s*[:=]\s*$",
+                        context,
+                        re.IGNORECASE,
+                    ):
                         continue
             line_number = value.count("\n", 0, match.start()) + 1
             findings.append(Finding(category, line_number))
