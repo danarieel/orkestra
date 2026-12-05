@@ -26,7 +26,7 @@ Orkestra — самохостинговый конвейер из локальн
 ### Инфраструктурные решения
 
 - **Docker Compose для изоляции.** Четыре сервиса в одной внутренней сети, порты опубликованы только на `127.0.0.1`, данные на именованных томах, healthchecks у всех четырёх сервисов.
-- **Образы закреплены тегами версий.** `postgres:17.11`, `ollama:0.40.15`, `n8n:2.46.6`, `grafana:13.0.2`.
+- **Образы закреплены тегами версий.** `postgres:17.11`, `ollama:0.40.21`, `n8n:2.50.7`, `grafana:13.3.2`.
 - **PostgreSQL для состояния и истории.** Запуски, попытки агентов, токены, время и ошибки лежат в таблицах с ограничениями на уровне базы (`CHECK`, `UNIQUE`, внешние ключи), а входы и выходы агентов в `jsonb`.
 - **Локальный Ollama.** Данные не покидают машину, облачных API нет. Очередь настроена под одну видеокарту на 12 ГБ: `NUM_PARALLEL=1`, одна модель в памяти.
 - **Структурированные ответы.** Каждый агент отвечает JSON по схеме, форма ответа проверяется на уровне Ollama.
@@ -154,7 +154,7 @@ The `run` variable (top selector) filters all panels: "Run result", "What the ag
 ### Infrastructure decisions
 
 - **Docker Compose for isolation.** Four services on one internal network, ports published on `127.0.0.1` only, data on named volumes, healthchecks for all four services.
-- **Images pinned by version tags.** `postgres:17.11`, `ollama:0.40.15`, `n8n:2.46.6`, `grafana:13.0.2`.
+- **Images pinned by version tags.** `postgres:17.11`, `ollama:0.40.21`, `n8n:2.50.7`, `grafana:13.3.2`.
 - **PostgreSQL for state and history.** Runs, agent attempts, tokens, timings and errors live in tables with database-level constraints (`CHECK`, `UNIQUE`, foreign keys); agent inputs and outputs are stored as `jsonb`.
 - **Local Ollama.** Data never leaves the machine, no cloud APIs. The queue is tuned for a single 12 GB GPU: `NUM_PARALLEL=1`, one model in memory.
 - **Structured outputs.** Every agent answers with JSON that follows a schema, and Ollama enforces the shape of the response.
