@@ -1,14 +1,12 @@
 # Orkestra
 
-Orkestra — локальный конвейер из трёх LLM-агентов, который превращает сырую мысль в проверенный план. n8n управляет workflow, Ollama запускает модель локально, PostgreSQL хранит историю запусков и попыток агентов, Grafana показывает состояние системы.
+Локальный конвейер из трёх LLM-агентов · Self-hosted pipeline powered by n8n, Ollama, PostgreSQL, and Grafana.
 
 [English](#english) | [Русский](#русский)
 
 ---
 
 ## Русский
-
-Orkestra — локальный конвейер из трёх LLM-агентов, который превращает сырую мысль в проверенный план. n8n управляет воркфлоу, Ollama запускает модель, PostgreSQL хранит историю запусков и попыток агентов, Grafana показывает состояние системы.
 
 **Статус:** v0.1.0 · Локальный запуск на одной машине · MIT
 
@@ -175,8 +173,6 @@ MIT. См. [LICENSE](../LICENSE).
 ---
 
 ## English
-
-Orkestra is a self-hosted pipeline that turns a raw thought into a reviewed plan using three local LLM agents. n8n orchestrates the workflow, Ollama runs the model, PostgreSQL stores run and agent-attempt history, and Grafana provides observability.
 
 **Status:** v0.1.0 · Local single-machine deployment · MIT
 
