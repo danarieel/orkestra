@@ -99,6 +99,27 @@ class RepositoryIntegrityTests(unittest.TestCase):
             self.assertIn("дашборд проекта", prompt)
             self.assertNotIn("дашбордов пока нет", prompt)
 
+    def test_dispatcher_output_is_validated_before_field_mapping(self) -> None:
+        workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
+        nodes = {node["name"]: node for node in workflow["nodes"]}
+        assignments = nodes["Edit Fields"]["parameters"]["assignments"]["assignments"]
+        names = {item["name"] for item in assignments}
+        self.assertIn("type", names)
+        self.assertIn("summary", names)
+        self.assertNotIn("=type", names)
+        self.assertNotIn("=summary", names)
+        validator = nodes["Check Dispatcher"]
+        self.assertIn("Invalid Dispatcher output", validator["parameters"]["jsCode"])
+        self.assertEqual(validator.get("onError"), "continueErrorOutput")
+        self.assertEqual(
+            workflow["connections"]["Check Dispatcher"]["main"][1][0]["node"],
+            "Log dispatcher failed",
+        )
+        self.assertEqual(
+            workflow["connections"]["HTTP to Dispatcher"]["main"][0][0]["node"],
+            "Check Dispatcher",
+        )
+
     def test_dispatcher_failure_uses_the_same_stage_as_dispatcher_success(self) -> None:
         workflow = json.loads((WORKFLOWS / "pipeline-v0.json").read_text(encoding="utf-8"))
         nodes = {node["name"]: node for node in workflow["nodes"]}
