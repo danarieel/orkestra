@@ -10,7 +10,7 @@
 
 The scanner covers common bearer/API tokens, GitHub and cloud keys, JWTs, private-key blocks, secret assignments, email addresses, phone numbers, and IPv4 addresses. This is a practical baseline, not a complete DLP system.
 
-One historical warning remains: older workflow exports contain an email-like project metadata value. The scanner reports paths and categories without printing the value. Current workflow exports have had owner metadata stripped; the aggregate `workflows/all.json` export is ignored and absent from the current tree. A numeric performance measurement in a removed notes file was previously misclassified as a phone number; the scanner now requires phone formatting or an explicit phone-field label. This branch does not rewrite shared Git history; verify the legacy workflow metadata privately and coordinate a history rewrite if it is personal data.
+Historical warnings remain for email-like project metadata in older workflow exports and one synthetic email fixture briefly introduced while testing the scanner. Both are allowlisted only at exact path/line locations; current-tree scanning remains strict. The scanner reports paths and categories without printing values. Current workflow exports have had owner metadata stripped; the aggregate `workflows/all.json` export is ignored and absent from the current tree. A numeric performance measurement in a removed notes file was previously misclassified as a phone number; the scanner now requires phone formatting or an explicit phone-field label. This branch does not rewrite shared Git history; verify the workflow metadata privately and coordinate a history rewrite if it is personal data.
 
 ## Application audit data
 
