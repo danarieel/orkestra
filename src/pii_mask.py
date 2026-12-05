@@ -289,7 +289,7 @@ def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
         for finding in scan_text(content, ignored_categories=frozenset(ignored)):
             if (
                 scope == "Git history"
-                and _is_historical_warning(path, finding.category, finding.line_number)
+                and _is_historical_warning(path, finding.category, line_number)
             ):
                 print(
                     f"WARN: known legacy {finding.category} finding in {path}; "
