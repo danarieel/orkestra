@@ -1,8 +1,6 @@
 # Orkestra documentation
 
-Русская и английская версии README поддерживаются в одном файле, чтобы переключатель языков и структура документации совпадали с остальными репозиториями.
+- [Русская версия README](../README.ru.md)
+- [English README](../README.md)
 
-- [Перейти к русской версии README](../README.md#русский)
-- [Open the English README](../README.md#english)
-
-Не добавляйте отдельную копию README в этот файл: правки вносите в корневой `README.md`.
+The root README files are the canonical documentation. Keep translations aligned when changing setup, configuration, operations, or security guidance.
