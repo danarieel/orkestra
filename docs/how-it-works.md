@@ -1,6 +1,6 @@
 # Как работает Orkestra: подробное руководство
 
-Руководство объясняет проект на данных настоящего запуска: мысль «Хочу, чтобы агенты записывали свои ошибки в базу» (запуск 75 в `pipeline_runs`). Читай по одному разделу, после каждого делай упражнение из раздела 11.
+Руководство использует последний доступный запуск `pipeline_runs` как пример. Читай по одному разделу, после каждого делай упражнение из раздела 11.
 
 ## 1. Из чего состоит система
 
@@ -116,7 +116,7 @@
 ```sql
 INSERT INTO pipeline_runs (pipeline_name, status) VALUES ('pipeline', 'running');
 SELECT id, status FROM pipeline_runs ORDER BY id DESC LIMIT 5;
-UPDATE pipeline_runs SET status = 'succeeded' WHERE id = 75;
+UPDATE pipeline_runs SET status = 'succeeded' WHERE id = (SELECT max(id) FROM pipeline_runs);
 ```
 
 ### Как пишет нода Postgres
@@ -135,17 +135,17 @@ UPDATE pipeline_runs SET status = 'succeeded' WHERE id = 75;
 | Симптом | Где смотреть | Что делать |
 |---|---|---|
 | Контейнер не стартует | `docker compose ps` | `docker compose logs --tail 50 <сервис>` |
-| Форма показала ошибку | n8n, вкладка Executions | открыть запуск, найти красную ноду, прочитать текст справа |
-| Ответ модели странный | Executions, Output ноды HTTP Request | сравнить с `tests/*-cases.md`, смотреть `message.content` |
+| Форма показала ошибку | `pipeline_runs` и `agent_tasks` в PostgreSQL | найти последний запуск и его попытки; n8n хранит метаданные выполнения без входных/выходных payloads |
+| Ответ модели странный | `agent_tasks.output` в PostgreSQL | сравнить с `tests/*-cases.md`; execution payloads в n8n отключены для защиты данных |
 | Данные не записались | текст ошибки ноды Postgres | ошибка называет нарушенное ограничение |
 | Правка не подействовала | режим запуска | тестовая ссылка работает после Execute workflow, боевая после Publish |
 | Всё сразу | `./scripts/snapshot.sh` | вставить вывод в чат |
 
 ## 11. Упражнения
 
-1. **Executions.** Открой последний успешный запуск (воркфлоу `pipeline-v0`, вкладка Executions). Кликай по нодам по порядку и смотри Input (слева) и Output (справа). Для каждой запиши, какое поле появилось, которого не было на входе. Где в Output `HTTP to Dispatcher` лежит текст ответа модели?
-2. **База.** Выполни `docker compose exec postgres sh -c "psql -U \$POSTGRES_USER -d orkestra -x -c \"SELECT input, result FROM pipeline_runs WHERE id = 75;\""`. Найди в `result` поля из Output ноды Аналитика. Какая нода положила их туда?
+1. **Executions.** Открой вкладку Executions в n8n. Найди последний запуск и изучи его метаданные. Почему входные и выходные payloads не сохраняются? Где теперь искать безопасные результаты агентов?
+2. **База.** Выполни `docker compose exec postgres sh -c "psql -U \$POSTGRES_USER -d orkestra -x -c \"SELECT input, result FROM pipeline_runs WHERE id = (SELECT max(id) FROM pipeline_runs);\""`. Найди в `result` поля из Output ноды Аналитика. Какая нода положила их туда?
 3. **`$json` и ссылка по имени.** В ноде `Finish run OK` открой поле `run_id` или условие поиска и объясни, почему там `$('Create run')`, а не `$json`.
 4. **Prompt construction.** Выполни ноду с тестовым `type = bug`, затем `question`. Чем различаются тексты поля `prompt`?
 5. **Сломай и почини.** Поставь у `HTTP to Dispatcher` другой порт (например, `11435`), отправь мысль и найди запуск в `pipeline_runs` со статусом `failed`. Какой текст в `error`? Верни порт обратно.
-6. **jsonb.** Выполни `SELECT result->>'needed', result->'steps' FROM pipeline_runs WHERE id = 75;`. Чем различаются `->` и `->>`?
+6. **jsonb.** Выполни `SELECT result->>'needed', result->'steps' FROM pipeline_runs WHERE id = (SELECT max(id) FROM pipeline_runs);`. Чем различаются `->` и `->>`?
