@@ -298,19 +298,16 @@ class RepositoryIntegrityTests(unittest.TestCase):
                     )
                     self.assertTrue(resolved.exists(), "Broken relative link or image")
 
-    def test_readme_gallery_references_all_run_screenshots(self) -> None:
+    def test_readme_references_existing_architecture_screenshots(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        screenshots = re.findall(r"!\\[[^\\]]*\\]\\((docs/img/[^)]+)\\)", readme)
 
-        screenshots = (
-            "run-127-ok.png",
-            "run-130_failed.png",
-            "run-133_ok.png",
-        )
+        self.assertIn("docs/img/n8n-canvas.png", screenshots)
+        self.assertIn("docs/img/grafana-dashboard.png", screenshots)
         for screenshot in screenshots:
-            image_path = ROOT / "docs" / "img" / screenshot
+            image_path = ROOT / screenshot
             with self.subTest(screenshot=screenshot):
-                self.assertTrue(image_path.is_file(), "Screenshot file is missing")
-                self.assertIn(f"docs/img/{screenshot}", readme)
+                self.assertTrue(image_path.is_file(), "README references a missing screenshot")
 
     def test_readme_contains_required_english_engineering_sections(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
