@@ -147,6 +147,16 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn("interval '35 minutes'", query)
         self.assertIn("within 35 minutes", query)
 
+    def test_restore_check_validates_both_postgres_databases(self) -> None:
+        script = (ROOT / "scripts" / "restore-check.sh").read_text(encoding="utf-8")
+        self.assertIn("backups/n8n-*.sql.gz", script)
+        self.assertIn("backups/orkestra-*.sql.gz", script)
+        self.assertIn("workflow_entity", script)
+        self.assertIn("credentials_entity", script)
+        self.assertIn("execution_entity", script)
+        self.assertIn("restore_check_n8n_", script)
+        self.assertIn("restore_check_", script)
+
     def test_workflow_export_is_staged_and_does_not_prune_by_default(self) -> None:
         script = (ROOT / "scripts" / "export-workflows.sh").read_text(encoding="utf-8")
         self.assertIn("PRUNE_STALE", script)
