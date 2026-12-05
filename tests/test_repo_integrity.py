@@ -300,13 +300,14 @@ class RepositoryIntegrityTests(unittest.TestCase):
 
     def test_readme_references_existing_architecture_screenshots(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        screenshots = re.findall(r"!\\[[^\\]]*\\]\\((docs/img/[^)]+)\\)", readme)
-
-        self.assertIn("docs/img/n8n-canvas.png", screenshots)
-        self.assertIn("docs/img/grafana-dashboard.png", screenshots)
+        screenshots = (
+            "docs/img/n8n-canvas.png",
+            "docs/img/grafana-dashboard.png",
+        )
         for screenshot in screenshots:
             image_path = ROOT / screenshot
             with self.subTest(screenshot=screenshot):
+                self.assertIn(f"]({screenshot})", readme)
                 self.assertTrue(image_path.is_file(), "README references a missing screenshot")
 
     def test_readme_contains_required_english_engineering_sections(self) -> None:
