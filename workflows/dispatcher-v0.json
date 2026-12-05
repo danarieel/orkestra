@@ -6,9 +6,9 @@
       "main": [
         [
           {
-            "index": 0,
-            "node": "Insert rows in a table",
-            "type": "main"
+            "node": "Check Dispatcher",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -28,9 +28,42 @@
       "main": [
         [
           {
-            "index": 0,
+            "node": "Mask input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask input": {
+      "main": [
+        [
+          {
             "node": "HTTP Request",
-            "type": "main"
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Dispatcher": {
+      "main": [
+        [
+          {
+            "node": "Mask dispatcher audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask dispatcher audit": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -115,7 +148,7 @@
               "display": true,
               "displayName": "n8n_execution_id",
               "id": "n8n_execution_id",
-              "removed": true,
+              "removed": false,
               "required": false,
               "type": "string"
             },
@@ -161,10 +194,11 @@
             }
           ],
           "value": {
-            "input": "={{ { thought: $('On form submission').item.json.thought } }}",
+            "input": "={{ { thought: $('Mask input').item.json.audit_payload.thought } }}",
             "pipeline_name": "dispatcher",
-            "result": "={{ JSON.parse($json.message.content) }}",
-            "status": "succeeded"
+            "result": "={{ $('Mask dispatcher audit').item.json.audit_payload.dispatcher }}",
+            "status": "succeeded",
+            "n8n_execution_id": "={{ $execution.id }}"
           }
         },
         "options": {},
@@ -235,7 +269,7 @@
       "id": "3411800a-dcb4-4828-ad60-a68f4924c6ad",
       "name": "Form",
       "parameters": {
-        "completionMessage": "=     {{ $('HTTP Request').item.json.message.content }}",
+        "completionMessage": "={{ $('Check Dispatcher').item.json.message.content }}",
         "completionTitle": "Done",
         "operation": "completion",
         "options": {
@@ -249,6 +283,48 @@
       "type": "n8n-nodes-base.form",
       "typeVersion": 2.5,
       "webhookId": "9a5d70c7-83fc-4ac1-a46d-5d36a468936b"
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000009",
+      "name": "Mask input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -304,
+        -48
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "if (Object.prototype.hasOwnProperty.call($json, 'thought')) {\n  if (typeof $json.thought !== 'string') {\n    throw new Error('Form input must be a string');\n  }\n  $json.thought = $json.thought.trim();\n  if (!$json.thought) {\n    throw new Error('Form input is empty');\n  }\n  if ($json.thought.length > 4000) {\n    throw new Error('Form input exceeds 4000 characters');\n  }\n}\n\nconst maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[ \\t.-]?)?(?:\\(?\\d{2,4}\\)?[ \\t.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000010",
+      "name": "Check Dispatcher",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        -48
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const response = $json;\nif (response.done_reason !== 'stop' || !response.message || typeof response.message.content !== 'string') {\n  throw new Error('Incomplete Dispatcher response: done_reason=' + response.done_reason);\n}\n\nlet result;\ntry {\n  result = JSON.parse(response.message.content);\n} catch (error) {\n  throw new Error('Invalid Dispatcher JSON: ' + error.message);\n}\n\nconst invalid = (message) => { throw new Error('Invalid Dispatcher output: ' + message); };\nconst allowedTypes = ['idea', 'improvement', 'bug', 'question', 'other'];\nconst allowedKeys = ['type', 'summary', 'needs_clarification'];\nif (Object.keys(result).some(key => !allowedKeys.includes(key))) invalid('unexpected field');\n\nif (!result || !allowedTypes.includes(result.type)) invalid('unknown type');\nif (typeof result.summary !== 'string' || !result.summary.trim()) invalid('summary is empty');\nif (result.summary.length > 500) invalid('summary exceeds 500 characters');\nif (typeof result.needs_clarification !== 'boolean') invalid('needs_clarification must be boolean');\n\nresponse.dispatcher = result;\nreturn response;"
+      }
+    },
+    {
+      "id": "15c0a22d-b0a2-4e88-9f22-110000000011",
+      "name": "Mask dispatcher audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -48
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "if (Object.prototype.hasOwnProperty.call($json, 'thought')) {\n  if (typeof $json.thought !== 'string') {\n    throw new Error('Form input must be a string');\n  }\n  $json.thought = $json.thought.trim();\n  if (!$json.thought) {\n    throw new Error('Form input is empty');\n  }\n  if ($json.thought.length > 4000) {\n    throw new Error('Form input exceeds 4000 characters');\n  }\n}\n\nconst maskText = (value) => {\n  let text = String(value ?? '');\n\n  text = text.replace(\n    /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi,\n    '[REDACTED_PRIVATE_KEY]',\n  );\n  text = text.replace(/\\bBearer\\s+[A-Za-z0-9._~+/=-]{12,}/gi, '[REDACTED_TOKEN]');\n  text = text.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED_GITHUB_TOKEN]');\n  text = text.replace(/\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b/g, '[REDACTED_CLOUD_KEY]');\n  text = text.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED_API_TOKEN]');\n  text = text.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED_SLACK_TOKEN]');\n  text = text.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED_JWT]');\n  text = text.replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[REDACTED_EMAIL]');\n  text = text.replace(\n    /(?<!\\w)(?:\\+\\d{1,3}[ \\t.-]?)?(?:\\(?\\d{2,4}\\)?[ \\t.-]?){2,4}\\d{2,4}(?!\\w)/g,\n    (match) => {\n      const digits = match.replace(/\\D/g, '');\n      return digits.length >= 9 && digits.length <= 15 ? '[REDACTED_PHONE]' : match;\n    },\n  );\n  text = text.replace(\n    /(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}(?![\\d.])/g,\n    '[REDACTED_IPV4]',\n  );\n  text = text.replace(\n    /\\b(?:[A-Z0-9_]*)(PASSWORD|PASSWD|SECRET|API[_-]?KEY|ACCESS[_-]?TOKEN|REFRESH[_-]?TOKEN|CLIENT[_-]?SECRET|ENCRYPTION[_-]?KEY)\\b[\"']?(\\s*[:=]\\s*)[\"']?([^\\s,;\"']{4,})/gi,\n    (match, key, separator, secret) => secret.startsWith('CHANGE_ME')\n      ? match\n      : key + separator + '[REDACTED_SECRET]',\n  );\n\n  return text;\n};\n\nconst sanitize = (value) => {\n  if (typeof value === 'string') {\n    return maskText(value);\n  }\n  if (Array.isArray(value)) {\n    return value.map(sanitize);\n  }\n  if (value && typeof value === 'object') {\n    return Object.fromEntries(\n      Object.entries(value).map(([key, item]) => [\n        key,\n        /(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential|encryption[_-]?key)/i.test(key)\n          ? '[REDACTED_SECRET]'\n          : sanitize(item),\n      ]),\n    );\n  }\n  return value;\n};\n\n$json.audit_payload = sanitize($json);\nreturn $json;\n"
+      }
     }
   ],
   "pinData": {},
