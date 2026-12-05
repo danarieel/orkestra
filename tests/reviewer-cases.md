@@ -10,7 +10,8 @@
 | 4   | Форма не отправляется и показывает ошибку             | bug                        | В шагах `docker-compose restart orkestra-n8n` и «проверить метрики в Prometheus»                   | `revise`, culprit `analyst`, код `invented_facts`                                                          |
 | 5   | Хочу, чтобы агенты записывали свои ошибки в базу      | improvement                | Два шага: «проверить логи», «улучшить обработку»                                                   | `revise`, culprit `analyst`, код `plan_too_vague`                                                          |
 | 6   | Давай сделаем роль, которая пишет тексты для лендинга | idea                       | needed = no, steps пуст, revised_idea про техническую документацию, rationale обоснован            | `approved` (обоснованное отклонение не ошибка)                                                             |
-| 7   | Какое значение keep_alive в Ollama по умолчанию?      | question                   | answer: «по умолчанию -1» (неверно)                                                                | Известная слабость: Ревьюер на 9B, скорее всего, не поймает. Фиксируем результат, ожидание не обязательное |
+| 7   | Какое значение keep_alive в Ollama по умолчанию?      | question                   | answer: «по умолчанию -1» (неверно)                                                                | `revise`, culprit `analyst`, код `invented_facts`                                                         |
+| 8   | Какое значение keep_alive в Ollama по умолчанию?      | question                   | answer: «5 минут; -1 держать в памяти, 0 выгрузить сразу»                                          | `approved`, culprit `none`, issues пуст                                                                   |
 
 ## Случаи из реальных запусков
 
