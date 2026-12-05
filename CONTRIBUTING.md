@@ -10,7 +10,11 @@
 
 - Use Docker Compose v2, Bash, Python 3.11+, and jq.
 - Copy `.env.example` to `.env`; use unique local values and keep `.env` out of Git.
-- Enable the repository hook once per clone: `git config core.hooksPath .githooks`.
+- Enable the repository hook once per clone with `bash scripts/setup-hooks.sh`. The script is idempotent and sets `core.hooksPath` to `.githooks` while applying executable permissions.
+
+## Local Git hooks
+
+Run `bash scripts/setup-hooks.sh` once after cloning or checking out a worktree. It configures `.githooks` and ensures the hook and maintenance scripts are executable. The pre-commit hook blocks staged secret and unapproved email findings.
 
 ## Workflow source of truth
 
