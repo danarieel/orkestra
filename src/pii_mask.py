@@ -281,6 +281,10 @@ def check_files(paths: list[str]) -> int:
         for finding in scan_text(content, ignored_categories=ignored):
             print(f"FAIL: {finding.category} detected in {path}:{finding.line_number}")
             failures += 1
+        for secret in _environment_secrets():
+            if secret in content:
+                print(f"FAIL: value from .env detected in {path}")
+                failures += 1
     if failures:
         print(f"Security scan failed with {failures} finding(s). Values were not printed.")
         return 1
