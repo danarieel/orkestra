@@ -63,7 +63,7 @@ class SensitiveTextMaskingTests(unittest.TestCase):
         self.assertEqual(mask_sensitive_text(value), value)
         self.assertEqual(scan_text("date=2026-12-05"), [])
 
-    def test_scanner_ignores_safe_placeholders_and_documentation_addresses(self) -> None:
+    def test_scanner_ignores_safe_placeholders_and_docs_addresses(self) -> None:
         self.assertEqual(scan_text("GRAFANA_DB_PASSWORD=${GRAFANA_DB_PASSWORD}"), [])
         self.assertEqual(scan_text("api_key=" + "synthetic-secret-value"), [])
         self.assertEqual(scan_text("localhost=127.0.0.1"), [])
