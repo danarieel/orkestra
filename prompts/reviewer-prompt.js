@@ -5,6 +5,7 @@ const prompt = "Ты Ревьюер проекта Orkestra, третий в ц�
 
 const schema = {
   type: "object",
+  additionalProperties: false,
   properties: {
     verdict: { type: "string", enum: ["approved", "revise", "reject"] },
     culprit: { type: "string", enum: ["none", "dispatcher", "analyst"] },
@@ -13,15 +14,16 @@ const schema = {
       type: "array",
       items: {
         type: "object",
+        additionalProperties: false,
         properties: {
           code: { type: "string", enum: ["not_a_real_task", "off_scope", "type_mismatch", "plan_too_vague", "invented_facts", "contradicts_project"] },
-          detail: { type: "string" },
+          detail: { type: "string", minLength: 1, maxLength: 1000 },
         },
         required: ["code", "detail"],
       },
       maxItems: 4,
     },
-    summary: { type: "string" },
+    summary: { type: "string", minLength: 1, maxLength: 1000 },
   },
   required: ["verdict", "culprit", "suggested_type", "issues", "summary"],
 };
