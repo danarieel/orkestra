@@ -69,7 +69,7 @@ class SensitiveTextMaskingTests(unittest.TestCase):
         self.assertEqual(scan_text("localhost=127.0.0.1"), [])
         self.assertEqual(scan_text("example=203.0.113." + "42"), [])
         self.assertEqual(
-            [finding.category for finding in scan_text("external=8.8." + "8.8")],
+            [finding.category for finding in scan_text("external=1.2.3." + "4")],
             ["IPv4 address"],
         )
 
