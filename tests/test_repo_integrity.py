@@ -10,6 +10,7 @@ from src.pii_mask import (
     _added_lines,
     _is_forbidden_path,
     _is_historical_warning,
+    _forbidden_paths,
     mask_sensitive_text,
     scan_text,
 )
@@ -480,6 +481,21 @@ class RepositoryIntegrityTests(unittest.TestCase):
         )
         self.assertFalse(
             _is_historical_warning("tests/test_pii_mask.py", "email address", 84)
+        )
+
+    def test_binary_diff_paths_are_checked_without_unified_headers(self) -> None:
+        binary_diff = (
+            "diff --git a/backups/private.sql.gz b/backups/private.sql.gz\\n"
+            "new file mode 100644\\n"
+            "Binary files /dev/null and b/backups/private.sql.gz differ\\n"
+        )
+        self.assertEqual(
+            _forbidden_paths(binary_diff, ["backups/private.sql.gz"]),
+            {"backups/private.sql.gz"},
+        )
+        self.assertEqual(
+            _forbidden_paths(binary_diff, ["nested/.env.production"]),
+            {"nested/.env.production"},
         )
 
     def test_local_secret_and_dump_paths_are_forbidden(self) -> None:
