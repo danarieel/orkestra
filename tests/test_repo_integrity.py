@@ -298,6 +298,23 @@ class RepositoryIntegrityTests(unittest.TestCase):
                     )
                     self.assertTrue(resolved.exists(), "Broken relative link or image")
 
+    def test_readme_gallery_references_all_run_screenshots_in_both_languages(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        russian, separator, english = readme.partition("## English")
+        self.assertTrue(separator, "English README section is missing")
+
+        screenshots = (
+            "run-127-ok.png",
+            "run-130_failed.png",
+            "run-133_ok.png",
+        )
+        for screenshot in screenshots:
+            image_path = ROOT / "docs" / "img" / screenshot
+            with self.subTest(screenshot=screenshot):
+                self.assertTrue(image_path.is_file(), "Screenshot file is missing")
+                self.assertIn(f"docs/img/{screenshot}", russian)
+                self.assertIn(f"docs/img/{screenshot}", english)
+
     def test_workflow_guide_uses_safe_dynamic_run_queries(self) -> None:
         guide = (ROOT / "docs" / "how-it-works.md").read_text(encoding="utf-8")
         self.assertNotIn("id = 75", guide)
@@ -504,6 +521,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
         )
         self.assertTrue(_is_historical_warning("README.md", "secret assignment", 103))
         self.assertTrue(_is_historical_warning("README.md", "secret assignment", 109))
+        self.assertTrue(_is_historical_warning("README.md", "secret assignment", 273))
         self.assertTrue(
             _is_historical_warning("docs/readme-ru.md", "secret assignment", 103)
         )
