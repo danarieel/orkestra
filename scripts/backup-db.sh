@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 umask 077
 
 KEEP="${KEEP:-7}"
-if [[ ! "$KEEP" =~ ^[1-9][0-9]*$ ]] || (( KEEP > 1000 )); then
+if [[ ! "$KEEP" =~ ^([1-9][0-9]{0,2}|1000)$ ]]; then
   echo "FAIL: KEEP must be a positive integer" >&2
   exit 1
 fi
