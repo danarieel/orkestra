@@ -109,7 +109,7 @@ docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 
 ### Безопасность и приватность
 
-- Перед записью в `pipeline_runs`, `agent_tasks` и глобальный Error Workflow входы, ответы агентов и ошибки проходят best-effort маскирование PII и ключей.
+- Перед записью в `pipeline_runs`, `agent_tasks` и глобальный Error Workflow входы, ответы агентов и ошибки проходят best-effort маскирование PII и ключей; длина формы ограничена 4000 символами.
 - n8n может хранить исходный ввод в локальной истории Executions до 336 часов (14 дней); маскирование прикладной БД не переписывает историю n8n.
 - Автоматический сканер не распознаёт все имена, адреса и идентификаторы. Перед публикацией снимки экрана, дампы и диагностические выводы нужно проверять вручную. Подробности: [docs/security.md](docs/security.md).
 
@@ -237,7 +237,7 @@ Stack state in one block: `./scripts/snapshot.sh`.
 
 ### Security and privacy
 
-- Inputs, agent outputs, and errors are best-effort masked before being written to `pipeline_runs`, `agent_tasks`, and the global Error Workflow.
+- Inputs, agent outputs, and errors are best-effort masked before being written to `pipeline_runs`, `agent_tasks`, and the global Error Workflow; form input is limited to 4000 characters.
 - n8n may retain the original form input in local execution history for up to 336 hours (14 days); application database masking does not rewrite n8n execution records.
 - Automated scanning cannot identify every name, postal address, or identifier. Review screenshots, dumps, and diagnostic output manually before sharing. See [docs/security.md](docs/security.md).
 
