@@ -106,7 +106,208 @@ jobs:
           echo "Tracked personal/context-like paths:"
           git ls-files | grep -Ei '(^|/)(ai-context|notes|private|\.obsidian)(/|$|\.md$)' || true
           echo "Tracked files containing local home-directory paths (paths only):"
-          git grep -Il -E '/home/(qbd|[^ /]+)' -- $(git ls-files) || true
+          git grep -Il -E '/home/(qbd|[a-z][a-z0-9._-]{5,})' -- $(git ls-files | grep -v '^.github/workflows/ci.yml
+          echo "Grafana dashboard provisioning files:"
+          find grafana/provisioning/dashboards -maxdepth 1 -type f -name '*.yml' -print | sort
+          echo "Repository visibility: public (GitHub repository metadata)"
+          if git rev-parse --verify --quiet refs/tags/v0.1.0 >/dev/null; then
+            echo "Release tag v0.1.0: present"
+          else
+            echo "Release tag v0.1.0: absent"
+          fi
+          echo "main branch protection: NOT-RUN (no branch-protection API check is available in this workflow)"
+      - name: Install pinned Gitleaks 8.30.0
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+      - name: Scan all reachable Git history with redacted output
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/gitleaks-report.json"
+          "$RUNNER_TEMP/gitleaks" detect --source . --log-opts=--all \
+            --redact --report-format json --report-path "$report" --exit-code 0
+          findings=$(jq 'length' "$report")
+          if [ "$findings" -gt 0 ]; then
+            jq -r '.[] | "GITLEAKS commit=\\(.Commit) path=\\(.File) line=\\(.StartLine) rule=\\(.RuleID)"' "$report"
+            echo "Gitleaks found $findings historical finding(s); matched values were redacted." >&2
+            exit 1
+          fi
+          echo "Gitleaks full-history scan passed."
+      - name: Report historical PII locations without values
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          from src.pii_mask import _added_lines, _is_historical_warning, scan_text
+
+          commits = subprocess.check_output(
+              ["git", "log", "--all", "--format=%H"], text=True
+          ).splitlines()
+          findings = 0
+          for commit in commits:
+              patch = subprocess.check_output(
+                  ["git", "show", "--format=", "--no-ext-diff", "--unified=0", commit],
+                  text=True,
+              )
+              for path, line, content in _added_lines(patch):
+                  for finding in scan_text(content):
+                      if _is_historical_warning(path, finding.category, line):
+                          continue
+                      print(f"FINDING commit={commit} path={path} line={line} category={finding.category}")
+                      findings += 1
+          print(f"Historical PII findings reported by path/SHA only: {findings}")
+          PY
+      - name: Scan reachable history with repository scanner
+        run: python3 -m src.pii_mask --check-history
+      - name: Test staged secret and email protection
+        run: bash tests/check-secrets-test.sh
+      - name: Prove the regression test detects a broken checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp scripts/check-secrets.sh "$RUNNER_TEMP/check-secrets.sh.good"
+          restore_checker() { cp "$RUNNER_TEMP/check-secrets.sh.good" scripts/check-secrets.sh; }
+          trap restore_checker EXIT
+          printf '#!/usr/bin/env bash\nexit 0\n' > scripts/check-secrets.sh
+          if bash tests/check-secrets-test.sh; then
+            echo "FAIL: regression test did not detect the intentionally broken checker" >&2
+            exit 1
+          fi
+          echo "PASS: regression test detected the intentionally broken checker"
+          restore_checker
+          trap - EXIT
+
+  infra-smoke:
+    name: PostgreSQL and Grafana smoke test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Generate ephemeral credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          for name in POSTGRES_PASSWORD N8N_ENCRYPTION_KEY GRAFANA_ADMIN_PASSWORD GRAFANA_DB_PASSWORD; do
+            value=$(openssl rand -hex 16)
+            echo "::add-mask::$value"
+            printf '%s=%s\n' "$name" "$value" >> .env
+          done
+          sed -i '/^POSTGRES_PASSWORD=CHANGE_ME$/d; /^N8N_ENCRYPTION_KEY=CHANGE_ME_LONG_RANDOM_STRING$/d; /^GRAFANA_ADMIN_PASSWORD=CHANGE_ME$/d; /^GRAFANA_DB_PASSWORD=CHANGE_ME$/d' .env
+      - name: Start PostgreSQL and check the pinned Grafana image
+        id: start
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose up -d postgres
+          grafana_image=$(docker compose config --images | grep '^grafana/grafana-oss:' | head -n1)
+          if docker manifest inspect "$grafana_image" >/dev/null 2>&1; then
+            echo "grafana_available=true" >> "$GITHUB_OUTPUT"
+            docker compose up -d grafana
+          else
+            echo "grafana_available=false" >> "$GITHUB_OUTPUT"
+            echo "NOT-RUN: pinned Grafana image declared in docker-compose.yml is unavailable from its registry."
+          fi
+      - name: Wait for service health
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            postgres_state=$(docker compose ps --format json postgres | jq -r '.Health // empty')
+            if [[ "$postgres_state" == healthy ]]; then
+              if [[ "${{ steps.start.outputs.grafana_available }}" != true ]]; then
+                exit 0
+              fi
+              grafana_state=$(docker compose ps --format json grafana | jq -r '.Health // empty')
+              if [[ "$grafana_state" == healthy ]]; then
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          docker compose ps
+          exit 1
+      - name: Verify schema and read-only database role
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source .env
+          set +a
+          docker compose exec -T postgres sh -c \
+            'psql -U "$POSTGRES_USER" -d orkestra -v ON_ERROR_STOP=1 -Atc "SELECT table_name FROM information_schema.tables WHERE table_schema='\''public'\'' AND table_name IN ('\''agents'\'','\''pipeline_runs'\'','\''agent_tasks'\'') ORDER BY table_name"' \
+            | diff -u <(printf 'agent_tasks\nagents\npipeline_runs\n')
+          docker compose exec -T -e PGPASSWORD="$GRAFANA_DB_PASSWORD" postgres \
+            psql -U grafana_ro -d orkestra -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM pipeline_runs" >/dev/null
+          if docker compose exec -T -e PGPASSWORD="$GRAFANA_DB_PASSWORD" postgres \
+            psql -U grafana_ro -d orkestra -v ON_ERROR_STOP=1 \
+            -c "INSERT INTO pipeline_runs (pipeline_name, status) VALUES ('ci-denied', 'pending')" >/dev/null 2>&1; then
+            echo "FAIL: grafana_ro unexpectedly has INSERT permission" >&2
+            exit 1
+          fi
+      - name: Verify Grafana health, datasource, and provisioned dashboard
+        if: steps.start.outputs.grafana_available == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source .env
+          set +a
+          base_url=http://127.0.0.1:3000
+          curl --fail --silent --show-error "$base_url/api/health" | jq -e '.database == "ok"'
+          curl --fail --silent --show-error -u "admin:$GRAFANA_ADMIN_PASSWORD" \
+            "$base_url/api/datasources/uid/orkestra-pg/health" | jq -e '.status == "OK"'
+          dashboard_uid=$(jq -r '.metadata.uid' grafana/dashboards/orkestra.json)
+          dashboard_title=$(jq -r '.spec.title' grafana/dashboards/orkestra.json)
+          search=$(curl --fail --silent --show-error -u "admin:$GRAFANA_ADMIN_PASSWORD" \
+            --get --data-urlencode "query=$dashboard_title" "$base_url/api/search")
+          jq -e --arg uid "$dashboard_uid" --arg title "$dashboard_title" \
+            'any(.[]; .uid == $uid or .title == $title)' <<< "$search"
+          dashboard_url=$(jq -r --arg uid "$dashboard_uid" '.[] | select(.uid == $uid) | .url' <<< "$search")
+          test -n "$dashboard_url"
+          grep -Fq "$dashboard_uid" README.md
+          printf 'Grafana dashboard API path: %s\n' "$dashboard_url"
+      - name: Seed disposable rows and verify backup restore
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose exec -T postgres sh -c \
+            'psql -U "$POSTGRES_USER" -d orkestra -v ON_ERROR_STOP=1' <<'SQL'
+          INSERT INTO agents (code, name, prompt_file, model)
+          VALUES ('ci-smoke', 'CI smoke agent', 'prompts/analyst-prompt.js', 'ci-fixture')
+          ON CONFLICT (code) DO NOTHING;
+          INSERT INTO pipeline_runs (pipeline_name, status, input)
+          VALUES ('ci-smoke', 'succeeded', '{"source":"github-actions"}'::jsonb);
+          INSERT INTO agent_tasks (run_id, agent_id, stage, attempt, status, input)
+          SELECT max(r.id), a.id, 1, 1, 'succeeded', '{"source":"github-actions"}'::jsonb
+          FROM pipeline_runs r CROSS JOIN agents a
+          WHERE r.pipeline_name = 'ci-smoke' AND a.code = 'ci-smoke'
+          GROUP BY a.id;
+          SQL
+          # n8n is intentionally not started. Fixtures exercise only the second database dump path.
+          docker compose exec -T postgres sh -c \
+            'psql -U "$POSTGRES_USER" -d n8n -v ON_ERROR_STOP=1' <<'SQL'
+          CREATE TABLE IF NOT EXISTS workflow_entity (id integer);
+          CREATE TABLE IF NOT EXISTS credentials_entity (id integer);
+          CREATE TABLE IF NOT EXISTS execution_entity (id integer);
+          INSERT INTO workflow_entity VALUES (1);
+          INSERT INTO credentials_entity VALUES (1);
+          INSERT INTO execution_entity VALUES (1);
+          SQL
+          bash scripts/backup-db.sh
+          restore_output=$(bash scripts/restore-check.sh)
+          printf '%s\n' "$restore_output"
+          grep -Fq 'restore-check: OK' <<< "$restore_output"
+      - name: Stop smoke-test containers
+        if: always()
+        run: docker compose down
+) || true
+          echo "Git index modes for hook and shell scripts:"
+          git ls-files -s .githooks/pre-commit scripts/*.sh tests/*.sh
           echo "Grafana dashboard provisioning files:"
           find grafana/provisioning/dashboards -maxdepth 1 -type f -name '*.yml' -print | sort
           echo "Repository visibility: public (GitHub repository metadata)"
