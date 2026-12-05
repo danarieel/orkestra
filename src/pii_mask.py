@@ -338,6 +338,8 @@ def _check_diff(
             (".json", ".js", ".py", ".sh", ".yml", ".yaml")
         ) or lowered_path.lstrip("_").startswith("tests/thinking/"):
             ignored.add("phone number")
+        if path in {"LICENSE", ".env.example"}:
+            ignored.add("email address")
         for finding in scan_text(content, ignored_categories=frozenset(ignored)):
             if (
                 scope == "Git history"
