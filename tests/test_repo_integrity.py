@@ -299,8 +299,8 @@ class RepositoryIntegrityTests(unittest.TestCase):
     def test_compose_services_disable_privilege_escalation(self) -> None:
         compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
         for service in ("postgres", "ollama", "n8n", "grafana"):
-            block = compose.split(f"  {service}:\\n", 1)[1]
-            block = block.split("\\n  ", 1)[0]
+            block = compose.split(f"  {service}:\n", 1)[1]
+            block = block.split("\n  ", 1)[0]
             with self.subTest(service=service):
                 self.assertIn('security_opt: ["no-new-privileges:true"]', block)
 
