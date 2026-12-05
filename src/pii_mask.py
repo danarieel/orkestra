@@ -360,7 +360,10 @@ def check_files(paths: list[str]) -> int:
                 print(f"FAIL: value from .env detected in {path}")
                 failures += 1
     if failures:
-        print(f"Security scan failed with {failures} finding(s). Values were not printed.")
+        print(
+            f"Security scan failed with {failures} finding(s). "
+            "Values were not printed."
+        )
         return 1
     print("Security scan passed.")
     return 0
