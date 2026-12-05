@@ -46,12 +46,12 @@ Orkestra — самохостинговый конвейер из локальн
 
 ```
 Форма n8n -> Create run (PostgreSQL) -> Диспетчер (Ollama, без рассуждений)
-          -> If (нужна ли обработка?) -> Аналитик (Ollama, think по типу)
+          -> Check Dispatcher -> If (нужна ли обработка?) -> Аналитик (Ollama, think по типу)
           -> Check Analyst -> Ревьюер (Ollama, без рассуждений) -> Check Reviewer
           -> Finish run -> страница результата
 
 Ошибка вызова модели -> повтор (только Диспетчер) -> ветка ошибки -> статус "failed" + текст ошибки
-Незакрытые запуски -> Error Workflow (по n8n_execution_id) и watchdog (старше 15 минут)
+Незакрытые запуски -> Error Workflow (по n8n_execution_id) и watchdog (старше 35 минут)
 ```
 
 Таблицы: `agents` (реестр), `pipeline_runs` (один запуск), `agent_tasks` (одна попытка агента: вход, выход, токены, время, статус). Подробный разбор данных и нод: [docs/how-it-works.md](docs/how-it-works.md).
@@ -63,6 +63,7 @@ Orkestra — самохостинговый конвейер из локальн
 ```bash
 git clone https://github.com/danarieel/orkestra.git
 cd orkestra
+git config core.hooksPath .githooks
 cp .env.example .env        # замени все значения CHANGE_ME (только буквы и цифры)
 docker compose up -d
 docker compose exec ollama ollama pull qwen3.5:9b
@@ -93,7 +94,7 @@ docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 ### Бэкапы
 
 - **Бэкап базы:** `bash scripts/backup-db.sh` — после любых изменений данных или перед релизом. Дампы в `backups/*.sql.gz`, хранятся последние 7.
-- **Проверка восстановления:** `bash scripts/restore-check.sh` — перед релизом или после бэкапа. Разворачивает свежий дамп во временную базу и сверяет число строк в `agents`, `pipeline_runs`, `agent_tasks`. Запускать, когда нет активных запусков.
+- **Проверка восстановления:** `bash scripts/restore-check.sh` — перед релизом или после бэкапа. Восстанавливает оба дампа во временные базы, сверяет ключевые таблицы Orkestra и n8n, затем удаляет только временные базы. Запускать, когда нет активных запусков.
 
 ### Что ломалось и как починил
 
@@ -113,7 +114,7 @@ docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 - Credentials n8n не экспортируются, их нужно создать вручную после импорта воркфлоу.
 - Формы n8n без аутентификации, порты слушают только `127.0.0.1`.
 - Healthchecks в compose основаны на готовности сервиса к запросам, а не на корректности учётных данных.
-- CI нет: проверки (секреты, синтаксис скриптов) выполняются pre-commit хуком и скриптами из scripts/.
+- GitHub Actions CI проверяет workflow JSON и графы, тесты Python, синтаксис Bash, синхронизацию промптов, секреты и PII в истории Git, а также конфигурацию Docker Compose.
 - Проверено на Windows 11 с Docker Desktop и WSL2.
 
 ### Лицензия
@@ -172,7 +173,7 @@ n8n form -> Create run (PostgreSQL) -> Dispatcher (Ollama, no reasoning)
          -> Finish run -> result page
 
 Model call error -> retry (Dispatcher only) -> error branch -> status "failed" + error text
-Unfinished runs -> Error Workflow (by n8n_execution_id) and watchdog (older than 15 minutes)
+Unfinished runs -> Error Workflow (by n8n_execution_id) and watchdog (older than 35 minutes)
 ```
 
 Tables: `agents` (registry), `pipeline_runs` (one run), `agent_tasks` (one agent attempt: input, output, tokens, timings). A detailed walkthrough of data and nodes (in Russian): [docs/how-it-works.md](docs/how-it-works.md).
@@ -214,7 +215,7 @@ Stack state in one block: `./scripts/snapshot.sh`.
 ### Backups
 
 - **Database backup:** `bash scripts/backup-db.sh` — after any data changes or before a release. Dumps in `backups/*.sql.gz`, last 7 kept.
-- **Restore check:** `bash scripts/restore-check.sh` — before a release or after a backup. Restores the latest dump to a temporary database and verifies row counts in `agents`, `pipeline_runs`, `agent_tasks`. Run when no active runs are in progress.
+- **Restore check:** `bash scripts/restore-check.sh` — before a release or after a backup. Restores both dumps into temporary databases, compares key Orkestra and n8n tables, then removes only those temporary databases. Run when no active runs are in progress.
 
 ### What broke and how I fixed it
 
@@ -234,7 +235,7 @@ Stack state in one block: `./scripts/snapshot.sh`.
 - n8n credentials are not exported and must be created by hand after importing the workflows.
 - n8n forms have no authentication; ports listen on `127.0.0.1` only.
 - Healthchecks in compose are based on service readiness, not on credential validity.
-- CI is not included: checks (secrets, script syntax) run via pre-commit hook and scripts in scripts/.
+- GitHub Actions CI validates workflow JSON and graphs, Python tests, Bash syntax, prompt synchronization, secrets and PII in Git history, and Docker Compose configuration.
 - Tested on Windows 11 with Docker Desktop and WSL2.
 
 ### License
