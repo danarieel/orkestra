@@ -148,7 +148,7 @@ bash scripts/backup-db.sh
 bash scripts/restore-check.sh
 ```
 
-- The dashboard is available at [http://localhost:3000/dashboard/52b25875-b6ce-4fe8-83db-3f4a69f6d1ed/orkestra-pipeline](http://localhost:3000/dashboard/52b25875-b6ce-4fe8-83db-3f4a69f6d1ed/orkestra-pipeline).
+- Open Grafana at [http://localhost:3000](http://localhost:3000) and select the Orkestra dashboard (UID: `52b25875-b6ce-4fe8-83db-3f4a69f6d1ed`). The dashboard URL slug remains unverified until the Grafana HTTP API smoke check can run.
 - The snapshot script prints container state, model placement, recent run summaries, and selected logs. Review its output before sharing it.
 - Workflow exports are updated manually with `bash scripts/export-workflows.sh`; stale export pruning is opt-in via `PRUNE_STALE=1`.
 - Backup pruning is opt-in via `PRUNE_BACKUPS=1 KEEP=7`. Do not enable it without an explicit retention policy.
