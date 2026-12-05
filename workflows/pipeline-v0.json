@@ -1315,10 +1315,10 @@
         -608,
         -304
       ],
-      "retryOnFail": false,
+      "retryOnFail": true,
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
-      "waitBetweenTries": 5000
+      "waitBetweenTries": 3000
     },
     {
       "id": "da3f933f-1de9-4651-ad12-8b8ab743650f",
@@ -1403,9 +1403,11 @@
         32,
         -304
       ],
-      "retryOnFail": false,
+      "retryOnFail": true,
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5
+      "typeVersion": 4.5,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
     },
     {
       "id": "ec9ec309-d3b6-43d8-8500-bcf7f6208d72",
