@@ -1,0 +1,35 @@
+# Security and privacy
+
+## Git protection
+
+- Keep `.env`, private keys, local databases, backups, snapshots, and personal notes out of Git.
+- Enable the pre-commit hook with `git config core.hooksPath .githooks`.
+- Run `bash scripts/check-secrets.sh` before committing.
+- CI scans reachable Git history and current workflow exports for common credential and PII patterns.
+- Findings include only a path, line number, and category. Matched values are never printed.
+
+The scanner covers common bearer/API tokens, GitHub and cloud keys, JWTs, private-key blocks, secret assignments, email addresses, phone numbers, and IPv4 addresses. This is a practical baseline, not a complete DLP system.
+
+## Application audit data
+
+The pipeline applies the shared `prompts/audit-mask.js` sanitizer before writing user input, agent outputs, and error details to the Orkestra PostgreSQL audit tables. The same sanitizer is used by the global n8n error workflow. The snapshot script masks common identifiers and credentials before printing diagnostics.
+
+Masking is best-effort. It does not reliably identify personal names, free-form postal addresses, every national identifier, arbitrary proprietary strings, or every credential format. Review data before sharing it outside the local machine.
+
+## n8n execution history
+
+The original form input is still passed to local Ollama and can be present in n8n execution data for debugging. Compose currently prunes execution data after 336 hours (14 days). The application database sanitizer does not rewrite n8n's own execution records.
+
+Do not share raw n8n execution exports, screenshots, or database backups. Review screenshots manually because text embedded in images is outside the automated scanner's coverage.
+
+## If a secret is found
+
+1. Revoke or rotate the affected credential immediately.
+2. Identify every system and backup that may contain the value.
+3. Remove the value from the working tree and add a regression fixture using synthetic data.
+4. Treat historical Git exposure as persistent. Removing a secret from the latest commit does not remove it from old commits.
+5. Coordinate any history rewrite with repository collaborators; do not force-push shared branches as an automatic cleanup step.
+
+## Backups
+
+Backups contain application inputs, model outputs, n8n credentials (encrypted by n8n), and execution metadata. They are created with restrictive local permissions and are ignored by Git. Store off-machine copies only in encrypted, access-controlled storage.
