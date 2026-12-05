@@ -61,7 +61,7 @@ jobs:
           for name in POSTGRES_PASSWORD N8N_ENCRYPTION_KEY GRAFANA_ADMIN_PASSWORD GRAFANA_DB_PASSWORD; do
             value=$(openssl rand -hex 16)
             echo "::add-mask::$value"
-            printf '%s=%s\\n' "$name" "$value" >> .env
+            printf '%s=%s\n' "$name" "$value" >> .env
           done
           sed -i '/^POSTGRES_PASSWORD=CHANGE_ME$/d; /^N8N_ENCRYPTION_KEY=CHANGE_ME_LONG_RANDOM_STRING$/d; /^GRAFANA_ADMIN_PASSWORD=CHANGE_ME$/d; /^GRAFANA_DB_PASSWORD=CHANGE_ME$/d' .env
       - name: Validate Compose and pinned images
@@ -73,7 +73,7 @@ jobs:
           from pathlib import Path
 
           content = Path("docker-compose.yml").read_text(encoding="utf-8")
-          images = re.findall(r"^\\s+image:\\s*([^\\s#]+)", content, re.MULTILINE)
+          images = re.findall(r"^\s+image:\s*([^\s#]+)", content, re.MULTILINE)
           if not images:
               raise SystemExit("No container images found")
           for image in images:
@@ -108,7 +108,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "Tracked personal/context-like paths:"
-          git ls-files | grep -Ei '(^|/)(ai-context|notes|private|\\.obsidian)(/|$|\\.md$)' || true
+          git ls-files | grep -Ei '(^|/)(ai-context|notes|private|\.obsidian)(/|$|\.md$)' || true
           echo "Tracked files containing personal home-directory paths (paths only):"
           git grep -Il -E '/home/(qbd|[^/[:space:]]+)' -- . ':!.github/workflows/ci.yml' ':!docker-compose.yml' || true
           echo "Git index modes for hook and shell scripts:"
@@ -140,7 +140,7 @@ jobs:
           findings=$(jq 'length' "$report")
           echo "findings=$findings" >> "$GITHUB_OUTPUT"
           if [ "$findings" -gt 0 ]; then
-            jq -r '.[] | "GITLEAKS commit=\\(.Commit) path=\\(.File) line=\\(.StartLine) rule=\\(.RuleID)"' "$report"
+            jq -r '.[] | "GITLEAKS commit=\(.Commit) path=\(.File) line=\(.StartLine) rule=\(.RuleID)"' "$report"
             echo "Gitleaks found $findings historical finding(s); matched values are redacted."
           else
             echo "Gitleaks full-history scan passed."
@@ -192,7 +192,7 @@ jobs:
             cp "$RUNNER_TEMP/check-secrets.sh.good" scripts/check-secrets.sh
           }
           trap restore_checker EXIT
-          printf '#!/usr/bin/env bash\\nexit 0\\n' > scripts/check-secrets.sh
+          printf '#!/usr/bin/env bash\nexit 0\n' > scripts/check-secrets.sh
           if bash tests/check-secrets-test.sh; then
             echo "FAIL: regression test did not detect the intentionally broken checker" >&2
             exit 1
@@ -228,7 +228,7 @@ jobs:
           for name in POSTGRES_PASSWORD N8N_ENCRYPTION_KEY GRAFANA_ADMIN_PASSWORD GRAFANA_DB_PASSWORD; do
             value=$(openssl rand -hex 16)
             echo "::add-mask::$value"
-            printf '%s=%s\\n' "$name" "$value" >> .env
+            printf '%s=%s\n' "$name" "$value" >> .env
           done
           sed -i '/^POSTGRES_PASSWORD=CHANGE_ME$/d; /^N8N_ENCRYPTION_KEY=CHANGE_ME_LONG_RANDOM_STRING$/d; /^GRAFANA_ADMIN_PASSWORD=CHANGE_ME$/d; /^GRAFANA_DB_PASSWORD=CHANGE_ME$/d' .env
       - name: Start PostgreSQL and detect Grafana image availability
@@ -271,14 +271,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          tables=$(docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d orkestra -At' <<'SQL'
+          SELECT table_name
+          FROM information_schema.tables
+          WHERE table_schema = 'public'
+            AND table_name IN ('agents', 'pipeline_runs', 'agent_tasks')
+          ORDER BY table_name;
+          SQL
+          )
+          diff -u <(printf 'agent_tasks\nagents\npipeline_runs\n') <(printf '%s\n' "$tables")
           set -a
           source .env
           set +a
-          docker compose exec -T postgres sh -c \
-            'psql -U "$POSTGRES_USER" -d orkestra -v ON_ERROR_STOP=1 -Atc "SELECT table_name FROM information_schema.tables WHERE table_schema='\\''public'\\'' AND table_name IN ('\\''agents'\\'','\\''pipeline_runs'\\'','\\''agent_tasks'\\'') ORDER BY table_name"' \
-            | diff -u <(printf 'agent_tasks\\nagents\\npipeline_runs\\n')
           docker compose exec -T -e PGPASSWORD="$GRAFANA_DB_PASSWORD" postgres \
-            psql -U grafana_ro -d orkestra -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM pipeline_runs" >/dev/null
+            psql -U grafana_ro -d orkestra -v ON_ERROR_STOP=1 \
+            -c "SELECT count(*) FROM pipeline_runs" >/dev/null
           if docker compose exec -T -e PGPASSWORD="$GRAFANA_DB_PASSWORD" postgres \
             psql -U grafana_ro -d orkestra -v ON_ERROR_STOP=1 \
             -c "INSERT INTO pipeline_runs (pipeline_name, status) VALUES ('ci-denied', 'pending')" >/dev/null 2>&1; then
@@ -306,7 +313,7 @@ jobs:
           dashboard_url=$(jq -r --arg uid "$dashboard_uid" '.[] | select(.uid == $uid) | .url' <<< "$search")
           test -n "$dashboard_url"
           grep -Fq "$dashboard_uid" README.md
-          printf 'Grafana dashboard API path: %s\\n' "$dashboard_url"
+          printf 'Grafana dashboard API path: %s\n' "$dashboard_url"
       - name: Seed disposable rows and verify backup restore
         shell: bash
         run: |
@@ -335,7 +342,7 @@ jobs:
           SQL
           bash scripts/backup-db.sh
           restore_output=$(bash scripts/restore-check.sh)
-          printf '%s\\n' "$restore_output"
+          printf '%s\n' "$restore_output"
           grep -Fq 'restore-check: OK' <<< "$restore_output"
       - name: Stop smoke-test containers
         if: always()
