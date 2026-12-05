@@ -1,4 +1,4 @@
-// Source of truth for the Code node "Prompt construction" (mode: Run Once for Each Item).
+// Source of truth for the Code node "Analyst prompt" (mode: Run Once for Each Item).
 // Builds the Analyst system prompt for the type chosen by the Dispatcher. Version: v4.
 // Copy this whole file into the node; keep it in sync with the workflow export.
 
