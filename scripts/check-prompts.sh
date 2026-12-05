@@ -23,4 +23,13 @@ check prompts/analyst-prompt.js  workflows/pipeline-v0.json "Analyst prompt"
 check prompts/reviewer-prompt.js workflows/pipeline-v0.json "Reviewer prompt"
 check prompts/reviewer-prompt.js workflows/reviewer-v0.json "Reviewer input"
 
+check prompts/audit-mask.js workflows/pipeline-v0.json "Mask input"
+check prompts/audit-mask.js workflows/pipeline-v0.json "Mask dispatcher audit"
+check prompts/audit-mask.js workflows/pipeline-v0.json "Mask analyst audit"
+check prompts/audit-mask.js workflows/pipeline-v0.json "Mask reviewer audit"
+check prompts/audit-mask.js workflows/pipeline-v0.json "Mask dispatcher failure"
+check prompts/audit-mask.js workflows/pipeline-v0.json "Mask analyst failure"
+check prompts/audit-mask.js workflows/pipeline-v0.json "Mask reviewer failure"
+check prompts/audit-mask.js workflows/error-handler.json "Mask error"
+
 exit "$status"
