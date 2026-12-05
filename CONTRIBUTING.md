@@ -1,33 +1,51 @@
-# Orkestra — внесение изменений (CONTRIBUTING)
+# Orkestra Contribution Guide
 
-## Коммиты
-- Conventional Commits на английском: `feat`, `fix`, `docs`, `chore`, `refactor` с областью в скобках (например, `feat(dispatcher): ...`).
-- Один смысл на коммит, готовым блоком `git add ... && git commit -m ...`.
-- После коммита: `bash scripts/check-secrets.sh`, должен вывести `check-secrets: OK`.
+## Branches and commits
 
-## Ветки и теги
-- `main` — стабильная ветка.
-- Новая фича — ветка + pull request (или direct commit, если автор проекта).
-- Теги релизов: `vX.Y.Z`.
+- Keep `main` stable. Work on a dedicated branch and open a pull request.
+- Use Conventional Commits in English: `feat`, `fix`, `docs`, `chore`, or `refactor` with a scope.
+- Keep commits focused and do not include local state, credentials, personal data, or database dumps.
 
-## Секреты
-- Реальные значения — только в `.env` (права 600).
-- В `.env.example` — только `CHANGE_ME`.
-- Перед коммитом: `bash scripts/check-secrets.sh`.
+## Local setup
 
-## Воркфлоу
-- Источник правды — n8n (UI).
-- Экспорт: `bash scripts/export-workflows.sh`, затем `bash scripts/check-prompts.sh`.
+- Use Docker Compose v2, Bash, Python 3.11+, and jq.
+- Copy `.env.example` to `.env`; use unique local values and keep `.env` out of Git.
+- Enable the repository hook once per clone: `git config core.hooksPath .githooks`.
 
-## Промпты
-- Источник правды: `prompts/*.js` (Code-ноды) и `prompts/*.schema.json`.
+## Workflow source of truth
 
-## Тесты
-- Замеры: `tests/*-cases.md`.
+- n8n UI is the runtime source of truth for workflows.
+- `prompts/*.js` are the source files for prompt Code nodes.
+- Export workflows with `bash scripts/export-workflows.sh`.
+- Verify prompt parity with `bash scripts/check-prompts.sh`.
+- Never commit credential exports or real execution data.
 
-## Бэкапы
-- `bash scripts/backup-db.sh`
-- `bash scripts/restore-check.sh`
+## Security and privacy
 
-## Дашборд Grafana
-- Правка в UI; экспорт JSON через Share -> Export -> без "export for sharing externally" в `grafana/dashboards/orkestra.json`.
+- Run `bash scripts/check-secrets.sh` before committing.
+- CI scans reachable Git history for common secret formats, PII patterns, and local-data artifacts.
+- Security findings report locations and categories only; never paste secret values into issues or logs.
+- The PII masker is best-effort. Review free-form text and screenshots manually before publishing.
+- Rotate any credential found in Git. Removing it from the latest commit does not remove it from repository history.
+
+## Tests
+
+```bash
+python3 -m py_compile src/*.py
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+for file in scripts/*.sh .githooks/pre-commit db/*.sh; do bash -n "$file"; done
+bash scripts/check-prompts.sh
+python3 -m src.pii_mask --check-files workflows/*.json .env.example
+cp .env.example .env
+docker compose config --quiet
+rm -f .env
+```
+
+Add synthetic fixtures for parser and masking tests. Never use real customer records, tokens, credentials, or database dumps as fixtures.
+
+## Database changes
+
+- Keep schema changes explicit and reviewable.
+- Do not modify or delete existing volumes during development.
+- Test backup and restore behavior against disposable databases before changing production procedures.
+- Update the schema and documentation together when constraints or table fields change.
