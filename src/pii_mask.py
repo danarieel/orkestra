@@ -24,7 +24,10 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "private key",
         re.compile(
-            r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?-----END [A-Z0-9 ]*PRIVATE KEY-----",
+            (
+                r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?"
+                r"-----END [A-Z0-9 ]*PRIVATE KEY-----"
+            ),
             re.IGNORECASE | re.DOTALL,
         ),
     ),
@@ -121,7 +124,11 @@ def mask_sensitive_text(value: str) -> str:
         if category == "phone number":
             def replace_phone(match: re.Match[str]) -> str:
                 digits = re.sub(r"\D", "", match.group(0))
-                return "[REDACTED_PHONE_NUMBER]" if 9 <= len(digits) <= 15 else match.group(0)
+                return (
+                    "[REDACTED_PHONE_NUMBER]"
+                    if 9 <= len(digits) <= 15
+                    else match.group(0)
+                )
 
             masked = pattern.sub(replace_phone, masked)
         else:
@@ -129,7 +136,9 @@ def mask_sensitive_text(value: str) -> str:
     return masked
 
 
-def scan_text(value: str, ignored_categories: frozenset[str] = frozenset()) -> list[Finding]:
+def scan_text(
+    value: str, ignored_categories: frozenset[str] = frozenset()
+) -> list[Finding]:
     """Return categories and line numbers only; never return matched values."""
     findings: list[Finding] = []
     for category, pattern in PATTERNS:
@@ -138,7 +147,9 @@ def scan_text(value: str, ignored_categories: frozenset[str] = frozenset()) -> l
         for match in pattern.finditer(value):
             if category == "email address":
                 email = match.group(0).lower()
-                if email.startswith("git@") or email.endswith(("@example.test", "@example.com", "@example.org", "@example.net")):
+                if email.startswith("git@") or email.endswith(
+                    ("@example.test", "@example.com", "@example.org", "@example.net")
+                ):
                     continue
             if category == "IPv4 address":
                 address = ipaddress.ip_address(match.group(0))
@@ -262,14 +273,19 @@ def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
             continue
         ignored = set()
         lowered_path = str(path).lower()
-        if lowered_path.endswith((".json", ".js", ".py", ".sh", ".yml", ".yaml")) or lowered_path.startswith("tests/thinking/"):
+        if lowered_path.endswith(
+            (".json", ".js", ".py", ".sh", ".yml", ".yaml")
+        ) or lowered_path.startswith("tests/thinking/"):
             ignored.add("phone number")
         for finding in scan_text(content, ignored_categories=frozenset(ignored)):
             if (
                 scope == "Git history"
                 and finding.category in HISTORICAL_PII_WARNINGS.get(path, set())
             ):
-                print(f"WARN: known legacy {finding.category} finding in {path}; current-tree checks remain enforced")
+                print(
+                    f"WARN: known legacy {finding.category} finding in {path}; "
+                    "current-tree checks remain enforced"
+                )
                 continue
             if finding.category == "email address" and "A-Z0-9._%+-]+@" in content:
                 continue
@@ -281,7 +297,10 @@ def _check_diff(diff: str, scope: str, include_environment: bool) -> int:
                 failures += 1
 
     if failures:
-        print(f"Security scan failed with {failures} finding(s). Values were not printed.")
+        print(
+            f"Security scan failed with {failures} finding(s). "
+            "Values were not printed."
+        )
         return 1
     print(f"Security scan passed ({scope}).")
     return 0
@@ -326,7 +345,13 @@ def check_files(paths: list[str]) -> int:
             print(f"FAIL: cannot read text file: {path}")
             failures += 1
             continue
-        ignored = frozenset({"phone number"}) if str(path).lower().endswith((".json", ".js", ".py", ".sh", ".yml", ".yaml")) else frozenset()
+        ignored = (
+            frozenset({"phone number"})
+            if str(path).lower().endswith(
+                (".json", ".js", ".py", ".sh", ".yml", ".yaml")
+            )
+            else frozenset()
+        )
         for finding in scan_text(content, ignored_categories=ignored):
             print(f"FAIL: {finding.category} detected in {path}:{finding.line_number}")
             failures += 1
