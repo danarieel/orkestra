@@ -485,9 +485,9 @@ class RepositoryIntegrityTests(unittest.TestCase):
 
     def test_binary_diff_paths_are_checked_without_unified_headers(self) -> None:
         binary_diff = (
-            "diff --git a/backups/private.sql.gz b/backups/private.sql.gz\\n"
-            "new file mode 100644\\n"
-            "Binary files /dev/null and b/backups/private.sql.gz differ\\n"
+            "diff --git a/backups/private.sql.gz b/backups/private.sql.gz\n"
+            "new file mode 100644\n"
+            "Binary files /dev/null and b/backups/private.sql.gz differ\n"
         )
         self.assertEqual(
             _forbidden_paths(binary_diff, ["backups/private.sql.gz"]),
