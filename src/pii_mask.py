@@ -86,7 +86,11 @@ FORBIDDEN_SUFFIXES = (".dump", ".sql.gz", ".sqlite", ".sqlite3", ".db", ".pem", 
 def mask_sensitive_text(value: str) -> str:
     """Replace common secrets and personal identifiers with stable labels."""
     masked = SENSITIVE_ASSIGNMENT.sub(
-        lambda match: f"{match.group(1)}{match.group(2)}[REDACTED_SECRET]",
+        lambda match: (
+            match.group(0)
+            if match.group(3).startswith("CHANGE_ME")
+            else f"{match.group(1)}{match.group(2)}[REDACTED_SECRET]"
+        ),
         value,
     )
     for category, pattern in PATTERNS:
@@ -111,6 +115,8 @@ def scan_text(value: str) -> list[Finding]:
             findings.append(Finding(category, line_number))
 
     for match in SENSITIVE_ASSIGNMENT.finditer(value):
+        if match.group(3).startswith("CHANGE_ME"):
+            continue
         line_number = value.count("\n", 0, match.start()) + 1
         findings.append(Finding("secret assignment", line_number))
 
