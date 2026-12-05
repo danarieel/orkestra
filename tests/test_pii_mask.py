@@ -63,6 +63,16 @@ class SensitiveTextMaskingTests(unittest.TestCase):
         self.assertEqual(mask_sensitive_text(value), value)
         self.assertEqual(scan_text("date=2026-12-05"), [])
 
+    def test_scanner_ignores_safe_placeholders_and_documentation_addresses(self) -> None:
+        self.assertEqual(scan_text("GRAFANA_DB_PASSWORD=${GRAFANA_DB_PASSWORD}"), [])
+        self.assertEqual(scan_text("api_key=" + "synthetic-secret-value"), [])
+        self.assertEqual(scan_text("localhost=127.0.0.1"), [])
+        self.assertEqual(scan_text("example=203.0.113." + "42"), [])
+        self.assertEqual(
+            [finding.category for finding in scan_text("external=8.8.8.8")],
+            ["IPv4 address"],
+        )
+
     def test_scanner_detects_phone_numbers_in_plain_text(self) -> None:
         findings = scan_text("Call +370 612 34567")
         self.assertEqual([finding.category for finding in findings], ["phone number"])
