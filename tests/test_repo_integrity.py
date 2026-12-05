@@ -467,6 +467,12 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertFalse(
             _is_historical_warning("workflows/error-handler.json", "private key", 197)
         )
+        self.assertTrue(
+            _is_historical_warning("tests/test_pii_mask.py", "email address", 83)
+        )
+        self.assertFalse(
+            _is_historical_warning("tests/test_pii_mask.py", "email address", 84)
+        )
 
     def test_local_secret_and_dump_paths_are_forbidden(self) -> None:
         for path in (
