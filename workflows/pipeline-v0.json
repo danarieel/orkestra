@@ -147,21 +147,21 @@
       "main": [
         [
           {
-            "index": 0,
-            "node": "Edit Fields",
-            "type": "main"
+            "node": "Check Dispatcher",
+            "type": "main",
+            "index": 0
           },
           {
-            "index": 0,
             "node": "Log dispatcher",
-            "type": "main"
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
-            "index": 0,
             "node": "Log dispatcher failed",
-            "type": "main"
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -272,6 +272,24 @@
           }
         ]
       ]
+    },
+    "Check Dispatcher": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log dispatcher failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "description": null,
@@ -321,21 +339,21 @@
             },
             {
               "id": "1fcd31d5-11c7-4604-8994-9facb33aa7f0",
-              "name": "=type",
+              "name": "type",
               "type": "string",
-              "value": "={{ JSON.parse($json.message.content).type }}"
+              "value": "={{ $json.dispatcher.type }}"
             },
             {
               "id": "a2004f70-977e-4de3-98aa-cdfd4013e0ae",
-              "name": "=summary",
+              "name": "summary",
               "type": "string",
-              "value": "={{ JSON.parse($json.message.content).summary }}"
+              "value": "={{ $json.dispatcher.summary }}"
             },
             {
               "id": "4daa0fcb-a6a2-407c-a681-e3bd89eaec8b",
               "name": "needs_clarification",
               "type": "boolean",
-              "value": "={{ JSON.parse($json.message.content).needs_clarification }}"
+              "value": "={{ $json.dispatcher.needs_clarification }}"
             }
           ]
         },
@@ -2362,6 +2380,21 @@
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2
+    },
+    {
+      "id": "c9b0a7bb-2ef3-4f4a-a8e1-4f22a1d9a8b1",
+      "name": "Check Dispatcher",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1216,
+        -304
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const response = $json;\nif (response.done_reason !== 'stop' || !response.message || typeof response.message.content !== 'string') {\n  throw new Error('Incomplete Dispatcher response: done_reason=' + response.done_reason);\n}\n\nlet result;\ntry {\n  result = JSON.parse(response.message.content);\n} catch (error) {\n  throw new Error('Invalid Dispatcher JSON: ' + error.message);\n}\n\nconst invalid = (message) => { throw new Error('Invalid Dispatcher output: ' + message); };\nconst types = ['idea', 'improvement', 'bug', 'question', 'other'];\n\nif (!result || !types.includes(result.type)) invalid('unknown type');\nif (typeof result.summary !== 'string' || !result.summary.trim()) invalid('summary is empty');\nif (typeof result.needs_clarification !== 'boolean') invalid('needs_clarification must be boolean');\n\nresponse.dispatcher = result;\nreturn response;"
+      }
     }
   ],
   "pinData": {},
