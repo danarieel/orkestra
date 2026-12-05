@@ -86,3 +86,8 @@ docker compose stop
 ```
 
 This stops containers without deleting named volumes. Do not use `docker compose down -v` as a routine cleanup or troubleshooting command: it deletes persistent data.
+
+
+## Watchdog safety boundary
+
+The watchdog runs on a schedule and only marks a run failed when it is still `running`, older than 35 minutes, and has no `n8n_execution_id`. It deliberately does not infer that a known n8n execution is dead from its age alone. The current workflow does not query n8n's separate execution database for live status, so long-running executions with an ID require inspection in the n8n Executions UI. This conservative behavior avoids false failures but cannot automatically recover every hung execution.
