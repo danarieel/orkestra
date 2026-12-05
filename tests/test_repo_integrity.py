@@ -190,6 +190,11 @@ class RepositoryIntegrityTests(unittest.TestCase):
             with self.subTest(marker=marker):
                 self.assertIn(marker, script)
 
+    def test_grafana_role_password_is_read_from_container_environment(self) -> None:
+        script = (ROOT / "db" / "02-grafana-ro.sh").read_text(encoding="utf-8")
+        self.assertIn("\\getenv pw GRAFANA_DB_PASSWORD", script)
+        self.assertNotIn("-v pw=", script)
+
     def test_backup_retention_is_validated_and_archives_are_private(self) -> None:
         script = (ROOT / "scripts" / "backup-db.sh").read_text(encoding="utf-8")
         self.assertIn("umask 077", script)
