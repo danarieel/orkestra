@@ -203,6 +203,24 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn("\\getenv pw GRAFANA_DB_PASSWORD", script)
         self.assertNotIn("-v pw=", script)
 
+    def test_grafana_run_variable_is_not_custom_and_sql_is_parameterized(self) -> None:
+        dashboard = json.loads((ROOT / "grafana" / "dashboards" / "orkestra.json").read_text(encoding="utf-8"))
+        variable = next(item for item in dashboard["spec"]["variables"] if item["spec"]["name"] == "run")
+        self.assertIs(variable["spec"]["allowCustomValue"], False)
+        self.assertNotIn("input->>'thought'", variable["spec"]["query"]["spec"]["rawSql"])
+        self.assertNotIn("Хочу добавить", variable["spec"]["current"]["text"])
+
+        for panel_id in ("panel-11", "panel-12", "panel-9"):
+            query = dashboard["spec"]["elements"][panel_id]["spec"]["data"]["spec"]["queries"][0]["spec"]["query"]["spec"]["rawSql"]
+            with self.subTest(panel=panel_id):
+                self.assertIn("${run:sqlstring}", query)
+                self.assertIn("^[0-9]+$", query)
+                self.assertNotRegex(query, r"(?<![A-Za-z_])(?:t\\.)?run_id?\\s*=\\s*\\$run")
+
+        metadata = dashboard["metadata"]
+        self.assertNotIn("grafana.app/createdBy", metadata.get("annotations", {}))
+        self.assertNotIn("grafana.app/updatedBy", metadata.get("annotations", {}))
+
     def test_database_migrations_are_transactional_and_non_destructive(self) -> None:
         migration_dir = ROOT / "db" / "migrations"
         migrations = sorted(migration_dir.glob("*.sql"))
