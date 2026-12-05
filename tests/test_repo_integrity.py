@@ -521,6 +521,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
         )
         self.assertTrue(_is_historical_warning("README.md", "secret assignment", 103))
         self.assertTrue(_is_historical_warning("README.md", "secret assignment", 109))
+        self.assertTrue(_is_historical_warning("README.md", "secret assignment", 273))
         self.assertTrue(
             _is_historical_warning("docs/readme-ru.md", "secret assignment", 103)
         )
