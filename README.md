@@ -85,8 +85,10 @@ docker compose exec -T n8n n8n import:workflow --input=/tmp/watchdog.json
 ```
 `workflows/` also contains standalone test benches (`analyst-v0`, `reviewer-v0`, `smoke-test`): they are not needed to run the pipeline and are used to check prompts (`tests/`).
 
-If the error-handler workflow ID in your n8n differs, select it manually in pipeline-v0 Settings → Error workflow. The baseline infrastructure was verified on a clean install on 2026-12-03. Changes in `refactor/deep-cleanup` have not been applied to the running n8n instance: after review, import the updated workflows and run a smoke test separately. The n8n UI steps (owner, credential, Publish) remain manual.
-4. Select the new credential in the Postgres nodes, click Publish, open the form's Production URL and submit a thought.
+4. If the error-handler workflow ID in your n8n differs, select it manually in pipeline-v0 Settings → Error workflow.
+5. Select the new credential in the Postgres nodes, click Publish, open the form's Production URL and submit a thought.
+
+The clean-install baseline was verified on 2026-12-03. Importing workflow JSON is a separate step from pulling repository changes: existing n8n instances do not automatically receive workflow updates. After updating this repository, import the current workflow exports, verify the Error Workflow reference, and run a smoke test before relying on the updated pipeline. Owner setup, credential creation, and publishing remain manual n8n UI steps.
 
 Stack state in one block: `./scripts/snapshot.sh`.
 
@@ -109,7 +111,7 @@ Stack state in one block: `./scripts/snapshot.sh`.
 ### Security and privacy
 
 - Inputs, agent outputs, and errors are best-effort masked before being written to `pipeline_runs`, `agent_tasks`, and the global Error Workflow; form input is limited to 4000 characters.
-- n8n may retain the original form input in local execution history for up to 336 hours (14 days); application database masking does not rewrite n8n execution records.
+- n8n execution payload persistence is disabled for successful, failed, progress, and manual executions. n8n keeps execution metadata for operations; metadata and error summaries may still contain operational text. The 336-hour setting is a secondary pruning limit, not a promise that payloads are retained. See [docs/security.md](docs/security.md).
 - Automated scanning cannot identify every name, postal address, or identifier. Review screenshots, dumps, and diagnostic output manually before sharing. See [docs/security.md](docs/security.md).
 
 ### Limitations
