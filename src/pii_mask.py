@@ -73,14 +73,17 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 
 SENSITIVE_ASSIGNMENT = re.compile(
     r"""(?ix)
-    \b(password|passwd|secret|api[_-]?key|access[_-]?token|
+    \b(?:[A-Z0-9_]*)(password|passwd|secret|api[_-]?key|access[_-]?token|
        refresh[_-]?token|client[_-]?secret|encryption[_-]?key)
     \b["']?(\s*[:=]\s*)["']?([^\s,;"']{4,})
     """
 )
 
 FORBIDDEN_PATH_PARTS = ("backups/", "data/", "private/")
-FORBIDDEN_SUFFIXES = (".dump", ".sql.gz", ".sqlite", ".sqlite3", ".db", ".pem", ".p12", ".pfx")
+FORBIDDEN_SUFFIXES = (
+    ".dump", ".sql.gz", ".sqlite", ".sqlite3", ".db", ".pem", ".key",
+    ".p12", ".pfx", ".ppk", ".tar", ".tar.gz", ".zip",
+)
 
 
 def mask_sensitive_text(value: str) -> str:
@@ -187,10 +190,11 @@ def _is_forbidden_path(path: str) -> bool:
     """Identify local secret and data artifacts by path."""
     normalized = path.replace("\\", "/")
     return (
-        normalized == ".env"
+        normalized in {".env", ".envrc", ".secrets"}
         or (normalized.startswith(".env.") and normalized != ".env.example")
         or any(part in normalized for part in FORBIDDEN_PATH_PARTS)
         or normalized.endswith(FORBIDDEN_SUFFIXES)
+        or (normalized.endswith(".sql") and not normalized.startswith("db/"))
     )
 
 
