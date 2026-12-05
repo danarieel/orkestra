@@ -9,6 +9,7 @@ from pathlib import Path
 from src.pii_mask import (
     _added_lines,
     _is_forbidden_path,
+    _is_historical_warning,
     mask_sensitive_text,
     scan_text,
 )
@@ -435,6 +436,17 @@ class RepositoryIntegrityTests(unittest.TestCase):
         )
         self.assertEqual(
             list(_added_lines(patch)), [("config.txt", 2, "synthetic value")]
+        )
+
+    def test_legacy_history_warnings_are_limited_to_known_lines(self) -> None:
+        self.assertTrue(
+            _is_historical_warning("workflows/error-handler.json", "email address", 197)
+        )
+        self.assertFalse(
+            _is_historical_warning("workflows/error-handler.json", "email address", 198)
+        )
+        self.assertFalse(
+            _is_historical_warning("workflows/error-handler.json", "private key", 197)
         )
 
     def test_local_secret_and_dump_paths_are_forbidden(self) -> None:
