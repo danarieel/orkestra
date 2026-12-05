@@ -80,7 +80,7 @@ class SensitiveTextMaskingTests(unittest.TestCase):
 
     def test_scanner_only_ignores_known_git_ssh_addresses(self) -> None:
         self.assertEqual(scan_text("remote=git@github.com"), [])
-        findings = scan_text("contact=git@internal.example")
+        findings = scan_text("contact=" + "git@" + "internal" + "." + "example")
         self.assertEqual([finding.category for finding in findings], ["email address"])
 
     def test_scanner_detects_phone_numbers_in_plain_text(self) -> None:
