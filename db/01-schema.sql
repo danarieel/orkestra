@@ -34,16 +34,16 @@ CREATE TABLE agent_tasks (
     id                bigserial PRIMARY KEY,
     run_id            bigint NOT NULL REFERENCES pipeline_runs(id) ON DELETE CASCADE,
     agent_id          integer NOT NULL REFERENCES agents(id),
-    stage             integer NOT NULL,               -- порядковый номер стадии в пайплайне
-    attempt           integer NOT NULL DEFAULT 1,     -- номер ретрая
+    stage             integer NOT NULL CONSTRAINT agent_tasks_stage_positive CHECK (stage > 0), -- порядковый номер стадии в пайплайне
+    attempt           integer NOT NULL DEFAULT 1 CONSTRAINT agent_tasks_attempt_positive CHECK (attempt > 0), -- номер ретрая
     status            text NOT NULL DEFAULT 'pending'
                       CHECK (status IN ('pending','running','succeeded','failed','invalid_output')),
     input             jsonb NOT NULL,
     output            jsonb,
     error             text,
-    prompt_tokens     integer,
-    completion_tokens integer,
-    duration_ms       integer,
+    prompt_tokens     integer CONSTRAINT agent_tasks_prompt_tokens_nonnegative CHECK (prompt_tokens IS NULL OR prompt_tokens >= 0),
+    completion_tokens integer CONSTRAINT agent_tasks_completion_tokens_nonnegative CHECK (completion_tokens IS NULL OR completion_tokens >= 0),
+    duration_ms       integer CONSTRAINT agent_tasks_duration_nonnegative CHECK (duration_ms IS NULL OR duration_ms >= 0),
     started_at        timestamptz,
     finished_at       timestamptz,
     created_at        timestamptz NOT NULL DEFAULT now(),
