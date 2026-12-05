@@ -143,7 +143,7 @@ UPDATE pipeline_runs SET status = 'succeeded' WHERE id = 75;
 
 ## 11. Упражнения
 
-1. **Executions.** Открой запуск 75 (воркфлоу `pipeline-v0`, вкладка Executions). Кликай по нодам по порядку и смотри Input (слева) и Output (справа). Для каждой запиши, какое поле появилось, которого не было на входе. Где в Output `HTTP to Dispatcher` лежит текст ответа модели?
+1. **Executions.** Открой последний успешный запуск (воркфлоу `pipeline-v0`, вкладка Executions). Кликай по нодам по порядку и смотри Input (слева) и Output (справа). Для каждой запиши, какое поле появилось, которого не было на входе. Где в Output `HTTP to Dispatcher` лежит текст ответа модели?
 2. **База.** Выполни `docker compose exec postgres sh -c "psql -U \$POSTGRES_USER -d orkestra -x -c \"SELECT input, result FROM pipeline_runs WHERE id = 75;\""`. Найди в `result` поля из Output ноды Аналитика. Какая нода положила их туда?
 3. **`$json` и ссылка по имени.** В ноде `Finish run OK` открой поле `run_id` или условие поиска и объясни, почему там `$('Create run')`, а не `$json`.
 4. **Prompt construction.** Выполни ноду с тестовым `type = bug`, затем `question`. Чем различаются тексты поля `prompt`?
