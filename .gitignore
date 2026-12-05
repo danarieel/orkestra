@@ -15,15 +15,21 @@ Thumbs.db
 
 # Logs and snapshots
 *.log
+*.log.*
 snapshot.txt
 
 # Local data and backups
 data/
 backups/
 *.dump
+*.sql.gz
+*.backup
 *.sqlite
 *.sqlite3
 *.db
+*.pem
+*.p12
+*.pfx
 
 # Python (for future helper scripts)
 __pycache__/
@@ -33,3 +39,16 @@ venv/
 
 # Windows download markers
 *:Zone.Identifier
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+build/
+dist/
+
+# JavaScript tooling (if added later)
+node_modules/
