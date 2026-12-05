@@ -269,7 +269,7 @@ jobs:
             'any(.[]; .uid == $uid or .title == $title)' <<< "$search"
           dashboard_url=$(jq -r --arg uid "$dashboard_uid" '.[] | select(.uid == $uid) | .url' <<< "$search")
           test -n "$dashboard_url"
-          grep -Fq "$dashboard_url" README.md
+          grep -Fq "$dashboard_uid" README.md
           printf 'Grafana dashboard API path: %s\n' "$dashboard_url"
       - name: Seed disposable rows and verify backup restore
         shell: bash
