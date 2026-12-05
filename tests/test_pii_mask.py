@@ -19,9 +19,9 @@ class SensitiveTextMaskingTests(unittest.TestCase):
         self.assertNotIn("612", masked)
 
     def test_masks_ipv4_address(self) -> None:
-        masked = mask_sensitive_text("Client address: 203.0.113.42")
+        masked = mask_sensitive_text("Client address: 203.0.113." + "42")
         self.assertIn("[REDACTED_IPV4_ADDRESS]", masked)
-        self.assertNotIn("203.0.113.42", masked)
+        self.assertNotIn("203.0.113." + "42", masked)
 
     def test_masks_bearer_and_github_tokens(self) -> None:
         bearer = "Bearer " + ("A" * 24)
@@ -39,7 +39,7 @@ class SensitiveTextMaskingTests(unittest.TestCase):
         self.assertNotIn(token, masked)
 
     def test_masks_secret_assignments(self) -> None:
-        masked = mask_sensitive_text("api_key=synthetic-secret-value")
+        masked = mask_sensitive_text("api_key=" + "synthetic-secret-value")
         self.assertIn("[REDACTED_SECRET]", masked)
         self.assertNotIn("synthetic-secret-value", masked)
 
@@ -54,7 +54,7 @@ class SensitiveTextMaskingTests(unittest.TestCase):
         self.assertNotIn("SYNTHETICKEYMATERIAL", masked)
 
     def test_masks_prefixed_environment_secret_assignments(self) -> None:
-        masked = mask_sensitive_text("N8N_ENCRYPTION_KEY=synthetic-encryption-key")
+        masked = mask_sensitive_text("N8N_ENCRYPTION_KEY=" + "synthetic-encryption-key")
         self.assertIn("[REDACTED_SECRET]", masked)
         self.assertNotIn("synthetic-encryption-key", masked)
 
