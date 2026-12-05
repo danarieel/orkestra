@@ -104,7 +104,7 @@ docker compose exec ollama ollama pull qwen3.5:9b
    - Host: `postgres`
    - Port: `5432`
    - Database: `orkestra`
-   - Username и password: значения из `.env`
+   - Имя пользователя и пароль: значения из `.env`
    - SSL: выключен
 3. Импортируй workflow в указанном порядке. Сначала Error Workflow, поскольку на него ссылается основной конвейер.
 
