@@ -65,9 +65,14 @@ class RepositoryIntegrityTests(unittest.TestCase):
                                 )
 
     def test_runtime_workflows_are_exported_as_active(self) -> None:
-        for filename in ("pipeline-v0.json", "dispatcher-v0.json", "error-handler.json", "watchdog.json"):
+        for filename in (
+            "pipeline-v0.json",
+            "dispatcher-v0.json",
+            "error-handler.json",
+            "watchdog.json",
+        ):
             with self.subTest(workflow=filename):
-                workflow = json.loads((WORKFLOWS / filename).read_text(encoding="utf-8"))
+                workflow = load_json(WORKFLOWS / filename)
                 self.assertIs(workflow.get("active"), True)
 
     def test_prompt_sources_match_embedded_code_nodes(self) -> None:
@@ -177,19 +182,25 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertEqual(analyst_schema["properties"]["answer"]["maxLength"], 3000)
         self.assertIs(reviewer_schema["additionalProperties"], False)
         self.assertEqual(reviewer_schema["properties"]["summary"]["maxLength"], 1000)
-        detail_schema = reviewer_schema["properties"]["issues"]["items"]["properties"]["detail"]
+        detail_schema = (
+            reviewer_schema["properties"]["issues"]["items"]["properties"]["detail"]
+        )
         self.assertEqual(detail_schema["maxLength"], 1000)
 
         workflow = load_json(WORKFLOWS / "pipeline-v0.json")
         nodes = {node["name"]: node for node in workflow["nodes"]}
-        self.assertIn("unexpected field", nodes["Check Dispatcher"]["parameters"]["jsCode"])
+        self.assertIn(
+            "unexpected field", nodes["Check Dispatcher"]["parameters"]["jsCode"]
+        )
         self.assertIn("1500", nodes["Check Analyst"]["parameters"]["jsCode"])
         self.assertIn("3000", nodes["Check Analyst"]["parameters"]["jsCode"])
         self.assertIn("1000", nodes["Check Reviewer"]["parameters"]["jsCode"])
 
-    def test_active_standalone_dispatcher_masks_and_validates_persisted_data(self) -> None:
+    def test_active_dispatcher_masks_and_validates_persisted_data(self) -> None:
         helper = (ROOT / "prompts" / "audit-mask.js").read_text(encoding="utf-8")
-        validator = (ROOT / "prompts" / "dispatcher-validate.js").read_text(encoding="utf-8")
+        validator = (ROOT / "prompts" / "dispatcher-validate.js").read_text(
+            encoding="utf-8"
+        )
         workflow = load_json(WORKFLOWS / "dispatcher-v0.json")
         nodes = {node["name"]: node for node in workflow["nodes"]}
         self.assertEqual(nodes["Mask input"]["parameters"]["jsCode"], helper)
@@ -215,13 +226,17 @@ class RepositoryIntegrityTests(unittest.TestCase):
     def test_dispatcher_failure_uses_stage_one(self) -> None:
         workflow = load_json(WORKFLOWS / "pipeline-v0.json")
         nodes = {node["name"]: node for node in workflow["nodes"]}
-        failed_stage = nodes["Log dispatcher failed"]["parameters"]["columns"]["value"]["stage"]
+        failed_stage = (
+            nodes["Log dispatcher failed"]["parameters"]["columns"]["value"]["stage"]
+        )
         self.assertEqual(failed_stage, 1)
 
-    def test_pipeline_failure_summary_uses_only_sanitized_agent_task_error(self) -> None:
+    def test_failure_summary_uses_sanitized_agent_task_error(self) -> None:
         workflow = load_json(WORKFLOWS / "pipeline-v0.json")
         nodes = {node["name"]: node for node in workflow["nodes"]}
-        error_value = nodes["Finish run failed"]["parameters"]["columns"]["value"]["error"]
+        error_value = (
+            nodes["Finish run failed"]["parameters"]["columns"]["value"]["error"]
+        )
         self.assertEqual(
             error_value,
             "Agent execution failed. See the sanitized agent task record for details.",
@@ -264,7 +279,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertIn("-d n8n", postgres)
         self.assertIn("start_period: 30s", postgres)
 
-    def test_compose_images_are_version_pinned_and_ports_are_loopback_only(self) -> None:
+    def test_compose_images_are_pinned_and_ports_are_loopback_only(self) -> None:
         compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
         images = re.findall(r"^\s*image:\s*([^\s#]+)", compose, flags=re.MULTILINE)
         self.assertEqual(len(images), 4)
@@ -277,7 +292,9 @@ class RepositoryIntegrityTests(unittest.TestCase):
             with self.subTest(image=image):
                 self.assertIn(":", image)
                 self.assertFalse(image.endswith(":latest"))
-        published_ports = re.findall(r'^\s*-\s*"([^"]+:\d+)"', compose, flags=re.MULTILINE)
+        published_ports = re.findall(
+            r'^\s*-\s*"([^"]+:\d+)"', compose, flags=re.MULTILINE
+        )
         self.assertTrue(published_ports)
         self.assertTrue(all(port.startswith("127.0.0.1:") for port in published_ports))
 
@@ -309,7 +326,11 @@ class RepositoryIntegrityTests(unittest.TestCase):
 
     def test_grafana_run_variable_is_not_custom_and_sql_is_parameterized(self) -> None:
         dashboard = load_json(ROOT / "grafana" / "dashboards" / "orkestra.json")
-        variable = next(item for item in dashboard["spec"]["variables"] if item["spec"]["name"] == "run")
+        variable = next(
+            item
+            for item in dashboard["spec"]["variables"]
+            if item["spec"]["name"] == "run"
+        )
         self.assertIs(variable["spec"]["allowCustomValue"], False)
         variable_sql = variable["spec"]["query"]["spec"]["rawSql"]
         self.assertNotIn("input->>'thought'", variable_sql)
@@ -317,7 +338,9 @@ class RepositoryIntegrityTests(unittest.TestCase):
 
         for panel_id in ("panel-11", "panel-12", "panel-9"):
             element = dashboard["spec"]["elements"][panel_id]
-            query = element["spec"]["data"]["spec"]["queries"][0]["spec"]["query"]["spec"]["rawSql"]
+            query = (
+                element["spec"]["data"]["spec"]["queries"][0]["spec"]["query"]["spec"]["rawSql"]
+            )
             with self.subTest(panel=panel_id):
                 self.assertIn("${run:sqlstring}", query)
                 self.assertIn("^[0-9]+$", query)
@@ -361,7 +384,8 @@ class RepositoryIntegrityTests(unittest.TestCase):
         self.assertNotIn("thinking", without_thinking["message"])
         self.assertEqual(
             with_thinking["message"]["thinking"],
-            "synthetic reasoning payload used only to test the presence of the thinking field",
+            "synthetic reasoning payload used only to test the presence "
+            "of the thinking field",
         )
         self.assertEqual(with_thinking["model"], "synthetic-model")
 
@@ -380,7 +404,9 @@ class RepositoryIntegrityTests(unittest.TestCase):
                 self.assertNotEqual(path, ".env")
                 self.assertFalse(path.startswith("backups/"))
                 self.assertFalse(path.startswith("private/"))
-                self.assertFalse(path.endswith((".sql.gz", ".dump", ".sqlite", ".sqlite3")))
+                self.assertFalse(
+                    path.endswith((".sql.gz", ".dump", ".sqlite", ".sqlite3"))
+                )
 
     def test_sensitive_scanner_masks_json_secret_fields_and_pii(self) -> None:
         samples = (
@@ -409,10 +435,18 @@ class RepositoryIntegrityTests(unittest.TestCase):
             "@@ -1,0 +2 @@\n"
             "+synthetic value\n"
         )
-        self.assertEqual(list(_added_lines(patch)), [("config.txt", 2, "synthetic value")])
+        self.assertEqual(
+            list(_added_lines(patch)), [("config.txt", 2, "synthetic value")]
+        )
 
     def test_local_secret_and_dump_paths_are_forbidden(self) -> None:
-        for path in (".env", ".env.production", "backups/db.sql.gz", "private/notes.md", "data/state.db"):
+        for path in (
+            ".env",
+            ".env.production",
+            "backups/db.sql.gz",
+            "private/notes.md",
+            "data/state.db",
+        ):
             with self.subTest(path=path):
                 self.assertTrue(_is_forbidden_path(path))
         self.assertFalse(_is_forbidden_path(".env.example"))
