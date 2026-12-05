@@ -49,7 +49,7 @@ BEGIN
             ADD CONSTRAINT agent_tasks_duration_nonnegative
             CHECK (duration_ms IS NULL OR duration_ms >= 0) NOT VALID;
     END IF;
-END
+END;
 $$;
 
 ALTER TABLE agent_tasks VALIDATE CONSTRAINT agent_tasks_stage_positive;
